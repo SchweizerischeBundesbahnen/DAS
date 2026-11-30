@@ -404,6 +404,7 @@
   "w_ru_feature_status_departure_process": "Abfahrprozess",
   "w_ru_feature_status_planned_time_deviation": "Abweichung zur Planzeit",
   "w_ru_feature_status_brake_load_slip_brake_details": "Bremsdetails im Bremszettel",
+  "w_ru_feature_status_train_series_n_available": "Zugreihe N verfügbar",
   "w_train_driver_turnover_row_title": "Lokpersonalwechsel",
   "w_switchback_row_title": "Wenden oder Rangierbewegung",
   "w_suspicious_journey_point_warning": "Rückfallebene benutzen",
