@@ -13,11 +13,11 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.http.HttpStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.context.TestContextManager;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -71,7 +71,7 @@ class DeparturesApiTest extends RestAssuredCommand {
             .response();
 
         //TODO debug 502 in DAS-Backend
-        assertThat(response.getStatusCode()).as(toBodyString(response)).isEqualTo(HttpStatus.SC_OK);
+        assertThat(response.getStatusCode()).as(toBodyString(response)).isEqualTo(HttpStatus.OK.value());
     }
 
     @DisplayName("DAS-Backend proxy->GEMS::confirm|tests: 1538")
@@ -87,6 +87,6 @@ class DeparturesApiTest extends RestAssuredCommand {
             .extract()
             .response();
 
-        assertThat(response.getStatusCode()).as(toBodyString(response)).isEqualTo(HttpStatus.SC_OK);
+        assertThat(response.getStatusCode()).as(toBodyString(response)).isEqualTo(HttpStatus.OK.value());
     }
 }
