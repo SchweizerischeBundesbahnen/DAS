@@ -113,7 +113,8 @@ export type RuFeatureKey =
   | 'CUSTOMER_ORIENTED_DEPARTURE_PROCESS'
   | 'CHECKLIST_DEPARTURE_PROCESS'
   | 'DISPLAY_PLANNED_TIME_DEVIATION'
-  | 'DISPLAY_BRAKE_LOAD_SLIP_BRAKE_DETAILS';
+  | 'DISPLAY_BRAKE_LOAD_SLIP_BRAKE_DETAILS'
+  | 'TRAIN_SERIES_N_AVAILABLE';
 
 export const RU_FEATURE_KEY_LABELS = (): { value: RuFeatureKey; label: string }[] => [
   {
@@ -135,6 +136,10 @@ export const RU_FEATURE_KEY_LABELS = (): { value: RuFeatureKey; label: string }[
   {
     value: 'DISPLAY_BRAKE_LOAD_SLIP_BRAKE_DETAILS',
     label: $localize`:@@ru_feature_toggles_key_label_display_brake_load_slip_brake_details:Bremsdetails`,
+  },
+  {
+    value: 'TRAIN_SERIES_N_AVAILABLE',
+    label: $localize`:@@ru_feature_toggles_key_label_train_series_n_available:Zugreihe N verfügbar`,
   },
 ];
 
