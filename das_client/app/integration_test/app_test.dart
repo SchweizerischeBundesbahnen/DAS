@@ -63,7 +63,7 @@ void main() {
   tearDown(() async {
     await _delayOnAndroidEmulator();
   });
-  journey_table_brake_series_tests.main();
+
   additional_speed_restriction_modal_tests.main();
   automatic_advancement_tests.main();
   app_expiration_tests.main();
@@ -80,7 +80,7 @@ void main() {
   journey_replacement_series_tests.main();
   journey_search_overlay_tests.main();
   journey_table_advised_speeds_tests.main();
-
+  journey_table_brake_series_tests.main();
   journey_table_calculated_speed_tests.main();
   journey_table_collapsible_rows_tests.main();
   journey_table_station_property_tests.main();
