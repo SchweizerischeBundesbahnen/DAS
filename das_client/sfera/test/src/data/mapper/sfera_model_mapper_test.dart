@@ -765,16 +765,20 @@ void main() {
   });
 
   test('Test available brake series ignores last service point and bracket stations', () async {
-    // T58 ends with a bracket station (BRA and BRB). Both should be excluded from available brake series.
+    // T58 ends with a bracket station (BRA and BRB). Both should be excluded from available brake series,
+    // including their operational point and line speeds.
     var journey = getJourney('T58');
     expect(journey.valid, true);
-    expect(journey.metadata.availableBrakeSeries, hasLength(3));
+    expect(journey.metadata.availableBrakeSeries, hasLength(6));
     expect(
       journey.metadata.availableBrakeSeries,
       containsAll([
         const BrakeSeries(trainSeries: TrainSeries.R, brakedWeightPercentage: 150),
         const BrakeSeries(trainSeries: TrainSeries.A, brakedWeightPercentage: 100),
+        const BrakeSeries(trainSeries: TrainSeries.R, brakedWeightPercentage: 125),
         const BrakeSeries(trainSeries: TrainSeries.R, brakedWeightPercentage: 115),
+        const BrakeSeries(trainSeries: TrainSeries.A, brakedWeightPercentage: 80),
+        const BrakeSeries(trainSeries: TrainSeries.R, brakedWeightPercentage: 105),
       ]),
     );
     expect(
@@ -783,23 +787,44 @@ void main() {
     );
     expect(
       journey.metadata.availableBrakeSeries,
+      isNot(contains(const BrakeSeries(trainSeries: TrainSeries.D, brakedWeightPercentage: 50))),
+    );
+    expect(
+      journey.metadata.availableBrakeSeries,
+      isNot(contains(const BrakeSeries(trainSeries: TrainSeries.D, brakedWeightPercentage: 40))),
+    );
+    expect(
+      journey.metadata.availableBrakeSeries,
       isNot(contains(const BrakeSeries(trainSeries: TrainSeries.N, brakedWeightPercentage: 80))),
     );
+    expect(
+      journey.metadata.availableBrakeSeries,
+      isNot(contains(const BrakeSeries(trainSeries: TrainSeries.N, brakedWeightPercentage: 70))),
+    );
 
-    // T58-3000 ends at ST2 (not a bracket station). ST2 should be excluded as last service point.
+    // T58-3000 ends at ST2 (not a bracket station). ST2 and subsequent line speeds should be excluded.
     journey = getJourney('T58', relatedTrainInfoEventId: 3000);
     expect(journey.valid, true);
-    expect(journey.metadata.availableBrakeSeries, hasLength(2));
+    expect(journey.metadata.availableBrakeSeries, hasLength(3));
     expect(
       journey.metadata.availableBrakeSeries,
       containsAll([
         const BrakeSeries(trainSeries: TrainSeries.R, brakedWeightPercentage: 150),
         const BrakeSeries(trainSeries: TrainSeries.A, brakedWeightPercentage: 100),
+        const BrakeSeries(trainSeries: TrainSeries.R, brakedWeightPercentage: 125),
       ]),
     );
     expect(
       journey.metadata.availableBrakeSeries,
       isNot(contains(const BrakeSeries(trainSeries: TrainSeries.R, brakedWeightPercentage: 115))),
+    );
+    expect(
+      journey.metadata.availableBrakeSeries,
+      isNot(contains(const BrakeSeries(trainSeries: TrainSeries.A, brakedWeightPercentage: 80))),
+    );
+    expect(
+      journey.metadata.availableBrakeSeries,
+      isNot(contains(const BrakeSeries(trainSeries: TrainSeries.R, brakedWeightPercentage: 105))),
     );
   });
 
