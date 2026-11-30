@@ -344,7 +344,8 @@ JourneyFilterViewModel _setupJourneyFilterViewModel(
     journeyViewModel: journeyViewModel,
     acknowledgedModificationRepository:
         acknowledgedModificationRepository ?? _setupAcknowledgedModificationRepositoryMock(),
-    journeySettingsViewModel: journeySettingsViewModel ??
+    journeySettingsViewModel:
+        journeySettingsViewModel ??
         JourneySettingsViewModel(
           featureProvider: MockRuFeatureProvider(),
           journeyViewModel: journeyViewModel,
