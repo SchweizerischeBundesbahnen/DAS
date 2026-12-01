@@ -11,7 +11,10 @@ abstract class SferaRepository._() {
 
   Stream<Journey?> get journeyStream;
 
-  Stream<UxTestingEvent?> get uxTestingEventStream;
+  /// Emits network specific events that are not mapped to a dedicated event stream.
+  ///
+  /// Generic extension point for consumers outside of sfera. Emits `null` on disconnect.
+  Stream<GenericNetworkSpecificEvent?> get genericNetworkSpecificEventStream;
 
   Stream<WarnappEvent?> get warnappEventStream;
 

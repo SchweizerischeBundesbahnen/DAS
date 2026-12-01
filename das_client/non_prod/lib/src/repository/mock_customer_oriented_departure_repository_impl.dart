@@ -1,13 +1,16 @@
 import 'dart:async';
 
-import 'package:app/provider/ru_feature_provider.dart';
 import 'package:customer_oriented_departure/component.dart';
+import 'package:non_prod/src/model/koa_state.dart';
+import 'package:non_prod/src/repository/ux_testing_repository.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:sfera/component.dart';
 
-class SferaMockCustomerOrientedDepartureRepositoryImpl({
+/// Simulates customer oriented departure (KoA) based on `koa` UX testing events.
+class MockCustomerOrientedDepartureRepositoryImpl({
   required final SferaRepository _sferaRepo,
-  required final RuFeatureProvider _ruFeatureProvider,
+  required final UxTestingRepository _uxTestingRepo,
+  required final Future<bool> Function() _isCustomerOrientedDepartureEnabled,
 }) implements CustomerOrientedDepartureRepository {
   this {
     _init();
@@ -51,10 +54,10 @@ class SferaMockCustomerOrientedDepartureRepositoryImpl({
   }
 
   void _init() {
-    final eventSubscription = _sferaRepo.uxTestingEventStream.listen((data) async {
+    final eventSubscription = _uxTestingRepo.events.listen((data) async {
       if (data == null || !data.isKoa) return;
 
-      final customerOrientedDepartureEnabled = await _ruFeatureProvider.isRuFeatureEnabled(.customerOrientedDeparture);
+      final customerOrientedDepartureEnabled = await _isCustomerOrientedDepartureEnabled();
       if (customerOrientedDepartureEnabled) {
         _emitStatus(KoaState.from(data.value));
       }

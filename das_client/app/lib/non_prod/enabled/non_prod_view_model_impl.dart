@@ -1,47 +1,51 @@
 import 'dart:async';
 
 import 'package:app/pages/journey/journey_screen/header/view_model/connectivity_view_model.dart';
-import 'package:app/provider/ru_feature_provider.dart';
+import 'package:app/non_prod/non_prod_view_model.dart';
 import 'package:collection/collection.dart';
 import 'package:formation/component.dart';
+import 'package:non_prod/component.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:sfera/component.dart';
 
-class UxTestingViewModel({
+class NonProdViewModelImpl({
+  required final UxTestingRepository _uxTestingRepo,
   required final SferaRepository _sferaRepo,
-  required final RuFeatureProvider _ruFeatureProvider,
   required final FormationRepository _formationRepository,
-}) {
+}) implements NonProdViewModel {
   this {
     _init();
   }
 
   StreamSubscription? _eventSubscription;
-  StreamSubscription? _sferaStateSubscription;
 
   final _rxUxTestingEvents = BehaviorSubject<UxTestingEvent>();
   final _rxConnectivityDisplayStatus = BehaviorSubject<ConnectivityDisplayStatus?>.seeded(null);
 
+  @override
   Stream<ConnectivityDisplayStatus?> get connectivityDisplayStatus => _rxConnectivityDisplayStatus.stream;
 
-  Stream<UxTestingEvent> get uxTestingEvents => _rxUxTestingEvents.stream;
-
-  Future<bool> get isDepartureProcessFeatureEnabled => _ruFeatureProvider.isRuFeatureEnabled(.departureProcess);
+  @override
+  late final Stream<WarnappEvent> warnappEvents = _rxUxTestingEvents.stream
+      .where((event) => event.isWarn)
+      .map((_) => const WarnappEvent());
 
   void dispose() {
     _eventSubscription?.cancel();
-    _sferaStateSubscription?.cancel();
+    _eventSubscription = null;
+    _rxUxTestingEvents.close();
+    _rxConnectivityDisplayStatus.close();
   }
 
   void _init() {
-    _eventSubscription = _sferaRepo.uxTestingEventStream.listen((data) async {
+    _eventSubscription = _uxTestingRepo.events.listen((data) {
       if (data == null) {
         return;
       } else if (data.isKoa) {
-        // koa events are handled by [SferaMockCustomerOrientedDepartureRepositoryImpl]
+        // koa events are handled by the UX testing customer oriented departure repository
         return;
       } else if (data.isConnectivity) {
-        _handleConnectivityEvent(data);
+        _rxConnectivityDisplayStatus.add(data.toConnectivityDisplayStatus());
       } else if (data.isFormation) {
         _handleFormationEvent();
       }
@@ -49,9 +53,6 @@ class UxTestingViewModel({
       _rxUxTestingEvents.add(data);
     });
   }
-
-  void _handleConnectivityEvent(UxTestingEvent data) =>
-      _rxConnectivityDisplayStatus.add(data.toConnectivityDisplayStatus());
 
   void _handleFormationEvent() {
     final connectedTrain = _sferaRepo.connectedTrain;

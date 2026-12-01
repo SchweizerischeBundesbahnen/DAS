@@ -1,6 +1,7 @@
 import 'package:app/di/di.dart';
 import 'package:app/di/scopes/journey_scope.dart';
 import 'package:app/flavor.dart';
+import 'package:app/non_prod/enabled/enabled_non_prod_module.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logging/logging.dart';
 
@@ -18,6 +19,7 @@ class const IntegrationTestDI._() {
     await GetIt.I.reset();
 
     GetIt.I.registerFlavor(Flavor.dev());
+    GetIt.I.registerNonProdModule(const EnabledNonProdModule());
     _registerIntegrationTestScopes();
     GetIt.I.registerScopeHandler();
 

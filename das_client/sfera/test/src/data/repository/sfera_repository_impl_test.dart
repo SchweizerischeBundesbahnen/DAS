@@ -85,6 +85,20 @@ $normalizedPayload
 ''';
   }
 
+  String wrapEventMessage(String payloadXml) {
+    return '''<?xml version="1.0" encoding="UTF-8"?>
+<SFERA_G2B_EventMessage xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../SFERA.xsd">
+    <MessageHeader SFERA_version="4.00" message_ID="test-message-id" timestamp="2026-01-01T10:52:46Z" sourceDevice="INFRABEL">
+        <Sender>0088</Sender>
+        <Recipient>1088</Recipient>
+    </MessageHeader>
+    <G2B_EventPayload>
+$payloadXml
+    </G2B_EventPayload>
+</SFERA_G2B_EventMessage>
+''';
+  }
+
   setUp(() {
     publishedRequests = [];
     mockMqttService = MockMqttService();
@@ -167,6 +181,78 @@ $normalizedPayload
     // THEN
     verify(mockMqttService.disconnect()).called(1);
     expect(testee.stateStream, emits(SferaRemoteRepositoryState.disconnected));
+  });
+
+  test(
+    'handleEventMessage_whenUnmappedNetworkSpecificEventIsReceived_thenEmitsGenericNetworkSpecificEvent',
+    () async {
+      // LATER THEN
+      expectLater(
+        testee.genericNetworkSpecificEventStream,
+        emitsInOrder([
+          isNull, // seeded state
+          GenericNetworkSpecificEvent(groupName: 'someGroup', parameters: {'first': 'a', 'second': 'b'}),
+        ]),
+      );
+
+      // WHEN
+      mqttSubject.add(
+        wrapEventMessage('''
+<NetworkSpecificEvent>
+    <teltsi_Company>1285</teltsi_Company>
+    <NSP_GroupName>someGroup</NSP_GroupName>
+    <NetworkSpecificParameter name="first" value="a"/>
+    <NetworkSpecificParameter name="second" value="b"/>
+    <NetworkSpecificParameter name="first" value="ignored"/>
+</NetworkSpecificEvent>'''),
+      );
+      await pumpEventQueue();
+    },
+  );
+
+  test(
+    'handleEventMessage_whenMappedNetworkSpecificEventIsReceived_thenDoesNotEmitGenericNetworkSpecificEvent',
+    () async {
+      // GIVEN
+      final emitted = <GenericNetworkSpecificEvent?>[];
+      final subscription = testee.genericNetworkSpecificEventStream.listen(emitted.add);
+
+      // WHEN
+      mqttSubject.add(
+        wrapEventMessage('''
+<NetworkSpecificEvent>
+    <teltsi_Company>1285</teltsi_Company>
+    <NSP_GroupName>warnAppMsg</NSP_GroupName>
+    <NetworkSpecificParameter name="message" value="warn"/>
+</NetworkSpecificEvent>'''),
+      );
+      await pumpEventQueue();
+
+      // THEN
+      expect(emitted, [isNull]);
+      expect(testee.warnappEventStream, emits(isNotNull));
+      await subscription.cancel();
+    },
+  );
+
+  test('disconnect_whenGenericNetworkSpecificEventWasReceived_thenResetsGenericNetworkSpecificEvent', () async {
+    // GIVEN
+    mqttSubject.add(
+      wrapEventMessage('''
+<NetworkSpecificEvent>
+    <teltsi_Company>1285</teltsi_Company>
+    <NSP_GroupName>someGroup</NSP_GroupName>
+    <NetworkSpecificParameter name="first" value="a"/>
+</NetworkSpecificEvent>'''),
+    );
+    await pumpEventQueue();
+    expect(testee.genericNetworkSpecificEventStream, emits(isNotNull));
+
+    // WHEN
+    await testee.disconnect();
+
+    // THEN
+    expect(testee.genericNetworkSpecificEventStream, emits(isNull));
   });
 
   test('connect_whenHandshakeSucceeds_thenStartsLoadingJourneyProfile', () async {

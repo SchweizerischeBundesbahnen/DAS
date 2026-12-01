@@ -3,6 +3,7 @@ import 'package:app/di/scope_handler_impl.dart';
 import 'package:app/di/scopes/journey_scope.dart';
 import 'package:app/di/scopes/scopes.dart';
 import 'package:app/flavor.dart';
+import 'package:app/non_prod/non_prod_module.dart';
 import 'package:auth/component.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/component.dart';
@@ -13,9 +14,10 @@ export 'package:app/di/scopes/scopes.dart';
 final _log = Logger('DI');
 
 class const DI._() {
-  static Future<void> init(Flavor flavor) {
+  static Future<void> init(Flavor flavor, {required NonProdModule nonProdModule}) {
     _log.fine('Initialize dependency injection');
     GetIt.I.registerFlavor(flavor);
+    GetIt.I.registerNonProdModule(nonProdModule);
     GetIt.I.registerScopes();
     GetIt.I.registerScopeHandler();
     return GetIt.I.allReady();
@@ -76,6 +78,11 @@ extension DiExtension on GetIt {
   void registerFlavor(Flavor flavor) {
     _log.fine('Register flavor');
     registerSingleton<Flavor>(flavor);
+  }
+
+  void registerNonProdModule(NonProdModule nonProdModule) {
+    _log.fine('Register non prod module ${nonProdModule.runtimeType}');
+    registerSingleton<NonProdModule>(nonProdModule);
   }
 
   void registerAzureAuthenticator() {

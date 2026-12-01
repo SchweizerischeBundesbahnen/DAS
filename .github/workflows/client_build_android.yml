@@ -84,3 +84,7 @@ jobs:
     - name: Build Appbundle PROD
       run: flutter build appbundle --flavor prod -t lib/main_prod.dart
       working-directory: das_client/app
+
+    - name: Verify PROD contains no non-prod code
+      run: scripts/verify_no_non_prod_code.sh build/app/outputs/bundle/prodRelease/app-prod-release.aab
+      working-directory: das_client/app

@@ -1,5 +1,6 @@
 import 'package:meta/meta.dart';
 
+/// A single UX testing instruction received over SFERA.
 @sealed
 @immutable
 class const UxTestingEvent({required final String name, required final String value}) {

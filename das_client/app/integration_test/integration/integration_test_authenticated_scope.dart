@@ -6,6 +6,7 @@ import 'package:app/pages/journey/journey_screen/view_model/sim_train_view_model
 import 'package:app/pages/journey/view_model/journey_view_model.dart';
 import 'package:app/pages/journey/view_model/warn_app_view_model.dart';
 import 'package:app/provider/ru_feature_provider.dart';
+import 'package:app/non_prod/non_prod_module.dart';
 import 'package:customer_oriented_departure/component.dart';
 import 'package:external_links/component.dart';
 import 'package:formation/component.dart';
@@ -45,6 +46,7 @@ class IntegrationTestAuthenticatedScope extends AuthenticatedScope {
     getIt.registerAppExpirationViewModel();
     _registerMockRuFeaturesProvider();
     _registerMockFormationRepository();
+    DI.get<NonProdModule>().registerAuthenticatedScope(getIt);
     _registerMockRuIndicationsRepository();
     _registerMockTrainIdentificationRepository();
     _registerMockCustomerOrientedDepartureRepository();

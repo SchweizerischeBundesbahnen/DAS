@@ -1,0 +1,133 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
+
+/// Guards that no non-production code is compiled into the prod app.
+///
+/// The Dart AOT compiler only compiles libraries reachable from the entrypoint, so it is sufficient that neither
+/// `package:non_prod` nor `lib/non_prod/enabled/` is transitively imported from `main_prod.dart`.
+void main() {
+  late _ImportGraph graph;
+
+  setUpAll(() => graph = _ImportGraph.load());
+
+  test('mainProd_whenImportsAreResolvedTransitively_thenDoesNotReachNonProdCode', () {
+    final violations = graph.nonProdReachableFrom('lib/main_prod.dart');
+
+    expect(violations, isEmpty, reason: 'Non-prod code is reachable from main_prod.dart:\n${violations.join('\n')}');
+  });
+
+  test('mainDev_whenImportsAreResolvedTransitively_thenReachesNonProdCode', () {
+    // ensures the guard above is not passing vacuously
+    expect(graph.nonProdReachableFrom('lib/main_dev.dart'), isNotEmpty);
+  });
+
+  test('appLib_whenScanningImports_thenOnlyNonProdEnabledImportsNonProdPackage', () {
+    final offenders = Directory('lib')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.dart'))
+        .where((file) => !p.isWithin(p.join('lib', 'non_prod', 'enabled'), file.path))
+        .where((file) => _ImportGraph.directiveUris(file).any((uri) => uri.startsWith('package:non_prod/')))
+        .map((file) => file.path);
+
+    expect(offenders, isEmpty);
+  });
+}
+
+class _ImportGraph {
+  _ImportGraph._(this._appDir, this._workspacePackageLibs);
+
+  static const _nonProdPackage = 'non_prod';
+
+  static final _directiveRegex = RegExp(r'^\s*(?:import|export|part)\s+(?!of\b)([^;]+);', multiLine: true);
+  static final _uriRegex = RegExp(r'''['"]([^'"]+)['"]''');
+
+  final String _appDir;
+
+  /// Package name to absolute `lib` directory of all workspace packages. Packages from the pub cache are not
+  /// followed as they cannot depend on workspace packages.
+  final Map<String, String> _workspacePackageLibs;
+
+  static _ImportGraph load() {
+    final appDir = Directory.current.absolute.path;
+    final configFile = _findPackageConfig(appDir);
+    final workspaceDir = p.dirname(configFile.parent.path);
+    final config = jsonDecode(configFile.readAsStringSync()) as Map<String, dynamic>;
+
+    final workspacePackageLibs = <String, String>{};
+    for (final package in (config['packages'] as List).cast<Map<String, dynamic>>()) {
+      final rootUri = configFile.uri.resolve(package['rootUri'] as String);
+      final root = p.normalize(p.fromUri(rootUri.toString().endsWith('/') ? rootUri : Uri.parse('$rootUri/')));
+      if (p.isWithin(workspaceDir, root) || p.equals(workspaceDir, root)) {
+        workspacePackageLibs[package['name'] as String] = p.join(root, package['packageUri'] as String? ?? 'lib/');
+      }
+    }
+    return _ImportGraph._(appDir, workspacePackageLibs);
+  }
+
+  static File _findPackageConfig(String startDir) {
+    var dir = Directory(startDir);
+    while (true) {
+      final file = File(p.join(dir.path, '.dart_tool', 'package_config.json'));
+      if (file.existsSync()) return file;
+      if (dir.parent.path == dir.path) throw StateError('No .dart_tool/package_config.json found from $startDir');
+      dir = dir.parent;
+    }
+  }
+
+  static Iterable<String> directiveUris(File file) => _directiveRegex
+      .allMatches(file.readAsStringSync())
+      .expand((directive) => _uriRegex.allMatches(directive.group(1)!).map((uri) => uri.group(1)!));
+
+  /// Returns the import chains from [entrypoint] to every reachable non-prod library.
+  List<String> nonProdReachableFrom(String entrypoint) {
+    final nonProdEnabledDir = p.join(_appDir, 'lib', 'non_prod', 'enabled');
+    final start = p.normalize(p.join(_appDir, entrypoint));
+    final parents = <String, String?>{start: null};
+    final queue = [start];
+    final violations = <String>[];
+
+    String chain(String last) {
+      final result = [last];
+      for (var current = parents[last]; current != null; current = parents[current]) {
+        result.add(current);
+      }
+      return result.reversed.map((it) => p.isWithin(_appDir, it) ? p.relative(it, from: _appDir) : it).join(' -> ');
+    }
+
+    while (queue.isNotEmpty) {
+      final current = queue.removeLast();
+      for (final uri in directiveUris(File(current))) {
+        if (uri.startsWith('package:$_nonProdPackage/')) {
+          parents.putIfAbsent(uri, () => current);
+          violations.add(chain(uri));
+          continue;
+        }
+
+        final resolved = _resolve(current, uri);
+        if (resolved == null || parents.containsKey(resolved)) continue;
+        parents[resolved] = current;
+
+        if (p.isWithin(nonProdEnabledDir, resolved)) {
+          violations.add(chain(resolved));
+          continue;
+        }
+        if (File(resolved).existsSync()) queue.add(resolved);
+      }
+    }
+    return violations;
+  }
+
+  String? _resolve(String fromFile, String uri) {
+    if (uri.startsWith('dart:')) return null;
+    if (uri.startsWith('package:')) {
+      final segments = uri.substring('package:'.length).split('/');
+      final libDir = _workspacePackageLibs[segments.first];
+      return libDir == null ? null : p.normalize(p.joinAll([libDir, ...segments.skip(1)]));
+    }
+    return p.normalize(p.join(p.dirname(fromFile), uri));
+  }
+}

@@ -4,6 +4,7 @@ import 'package:app/app.dart';
 import 'package:app/di/di.dart';
 import 'package:app/di/scope_handler.dart';
 import 'package:app/flavor.dart';
+import 'package:app/non_prod/non_prod_module.dart';
 import 'package:app/util/device_id_info.dart';
 import 'package:app/widgets/global_error_widget.dart';
 import 'package:customer_oriented_departure/component.dart';
@@ -15,13 +16,14 @@ import 'package:logging/logging.dart';
 
 final logger = Logger('main');
 
-Future<void> start(Flavor flavor) async {
+/// Starts the app. [nonProdModule] is passed by the entrypoint so `main_prod.dart` never imports `package:non_prod`.
+Future<void> start(Flavor flavor, {required NonProdModule nonProdModule}) async {
   await runZonedGuarded(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
       final dasLogger = await _initDASLogging(flavor);
       await _initMessaging(flavor);
-      await _initDependencyInjection(flavor, dasLogger);
+      await _initDependencyInjection(flavor, nonProdModule, dasLogger);
       _setupFlutterErrorHandling();
       runDasApp();
     },
@@ -45,8 +47,8 @@ Future<DASLogger?> _initDASLogging(Flavor flavor) async {
   return null;
 }
 
-Future<void> _initDependencyInjection(Flavor flavor, DASLogger? dasLogger) async {
-  await DI.init(flavor); // registers flavor, scopes, and scope handler
+Future<void> _initDependencyInjection(Flavor flavor, NonProdModule nonProdModule, DASLogger? dasLogger) async {
+  await DI.init(flavor, nonProdModule: nonProdModule); // registers flavor, non prod module, scopes and scope handler
 
   final scopeHandler = DI.get<ScopeHandler>();
   await scopeHandler.push<DASBaseScope>();
