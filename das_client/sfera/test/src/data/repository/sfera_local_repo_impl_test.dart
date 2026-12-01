@@ -357,10 +357,8 @@ void main() {
         children: 'LR_other',
       );
 
-      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-1_$locale', '0', ''))
-          .thenAnswer((_) async => sp1);
-      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-2_$locale', '0', ''))
-          .thenAnswer((_) async => sp2);
+      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-1_$locale', '0', '')).thenAnswer((_) async => sp1);
+      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-2_$locale', '0', '')).thenAnswer((_) async => sp2);
 
       final result = await testee.retrieveLocalRegulationSections(['LR_12344-1', 'LR_12344-2']);
 
@@ -389,10 +387,8 @@ void main() {
         content: 'Content 2',
       );
 
-      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-1_$locale', '0', ''))
-          .thenAnswer((_) async => sp1);
-      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-2_$locale', '0', ''))
-          .thenAnswer((_) async => sp2);
+      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-1_$locale', '0', '')).thenAnswer((_) async => sp1);
+      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-2_$locale', '0', '')).thenAnswer((_) async => sp2);
 
       final result = await testee.retrieveLocalRegulationSections(['LR_12344-2', 'LR_12344-1']);
 
@@ -417,10 +413,8 @@ void main() {
         content: '<p>Content 3</p>',
       );
 
-      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-1_$locale', '0', ''))
-          .thenAnswer((_) async => sp1);
-      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-3_$locale', '0', ''))
-          .thenAnswer((_) async => sp3);
+      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-1_$locale', '0', '')).thenAnswer((_) async => sp1);
+      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-3_$locale', '0', '')).thenAnswer((_) async => sp3);
 
       final records = <LogRecord>[];
       final logSubscription = Logger.root.onRecord.listen(records.add);
@@ -453,10 +447,8 @@ void main() {
         content: '<p>Content 3</p>',
       );
 
-      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-2_$locale', '0', ''))
-          .thenAnswer((_) async => sp2);
-      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-3_$locale', '0', ''))
-          .thenAnswer((_) async => sp3);
+      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-2_$locale', '0', '')).thenAnswer((_) async => sp2);
+      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-3_$locale', '0', '')).thenAnswer((_) async => sp3);
 
       final records = <LogRecord>[];
       final logSubscription = Logger.root.onRecord.listen(records.add);
@@ -487,10 +479,8 @@ void main() {
         content: '<p>Content 2</p>',
       );
 
-      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-1_$locale', '0', ''))
-          .thenAnswer((_) async => sp1);
-      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-2_$locale', '0', ''))
-          .thenAnswer((_) async => sp2);
+      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-1_$locale', '0', '')).thenAnswer((_) async => sp1);
+      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-2_$locale', '0', '')).thenAnswer((_) async => sp2);
 
       final records = <LogRecord>[];
       final logSubscription = Logger.root.onRecord.listen(records.add);
