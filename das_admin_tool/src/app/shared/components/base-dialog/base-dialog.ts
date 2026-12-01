@@ -32,9 +32,6 @@ export class BaseDialog {
   readonly stepLabel = input.required<string>();
   readonly data = input<Auditable>();
   readonly saveDisabled = input.required<boolean>();
-  /**
-  Disables the form and hides save and delete, for users without write access to the area.
-  */
   readonly readOnly = input(false);
   readonly dialogClose = input.required();
   readonly isEdit = computed(() => !!this.data());

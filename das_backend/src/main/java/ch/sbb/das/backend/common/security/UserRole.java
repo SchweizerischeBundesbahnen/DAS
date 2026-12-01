@@ -17,9 +17,6 @@ public final class UserRole {
      * Grants read and write access to all RU areas. Kept for backward compatibility until all organisations assign {@link #RU_READER} and the writer roles.
      */
     public static final String RU_ADMIN = "ru_admin";
-    /**
-     * Grants read access to all RU areas. Required in addition to every RU writer role.
-     */
     public static final String RU_READER = "ru_reader";
     public static final String RU_INDICATION_WRITER = "ru_indication_writer";
     public static final String RU_BANK_HOLIDAY_WRITER = "ru_bank_holiday_writer";

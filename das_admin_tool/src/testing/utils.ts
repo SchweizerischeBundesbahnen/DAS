@@ -2,9 +2,6 @@ import { Provider, signal } from '@angular/core';
 import { ReadonlyFieldState } from '@angular/forms/signals';
 import { AuthService } from '~shared/services/auth.service';
 
-/**
-Replaces AuthService with a user that has write access to all RU areas.
-*/
 export function provideAuthServiceMock(): Provider {
   return {
     provide: AuthService,

@@ -17,7 +17,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import ch.sbb.das.backend.IntegrationTest;
 import ch.sbb.das.backend.WithMockRoleSecurityContextFactory;
 import ch.sbb.das.backend.common.security.UserRole;
-import java.util.List;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
@@ -27,24 +26,35 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
-/**
- * Role matrix for the RU areas of the admin tool: {@link UserRole#RU_READER} reads every area, each writer role adds write access to its own area.
- */
 @IntegrationTest
 @Sql("classpath:createCompaniesAndTenants.sql")
 class RuRoleAuthorizationIntegrationTest {
 
-    private static final List<String> WRITER_ROLES = List.of(UserRole.RU_INDICATION_WRITER, UserRole.RU_BANK_HOLIDAY_WRITER, UserRole.RU_EXTERNAL_LINK_WRITER,
-        UserRole.RU_FEATURE_TOGGLE_WRITER);
-
     @Autowired
     private MockMvc mockMvc;
 
+    private record Area(String path, String writerRole) {
+
+    }
+
+    private static Stream<Area> areas() {
+        return Stream.of(
+            new Area(API_RU_INDICATIONS, UserRole.RU_INDICATION_WRITER),
+            new Area(API_RU_INDICATION_TEMPLATES, UserRole.RU_INDICATION_WRITER),
+            new Area(API_SPECIAL_HOLIDAYS, UserRole.RU_BANK_HOLIDAY_WRITER),
+            new Area(API_ADMIN_EXTERNAL_LINKS, UserRole.RU_EXTERNAL_LINK_WRITER),
+            new Area(API_RU_FEATURES, UserRole.RU_FEATURE_TOGGLE_WRITER));
+    }
+
+    private static String[] writerRoles() {
+        return areas().map(Area::writerRole).distinct().toArray(String[]::new);
+    }
+
     static Stream<String> readPaths() {
-        return Stream.of(API_RU_INDICATIONS, API_RU_INDICATION_TEMPLATES, API_SPECIAL_HOLIDAYS, API_ADMIN_EXTERNAL_LINKS, API_RU_FEATURES, API_LOCATIONS,
-            API_COMPANIES + "/authorized");
+        return Stream.concat(areas().map(Area::path), Stream.of(API_LOCATIONS, API_COMPANIES + "/authorized"));
     }
 
     /**
@@ -58,87 +68,81 @@ class RuRoleAuthorizationIntegrationTest {
         }
     }
 
-    private record Area(String path, String writerRole) {
-
-    }
-
     static Stream<WriteRequest> writeRequests() {
-        return Stream.of(
-                new Area(API_RU_INDICATIONS, UserRole.RU_INDICATION_WRITER),
-                new Area(API_RU_INDICATION_TEMPLATES, UserRole.RU_INDICATION_WRITER),
-                new Area(API_SPECIAL_HOLIDAYS, UserRole.RU_BANK_HOLIDAY_WRITER),
-                new Area(API_ADMIN_EXTERNAL_LINKS, UserRole.RU_EXTERNAL_LINK_WRITER),
-                new Area(API_RU_FEATURES, UserRole.RU_FEATURE_TOGGLE_WRITER))
-            .flatMap(area -> Stream.of(
-                new WriteRequest("POST " + area.path(), () -> post(area.path()).contentType(MediaType.APPLICATION_JSON).content("{}"), area.writerRole()),
-                new WriteRequest("PUT " + area.path(), () -> put(area.path() + "/1").contentType(MediaType.APPLICATION_JSON).content("{}"), area.writerRole()),
-                new WriteRequest("DELETE " + area.path(), () -> delete(area.path()).contentType(MediaType.APPLICATION_JSON).content("{\"ids\":[]}"),
-                    area.writerRole())));
+        return areas().flatMap(area -> Stream.of(
+            new WriteRequest("POST " + area.path(), () -> post(area.path()).contentType(MediaType.APPLICATION_JSON).content("{}"), area.writerRole()),
+            new WriteRequest("PUT " + area.path(), () -> put(area.path() + "/1").contentType(MediaType.APPLICATION_JSON).content("{}"), area.writerRole()),
+            new WriteRequest("DELETE " + area.path(), () -> delete(area.path()).contentType(MediaType.APPLICATION_JSON).content("{\"ids\":[]}"),
+                area.writerRole())));
     }
 
-    @DisplayName("read_ok_ruReader|E8xZZxYjTCMse7rmN0NV|tests:2314")
+    private ResultActions perform(MockHttpServletRequestBuilder request, boolean adminTenant, String... roles) throws Exception {
+        return mockMvc.perform(request.with(authentication(WithMockRoleSecurityContextFactory.authentication(adminTenant, roles))));
+    }
+
+    @DisplayName("read_ruReader_ok|E8xZZxYjTCMse7rmN0NV|tests:2314")
     @ParameterizedTest(name = "{0}")
     @MethodSource("readPaths")
-    void read_ok_ruReader(String path) throws Exception {
-        mockMvc.perform(get(path).with(authentication(WithMockRoleSecurityContextFactory.authentication(false, UserRole.RU_READER))))
+    void read_ruReader_ok(String path) throws Exception {
+        perform(get(path), false, UserRole.RU_READER)
             .andExpect(status().isOk());
     }
 
-    @DisplayName("read_forbidden_writerWithoutReader|WpibMtKvxWUoPGy5NGNA|tests:2314")
+    @DisplayName("read_writerWithoutReader_forbidden|WpibMtKvxWUoPGy5NGNA|tests:2314")
     @ParameterizedTest(name = "{0}")
     @MethodSource("readPaths")
-    void read_forbidden_writerWithoutReader(String path) throws Exception {
-        mockMvc.perform(get(path).with(authentication(WithMockRoleSecurityContextFactory.authentication(false, WRITER_ROLES.toArray(String[]::new)))))
+    void read_writerWithoutReader_forbidden(String path) throws Exception {
+        perform(get(path), false, writerRoles())
             .andExpect(status().isForbidden());
     }
 
-    @DisplayName("write_badRequest_readerWithAreaWriter|PhVwul8Lywg6rTyLM3j2|tests:2314")
+    @DisplayName("write_readerWithAreaWriter_badRequest|PhVwul8Lywg6rTyLM3j2|tests:2314")
     @ParameterizedTest(name = "{0}")
     @MethodSource("writeRequests")
-    void write_badRequest_readerWithAreaWriter(WriteRequest request) throws Exception {
-        mockMvc.perform(request.builder().get().with(authentication(WithMockRoleSecurityContextFactory.authentication(false, UserRole.RU_READER, request.writerRole()))))
+    void write_readerWithAreaWriter_badRequest(WriteRequest request) throws Exception {
+        perform(request.builder().get(), false, UserRole.RU_READER, request.writerRole())
             .andExpect(status().isBadRequest());
     }
 
-    @DisplayName("write_forbidden_readerWithOtherWriters|jJleLgYyxgiF5m2cwaJZ|tests:2314")
+    @DisplayName("write_readerWithOtherWriters_forbidden|jJleLgYyxgiF5m2cwaJZ|tests:2314")
     @ParameterizedTest(name = "{0}")
     @MethodSource("writeRequests")
-    void write_forbidden_readerWithOtherWriters(WriteRequest request) throws Exception {
-        String[] roles = Stream.concat(Stream.of(UserRole.RU_READER), WRITER_ROLES.stream().filter(role -> !role.equals(request.writerRole())))
+    void write_readerWithOtherWriters_forbidden(WriteRequest request) throws Exception {
+        String[] roles = Stream.concat(Stream.of(UserRole.RU_READER), Stream.of(writerRoles()).filter(role -> !role.equals(request.writerRole())))
             .toArray(String[]::new);
-        mockMvc.perform(request.builder().get().with(authentication(WithMockRoleSecurityContextFactory.authentication(false, roles))))
+        perform(request.builder().get(), false, roles)
             .andExpect(status().isForbidden());
     }
 
-    @DisplayName("write_forbidden_writerWithoutReader|HxG9nVQNAqHALaz7RxpB|tests:2314")
+    @DisplayName("write_writerWithoutReader_forbidden|HxG9nVQNAqHALaz7RxpB|tests:2314")
     @ParameterizedTest(name = "{0}")
     @MethodSource("writeRequests")
-    void write_forbidden_writerWithoutReader(WriteRequest request) throws Exception {
-        mockMvc.perform(request.builder().get().with(authentication(WithMockRoleSecurityContextFactory.authentication(false, request.writerRole()))))
+    void write_writerWithoutReader_forbidden(WriteRequest request) throws Exception {
+        perform(request.builder().get(), false, request.writerRole())
             .andExpect(status().isForbidden());
     }
 
-    @DisplayName("write_forbidden_ruReader|2qrIeOIhLB10ZH7QjZcm|tests:2314")
+    @DisplayName("write_ruReader_forbidden|2qrIeOIhLB10ZH7QjZcm|tests:2314")
     @ParameterizedTest(name = "{0}")
     @MethodSource("writeRequests")
-    void write_forbidden_ruReader(WriteRequest request) throws Exception {
-        mockMvc.perform(request.builder().get().with(authentication(WithMockRoleSecurityContextFactory.authentication(false, UserRole.RU_READER))))
+    void write_ruReader_forbidden(WriteRequest request) throws Exception {
+        perform(request.builder().get(), false, UserRole.RU_READER)
             .andExpect(status().isForbidden());
     }
 
-    @DisplayName("write_badRequest_ruAdmin|qzzF7zbf0xgLSC3R60SJ|tests:2314")
+    @DisplayName("write_ruAdmin_badRequest|qzzF7zbf0xgLSC3R60SJ|tests:2314")
     @ParameterizedTest(name = "{0}")
     @MethodSource("writeRequests")
-    void write_badRequest_ruAdmin(WriteRequest request) throws Exception {
-        mockMvc.perform(request.builder().get().with(authentication(WithMockRoleSecurityContextFactory.authentication(false, UserRole.RU_ADMIN))))
+    void write_ruAdmin_badRequest(WriteRequest request) throws Exception {
+        perform(request.builder().get(), false, UserRole.RU_ADMIN)
             .andExpect(status().isBadRequest());
     }
 
-    @DisplayName("write_badRequest_admin|R2yhuOlyfZQUFDiKCcvk|tests:2314")
+    @DisplayName("write_admin_badRequest|R2yhuOlyfZQUFDiKCcvk|tests:2314")
     @ParameterizedTest(name = "{0}")
     @MethodSource("writeRequests")
-    void write_badRequest_admin(WriteRequest request) throws Exception {
-        mockMvc.perform(request.builder().get().with(authentication(WithMockRoleSecurityContextFactory.authentication(true, UserRole.ADMIN))))
+    void write_admin_badRequest(WriteRequest request) throws Exception {
+        perform(request.builder().get(), true, UserRole.ADMIN)
             .andExpect(status().isBadRequest());
     }
 }
