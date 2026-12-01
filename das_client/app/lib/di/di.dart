@@ -1,3 +1,4 @@
+import 'package:app/di/app_module.dart';
 import 'package:app/di/scope_handler.dart';
 import 'package:app/di/scope_handler_impl.dart';
 import 'package:app/di/scopes/journey_scope.dart';
@@ -9,17 +10,18 @@ import 'package:get_it/get_it.dart';
 import 'package:logger/component.dart';
 import 'package:logging/logging.dart';
 
+export 'package:app/di/app_module.dart';
 export 'package:app/di/scopes/scopes.dart';
 
 final _log = Logger('DI');
 
 class const DI._() {
-  static Future<void> init(Flavor flavor, {required NonProdModule nonProdModule}) {
+  static Future<void> init(Flavor flavor, {required List<AppModule> modules}) {
     _log.fine('Initialize dependency injection');
     GetIt.I.registerFlavor(flavor);
-    GetIt.I.registerNonProdModule(nonProdModule);
+    GetIt.I.registerAppModules(AppModules(modules));
     GetIt.I.registerScopes();
-    nonProdModule.registerScopes(GetIt.I);
+    DI.get<AppModules>().registerScopes(GetIt.I);
     GetIt.I.registerScopeHandler();
     return GetIt.I.allReady();
   }
@@ -32,15 +34,19 @@ class const DI._() {
 
     getOrNull<DASLogger>()?.useSferaMock = !useTms;
 
-    final nonProdModule = DI.get<NonProdModule>();
+    final nonProdModule = module<NonProdModule>();
     if (useTms) {
-      await nonProdModule.popSferaMockScope(scopeHandler);
+      await nonProdModule?.popSferaMockScope(scopeHandler);
       if (!scopeHandler.isTop<TmsScope>()) await scopeHandler.push<TmsScope>();
     } else {
+      if (nonProdModule == null) throw UnsupportedError('SFERA mock is not available without NonProdModule');
       if (scopeHandler.isTop<TmsScope>()) await scopeHandler.pop<TmsScope>();
       await nonProdModule.pushSferaMockScope(scopeHandler);
     }
   }
+
+  /// Returns the [AppModule] of type [T] or `null` if the flavor entrypoint did not provide it.
+  static T? module<T extends AppModule>() => get<AppModules>().get<T>();
 
   static T? getOrNull<T extends Object>({
     String? instanceName,
@@ -82,9 +88,9 @@ extension DiExtension on GetIt {
     registerSingleton<Flavor>(flavor);
   }
 
-  void registerNonProdModule(NonProdModule nonProdModule) {
-    _log.fine('Register non prod module ${nonProdModule.runtimeType}');
-    registerSingleton<NonProdModule>(nonProdModule);
+  void registerAppModules(AppModules modules) {
+    _log.fine('Register app modules');
+    registerSingleton<AppModules>(modules);
   }
 
   void registerAzureAuthenticator() {

@@ -3,5 +3,5 @@ import 'package:app/main.dart';
 import 'package:app/non_prod/enabled/enabled_non_prod_module.dart';
 
 void main() {
-  start(Flavor.dev(), nonProdModule: const EnabledNonProdModule());
+  start(Flavor.dev(), modules: const [EnabledNonProdModule()]);
 }

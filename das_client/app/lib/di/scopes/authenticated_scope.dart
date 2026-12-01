@@ -61,7 +61,7 @@ class AuthenticatedScope extends DIScope {
     getIt.registerAppExpirationViewModel();
     getIt.registerRuFeatureProvider();
     getIt.registerFormationRepository();
-    DI.get<NonProdModule>().registerAuthenticatedScope(getIt);
+    DI.get<AppModules>().registerAuthenticatedScope(getIt);
     getIt.registerCustomerOrientedDepartureRepository(inTmsScope: inTmsScope);
     getIt.registerExternalLinksRepository();
     getIt.registerRuIndicationsRepository();
@@ -330,7 +330,7 @@ extension AuthenticatedScopeExtension on GetIt {
       () async => WarnAppViewModel(
         flavor: DI.get(),
         sferaRepo: DI.get(),
-        warnappEventStream: await DI.get<NonProdModule>().warnappEventStream(this),
+        warnappEventStream: await DI.module<NonProdModule>()?.warnappEventStream(this) ?? const Stream.empty(),
         warnappRepo: DI.get(),
         ruFeatureProvider: DI.get(),
         notificationViewModel: DI.get(),
@@ -382,7 +382,9 @@ extension AuthenticatedScopeExtension on GetIt {
       );
     } else {
       _log.fine('Register sfera mock customer oriented departure repository');
-      DI.get<NonProdModule>().registerSferaMockCustomerOrientedDepartureRepository(this);
+      final nonProdModule = DI.module<NonProdModule>();
+      if (nonProdModule == null) throw UnsupportedError('SFERA mock is not available without NonProdModule');
+      nonProdModule.registerSferaMockCustomerOrientedDepartureRepository(this);
     }
   }
 

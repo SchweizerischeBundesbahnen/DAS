@@ -1,8 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:app/non_prod/disabled_non_prod_module.dart';
+import 'package:app/di/app_module.dart';
 import 'package:app/non_prod/enabled/enabled_non_prod_module.dart';
+import 'package:app/non_prod/non_prod_module.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mockito/annotations.dart';
@@ -53,16 +54,35 @@ void main() {
     expect(offenders, isEmpty);
   });
 
-  test('disabledModule_whenWarningStreamIsRequested_thenEmitsNothing', () async {
+  test('appModules_whenEmpty_thenProvidesNoNonProdModule', () {
+    // WHEN
+    final module = const AppModules([]).get<NonProdModule>();
+
+    // THEN
+    expect(module, isNull);
+  });
+
+  test('appModules_whenNonProdModuleIsProvided_thenReturnsIt', () {
+    // WHEN
+    final module = const AppModules([EnabledNonProdModule()]).get<NonProdModule>();
+
+    // THEN
+    expect(module, isA<EnabledNonProdModule>());
+  });
+
+  test('appModules_whenRegisteringScopes_thenInvokesAllModulesInOrder', () {
     // GIVEN
+    final calls = <String>[];
+    final modules = AppModules([_RecordingModule('a', calls), _RecordingModule('b', calls)]);
     final getIt = GetIt.asNewInstance();
 
     // WHEN
-    final stream = await const DisabledNonProdModule().warnappEventStream(getIt);
+    modules.registerScopes(getIt);
+    modules.registerAuthenticatedScope(getIt);
+    modules.registerJourneyScope(getIt);
 
     // THEN
-    expect(await stream.toList(), isEmpty);
-    await getIt.reset();
+    expect(calls, ['a.scopes', 'b.scopes', 'a.authenticated', 'b.authenticated', 'a.journey', 'b.journey']);
   });
 
   test('enabledModule_whenRepositoryBecomesReady_thenForwardsWarningSignals', () async {
@@ -87,6 +107,22 @@ void main() {
     await signals.close();
     await getIt.reset();
   });
+}
+
+class _RecordingModule extends AppModule {
+  const _RecordingModule(this.name, this.calls);
+
+  final String name;
+  final List<String> calls;
+
+  @override
+  void registerScopes(GetIt getIt) => calls.add('$name.scopes');
+
+  @override
+  void registerAuthenticatedScope(GetIt getIt) => calls.add('$name.authenticated');
+
+  @override
+  void registerJourneyScope(GetIt getIt) => calls.add('$name.journey');
 }
 
 class _ImportGraph {

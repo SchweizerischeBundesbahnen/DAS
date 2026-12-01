@@ -20,7 +20,7 @@ class const E2ETestDI._() {
     await GetIt.I.reset();
 
     GetIt.I.registerFlavor(Flavor.dev());
-    GetIt.I.registerNonProdModule(const EnabledNonProdModule());
+    GetIt.I.registerAppModules(const AppModules([EnabledNonProdModule()]));
     _registerE2ETestScopes();
     GetIt.I.registerScopeHandler();
 

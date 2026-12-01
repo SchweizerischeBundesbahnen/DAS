@@ -137,7 +137,7 @@ extension BaseScopeExtension on GetIt {
     registerSingleton<LoginViewModel>(
       LoginViewModel(
         flavor: DI.get(),
-        isSferaMockAvailable: DI.get<NonProdModule>().isSferaMockAvailable,
+        isSferaMockAvailable: DI.module<NonProdModule>() != null,
       ),
       dispose: (vm) => vm.dispose(),
     );

@@ -9,21 +9,22 @@ import 'package:app/util/device_id_info.dart';
 import 'package:app/widgets/global_error_widget.dart';
 import 'package:customer_oriented_departure/component.dart';
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/component.dart';
 import 'package:logging/logging.dart';
+import 'package:material_ui/material_ui.dart';
 
 final logger = Logger('main');
 
-/// Starts the app. [nonProdModule] is passed by the entrypoint so `main_prod.dart` never imports `package:non_prod`.
-Future<void> start(Flavor flavor, {required NonProdModule nonProdModule}) async {
+/// Starts the app with the optional [modules] selected by the flavor entrypoint. Code of modules that are not passed
+/// (e.g. `NonProdModule` in `main_prod.dart`) is not imported and therefore not compiled into the app.
+Future<void> start(Flavor flavor, {List<AppModule> modules = const []}) async {
   await runZonedGuarded(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
       final dasLogger = await _initDASLogging(flavor);
       await _initMessaging(flavor);
-      await _initDependencyInjection(flavor, nonProdModule, dasLogger);
+      await _initDependencyInjection(flavor, modules, dasLogger);
       _setupFlutterErrorHandling();
       runDasApp();
     },
@@ -47,8 +48,8 @@ Future<DASLogger?> _initDASLogging(Flavor flavor) async {
   return null;
 }
 
-Future<void> _initDependencyInjection(Flavor flavor, NonProdModule nonProdModule, DASLogger? dasLogger) async {
-  await DI.init(flavor, nonProdModule: nonProdModule); // registers flavor, non prod module, scopes and scope handler
+Future<void> _initDependencyInjection(Flavor flavor, List<AppModule> modules, DASLogger? dasLogger) async {
+  await DI.init(flavor, modules: modules); // registers flavor, app modules, scopes and scope handler
 
   final scopeHandler = DI.get<ScopeHandler>();
   await scopeHandler.push<DASBaseScope>();
@@ -56,7 +57,8 @@ Future<void> _initDependencyInjection(Flavor flavor, NonProdModule nonProdModule
     GetIt.I.registerLogger(logger: dasLogger);
   }
 
-  if (flavor.connectToTmsVad || !nonProdModule.isSferaMockAvailable) {
+  final nonProdModule = DI.module<NonProdModule>();
+  if (flavor.connectToTmsVad || nonProdModule == null) {
     await scopeHandler.push<TmsScope>();
   } else {
     await nonProdModule.pushSferaMockScope(scopeHandler);

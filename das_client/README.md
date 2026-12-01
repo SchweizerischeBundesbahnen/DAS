@@ -93,8 +93,11 @@ The app is separated into the following components:
 
 ### Non-production code splitting
 
-The flavor entrypoints select an enabled or disabled `NonProdModule`. Only `app/lib/non_prod/enabled/` may import
-`package:non_prod`; production uses `DisabledNonProdModule` so the non-prod implementation is not reachable.
+The flavor entrypoints pass a list of optional `AppModule`s (`app/lib/di/app_module.dart`) to `start`, e.g.
+`modules: const [EnabledNonProdModule()]` in dev/inte and `modules: const []` in prod. A module that is not passed is
+not imported and therefore not compiled into the app; shared code resolves feature modules via `DI.module<T>()` and
+falls back to production behavior if they are absent. Only `app/lib/non_prod/enabled/` may import `package:non_prod`.
+Further excluded modules (e.g. a testing module) are added to the non-prod entrypoint lists and to the import guard.
 SFERA forwards non-production network-specific messages unchanged through its generic event stream.
 
 `app/test/non_prod/prod_entrypoint_test.dart` guards the import boundary.

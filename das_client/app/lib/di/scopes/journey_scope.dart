@@ -30,7 +30,6 @@ import 'package:app/pages/journey/journey_screen/view_model/sim_train_view_model
 import 'package:app/pages/journey/journey_validation/multi_line_speed_view_model.dart';
 import 'package:app/pages/journey/view_model/decisive_gradient_view_model.dart';
 import 'package:app/pages/journey/view_model/disturbance_view_model.dart';
-import 'package:app/non_prod/non_prod_module.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logging/logging.dart';
 
@@ -48,7 +47,7 @@ class JourneyScope extends DIScope {
     getIt.pushNewScope(scopeName: scopeName);
 
     getIt.registerCustomerOrientedDepartureViewModel();
-    DI.get<NonProdModule>().registerJourneyScope(getIt);
+    DI.get<AppModules>().registerJourneyScope(getIt);
     getIt.registerSferaDelayViewModel();
     getIt.registerJourneyPositionViewModel();
     getIt.registerPlannedTimeDelayViewModel();

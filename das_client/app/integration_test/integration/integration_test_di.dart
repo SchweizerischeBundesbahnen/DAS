@@ -20,7 +20,7 @@ class const IntegrationTestDI._() {
     await GetIt.I.reset();
 
     GetIt.I.registerFlavor(Flavor.dev());
-    GetIt.I.registerNonProdModule(const EnabledNonProdModule());
+    GetIt.I.registerAppModules(const AppModules([EnabledNonProdModule()]));
     _registerIntegrationTestScopes();
     GetIt.I.registerScopeHandler();
 

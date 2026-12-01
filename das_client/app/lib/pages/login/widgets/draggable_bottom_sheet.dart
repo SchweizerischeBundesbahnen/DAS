@@ -58,12 +58,12 @@ class _LoginDraggableBottomSheetState extends State<LoginDraggableBottomSheet> {
 
   Widget _roundedShadowedSheet({required Widget child}) {
     return Container(
-      clipBehavior: Clip.hardEdge,
+      clipBehavior: .hardEdge,
       decoration: ShapeDecoration(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(SBBSpacing.medium),
-            topRight: Radius.circular(SBBSpacing.medium),
+          borderRadius: .only(
+            topLeft: .circular(SBBSpacing.medium),
+            topRight: .circular(SBBSpacing.medium),
           ),
         ),
         shadows: [
@@ -106,10 +106,10 @@ class _LoginDraggableBottomSheetState extends State<LoginDraggableBottomSheet> {
                 StreamBuilder(
                   stream: _validationModeViewModel.validationMode,
                   initialData: _validationModeViewModel.validationModeValue,
-                  builder: (context, asyncSnapshot) {
+                  builder: (context, snapshot) {
                     return SBBSwitchListItem(
                       titleText: context.l10n.p_login_validation_mode,
-                      value: asyncSnapshot.requireData,
+                      value: snapshot.requireData,
                       onChanged: (_) => _validationModeViewModel.toggleValidationMode(),
                     );
                   },

@@ -10,10 +10,7 @@ import 'package:non_prod/component.dart';
 import 'package:sfera/component.dart';
 
 /// Non-prod variant: enables the features of `package:non_prod`. Must never be imported from `main_prod.dart`.
-class const EnabledNonProdModule() implements NonProdModule {
-  @override
-  bool get isSferaMockAvailable => true;
-
+class const EnabledNonProdModule() extends NonProdModule {
   @override
   void registerScopes(GetIt getIt) {
     getIt.registerSingleton<SferaMockScope>(SferaMockScope());

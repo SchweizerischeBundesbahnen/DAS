@@ -20,8 +20,8 @@ Three flavors — `dev`, `inte`, `prod` — with entry points `lib/main_dev.dart
 
 If needed: Read `lib/flavor.dart` for the actual per-flavor values rather than assuming them.
 
-The entrypoints also select the `NonProdModule`. `main_prod.dart` must never import `package:non_prod` or
-`lib/non_prod/enabled/`, see `../non_prod/AGENTS.md`.
+The entrypoints also pass the optional `AppModule`s (`lib/di/app_module.dart`) to `start`; `main_prod.dart` passes
+`const []` and must never import `package:non_prod` or `lib/non_prod/enabled/`, see `../non_prod/AGENTS.md`.
 
 ```sh
 cd app && fvm flutter run --flavor dev -t lib/main_dev.dart
