@@ -697,7 +697,7 @@ $payloadXml
     when(mockLocalDatabaseRepository.findJourneyProfile(any, any, any)).thenAnswer(
       (_) => Future.value(
         JourneyProfileTableData(
-          version: '1',
+          version: 1,
           company: '1085',
           operationalTrainNumber: '123',
           xmlData: parsedJPResponse.payload!.journeyProfiles.first.toString(),
@@ -773,7 +773,7 @@ $payloadXml
     when(mockLocalDatabaseRepository.findJourneyProfile(any, any, any)).thenAnswer(
       (_) => Future.value(
         JourneyProfileTableData(
-          version: '1',
+          version: 1,
           company: '1085',
           operationalTrainNumber: '123',
           xmlData: parsedJPResponse.payload!.journeyProfiles.first.toString(),
@@ -849,7 +849,7 @@ $payloadXml
     when(mockLocalDatabaseRepository.findJourneyProfile(any, any, any)).thenAnswer(
       (_) => Future.value(
         JourneyProfileTableData(
-          version: '1',
+          version: 1,
           company: '1085',
           operationalTrainNumber: '123',
           xmlData: parsedJPResponse.payload!.journeyProfiles.first.toString(),
@@ -1070,7 +1070,7 @@ $payloadXml
     when(mockLocalDatabaseRepository.findJourneyProfile(any, any, any)).thenAnswer(
       (_) => Future.value(
         JourneyProfileTableData(
-          version: '1',
+          version: 1,
           company: '1085',
           operationalTrainNumber: '123',
           xmlData: parsedJPResponse.payload!.journeyProfiles.first.toString(),

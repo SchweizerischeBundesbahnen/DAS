@@ -7,6 +7,7 @@ import 'package:app/pages/journey/journey_screen/view_model/model/journey_advanc
 import 'package:app/pages/journey/journey_screen/view_model/model/journey_position_model.dart';
 import 'package:app/pages/journey/view_model/journey_settings_view_model.dart';
 import 'package:app/pages/journey/view_model/journey_view_model.dart';
+import 'package:app/provider/ru_feature_provider.dart';
 import 'package:app/provider/timed_route_provider_impl.dart';
 import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
@@ -18,7 +19,10 @@ import 'package:sfera/component.dart';
 
 import 'journey_position_view_model_test.mocks.dart';
 
-@GenerateNiceMocks([MockSpec<JourneyViewModel>()])
+@GenerateNiceMocks([
+  MockSpec<JourneyViewModel>(),
+  MockSpec<RuFeatureProvider>(),
+])
 void main() {
   group('JourneyPositionViewModel unit test', () {
     const zeroSignal = Signal(order: 0, kilometre: []);
@@ -30,6 +34,7 @@ void main() {
     late JourneyPositionViewModel testee;
     late JourneySettingsViewModel journeySettingsViewModel;
     late MockJourneyViewModel mockJourneyViewModel;
+    late MockRuFeatureProvider mockRuFeatureProvider;
     late BehaviorSubject<Journey?> rxMockJourney;
     late BehaviorSubject<DelayModel> rxMockPunctuality;
     late List<dynamic> emitRegister;
@@ -42,10 +47,14 @@ void main() {
       withClock(now, () {
         fakeAsync((fakeAsync) {
           mockJourneyViewModel = MockJourneyViewModel();
+          mockRuFeatureProvider = MockRuFeatureProvider();
           when(mockJourneyViewModel.journey).thenAnswer((_) => rxMockJourney.stream);
           rxMockJourney = BehaviorSubject<Journey?>.seeded(null);
           rxMockPunctuality = BehaviorSubject<DelayModel>.seeded(DelayModel.hidden());
-          journeySettingsViewModel = JourneySettingsViewModel(journeyViewModel: mockJourneyViewModel);
+          journeySettingsViewModel = JourneySettingsViewModel(
+            featureProvider: mockRuFeatureProvider,
+            journeyViewModel: mockJourneyViewModel,
+          );
           testAsync = fakeAsync;
           testee = JourneyPositionViewModel(
             journeyViewModel: mockJourneyViewModel,

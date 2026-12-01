@@ -65,7 +65,7 @@ class FormtionsApiTest extends RestAssuredCommand {
             .response();
 
         // see TopLevelHandler::handleExceptionInternal
-        assertThat(response.getStatusCode()).as("must match Problem::status").isEqualTo(org.apache.http.HttpStatus.SC_BAD_REQUEST);
+        assertThat(response.getStatusCode()).as("must match Problem::status").isEqualTo(HttpStatus.BAD_REQUEST.value());
         final String body = toBodyString(response);
         assertThat(body).as("Problem::status").contains("\"status\":400");
         assertThat(body).as("Problem::title").contains("\"title\":\"Bad Request\"");
@@ -91,7 +91,7 @@ class FormtionsApiTest extends RestAssuredCommand {
             .response();
 
         // FormationController self generated response
-        assertThat(response.getStatusCode()).as("must match Problem::status").isEqualTo(org.apache.http.HttpStatus.SC_NOT_FOUND);
+        assertThat(response.getStatusCode()).as("must match Problem::status").isEqualTo(HttpStatus.NOT_FOUND.value());
         final String body = toBodyString(response);
         assertThat(body).as("Problem::status").contains("\"status\":404");
         assertThat(body).as("Problem::title").contains("\"title\":\"No results found\"");

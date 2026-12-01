@@ -2,6 +2,12 @@
 name: Deploy documentation to Pages
 
 on:
+  push:
+    paths:
+      - 'docs/**'
+      - '.github/workflows/documentation_gh_pages.yml'
+    branches: [ "main" ]
+
   pull_request:
     paths:
       - 'docs/**'
@@ -34,7 +40,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      HUGO_VERSION: 0.139.0
+      HUGO_VERSION: 0.161.1
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

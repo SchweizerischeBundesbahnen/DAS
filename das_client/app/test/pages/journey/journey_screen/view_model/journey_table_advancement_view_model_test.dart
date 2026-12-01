@@ -5,6 +5,7 @@ import 'package:app/pages/journey/journey_screen/view_model/model/chevron_positi
 import 'package:app/pages/journey/journey_screen/view_model/model/journey_advancement_model.dart';
 import 'package:app/pages/journey/view_model/journey_settings_view_model.dart';
 import 'package:app/pages/journey/view_model/journey_view_model.dart';
+import 'package:app/provider/ru_feature_provider.dart';
 import 'package:app/util/time_constants.dart';
 import 'package:core_data/component.dart';
 import 'package:fake_async/fake_async.dart';
@@ -22,12 +23,14 @@ import 'journey_table_advancement_view_model_test.mocks.dart';
   MockSpec<JourneyTableScrollController>(),
   MockSpec<JourneyViewModel>(),
   MockSpec<DetailModalViewModel>(),
+  MockSpec<RuFeatureProvider>(),
 ])
 void main() {
   late JourneyTableAdvancementViewModel testee;
   late JourneySettingsViewModel journeySettingsViewModel;
   late MockJourneyViewModel mockJourneyViewModel;
   late MockDetailModalViewModel mockDetailModalViewModel;
+  late MockRuFeatureProvider mockRuFeatureProvider;
   late BehaviorSubject<Journey?> journeySubject;
   late BehaviorSubject<ChevronPositionModel> chevronPositionSubject;
   late BehaviorSubject<DetailModalType?> openModalTypeSubject;
@@ -65,8 +68,12 @@ void main() {
     fakeAsync((fakeAsync) {
       mockJourneyViewModel = MockJourneyViewModel();
       mockDetailModalViewModel = MockDetailModalViewModel();
+      mockRuFeatureProvider = MockRuFeatureProvider();
 
-      journeySettingsViewModel = JourneySettingsViewModel(journeyViewModel: mockJourneyViewModel);
+      journeySettingsViewModel = JourneySettingsViewModel(
+        featureProvider: mockRuFeatureProvider,
+        journeyViewModel: mockJourneyViewModel,
+      );
       journeySubject = BehaviorSubject<Journey?>.seeded(baseJourney);
       when(mockJourneyViewModel.journey).thenAnswer((_) => journeySubject.stream);
       chevronPositionSubject = BehaviorSubject<ChevronPositionModel>.seeded(ChevronPositionModel());
