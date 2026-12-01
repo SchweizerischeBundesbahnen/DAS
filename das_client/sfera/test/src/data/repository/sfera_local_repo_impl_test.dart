@@ -345,31 +345,31 @@ void main() {
     test('whenSectionsAreSplit_thenCombinesContentAndUsesIdTitleChildrenFromFirst', () async {
       final locale = AppLocale.resolvedLocale();
       final sp1 = createLocalRegulationSp(
-        spId: 'LR_12344-1-2_$locale',
+        spId: 'LR_12344-1_$locale',
         title: 'Title Part 1',
         content: '<p>Content 1</p>',
         children: 'LR_child1;LR_child2',
       );
       final sp2 = createLocalRegulationSp(
-        spId: 'LR_12344-2-2_$locale',
+        spId: 'LR_12344-2_$locale',
         title: 'Title Part 2',
         content: '<p>Content 2</p>',
         children: 'LR_other',
       );
 
-      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-1-2_$locale', '0', ''))
+      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-1_$locale', '0', ''))
           .thenAnswer((_) async => sp1);
-      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-2-2_$locale', '0', ''))
+      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-2_$locale', '0', ''))
           .thenAnswer((_) async => sp2);
 
-      final result = await testee.retrieveLocalRegulationSections(['LR_12344-1-2', 'LR_12344-2-2']);
+      final result = await testee.retrieveLocalRegulationSections(['LR_12344-1', 'LR_12344-2']);
 
       expect(result, hasLength(1));
-      expect(result.containsKey('LR_12344-1-2'), isTrue);
-      expect(result.containsKey('LR_12344-2-2'), isFalse);
+      expect(result.containsKey('LR_12344-1'), isTrue);
+      expect(result.containsKey('LR_12344-2'), isFalse);
 
-      final merged = result['LR_12344-1-2']!;
-      expect(merged.id, 'LR_12344-1-2');
+      final merged = result['LR_12344-1']!;
+      expect(merged.id, 'LR_12344-1');
       expect(merged.title, 'Title Part 1');
       expect(merged.children, 'LR_child1;LR_child2');
       expect(merged.content, '<p>Content 1</p><p>Content 2</p>');
@@ -378,30 +378,130 @@ void main() {
     test('whenSplitSectionsAreInReverseOrder_thenSortsByPartAndCombinesCorrectly', () async {
       final locale = AppLocale.resolvedLocale();
       final sp1 = createLocalRegulationSp(
-        spId: 'LR_12344-1-2_$locale',
+        spId: 'LR_12344-1_$locale',
         title: 'Title Part 1',
         content: 'Content 1 ',
         children: 'LR_child1',
       );
       final sp2 = createLocalRegulationSp(
-        spId: 'LR_12344-2-2_$locale',
+        spId: 'LR_12344-2_$locale',
         title: 'Title Part 2',
         content: 'Content 2',
       );
 
-      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-1-2_$locale', '0', ''))
+      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-1_$locale', '0', ''))
           .thenAnswer((_) async => sp1);
-      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-2-2_$locale', '0', ''))
+      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-2_$locale', '0', ''))
           .thenAnswer((_) async => sp2);
 
-      final result = await testee.retrieveLocalRegulationSections(['LR_12344-2-2', 'LR_12344-1-2']);
+      final result = await testee.retrieveLocalRegulationSections(['LR_12344-2', 'LR_12344-1']);
 
       expect(result, hasLength(1));
-      final merged = result['LR_12344-1-2']!;
-      expect(merged.id, 'LR_12344-1-2');
+      final merged = result['LR_12344-1']!;
+      expect(merged.id, 'LR_12344-1');
       expect(merged.title, 'Title Part 1');
       expect(merged.children, 'LR_child1');
       expect(merged.content, 'Content 1 Content 2');
+    });
+
+    test('whenSplitSectionsHaveGap_thenLogsWarningAndCombinesContent', () async {
+      final locale = AppLocale.resolvedLocale();
+      final sp1 = createLocalRegulationSp(
+        spId: 'LR_12344-1_$locale',
+        title: 'Title Part 1',
+        content: '<p>Content 1</p>',
+      );
+      final sp3 = createLocalRegulationSp(
+        spId: 'LR_12344-3_$locale',
+        title: 'Title Part 3',
+        content: '<p>Content 3</p>',
+      );
+
+      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-1_$locale', '0', ''))
+          .thenAnswer((_) async => sp1);
+      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-3_$locale', '0', ''))
+          .thenAnswer((_) async => sp3);
+
+      final records = <LogRecord>[];
+      final logSubscription = Logger.root.onRecord.listen(records.add);
+
+      final result = await testee.retrieveLocalRegulationSections(['LR_12344-1', 'LR_12344-3']);
+      await logSubscription.cancel();
+
+      expect(result, hasLength(1));
+      final merged = result['LR_12344-1']!;
+      expect(merged.content, '<p>Content 1</p><p>Content 3</p>');
+
+      final warningLogs = records.where(
+        (r) => r.level == Level.WARNING && r.message.contains('Gap detected in split local regulation parts'),
+      );
+      expect(warningLogs, hasLength(1));
+      expect(warningLogs.first.message, contains('LR_12344'));
+      expect(warningLogs.first.message, contains('[1, 3]'));
+    });
+
+    test('whenSplitSectionsStartWithGap_thenLogsWarning', () async {
+      final locale = AppLocale.resolvedLocale();
+      final sp2 = createLocalRegulationSp(
+        spId: 'LR_12344-2_$locale',
+        title: 'Title Part 2',
+        content: '<p>Content 2</p>',
+      );
+      final sp3 = createLocalRegulationSp(
+        spId: 'LR_12344-3_$locale',
+        title: 'Title Part 3',
+        content: '<p>Content 3</p>',
+      );
+
+      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-2_$locale', '0', ''))
+          .thenAnswer((_) async => sp2);
+      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-3_$locale', '0', ''))
+          .thenAnswer((_) async => sp3);
+
+      final records = <LogRecord>[];
+      final logSubscription = Logger.root.onRecord.listen(records.add);
+
+      final result = await testee.retrieveLocalRegulationSections(['LR_12344-2', 'LR_12344-3']);
+      await logSubscription.cancel();
+
+      expect(result, hasLength(1));
+
+      final warningLogs = records.where(
+        (r) => r.level == Level.WARNING && r.message.contains('Gap detected in split local regulation parts'),
+      );
+      expect(warningLogs, hasLength(1));
+      expect(warningLogs.first.message, contains('LR_12344'));
+      expect(warningLogs.first.message, contains('[2, 3]'));
+    });
+
+    test('whenSplitSectionsHaveNoGap_thenDoesNotLogWarning', () async {
+      final locale = AppLocale.resolvedLocale();
+      final sp1 = createLocalRegulationSp(
+        spId: 'LR_12344-1_$locale',
+        title: 'Title Part 1',
+        content: '<p>Content 1</p>',
+      );
+      final sp2 = createLocalRegulationSp(
+        spId: 'LR_12344-2_$locale',
+        title: 'Title Part 2',
+        content: '<p>Content 2</p>',
+      );
+
+      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-1_$locale', '0', ''))
+          .thenAnswer((_) async => sp1);
+      when(mockLocalDatabaseRepository.findSegmentProfile('LR_12344-2_$locale', '0', ''))
+          .thenAnswer((_) async => sp2);
+
+      final records = <LogRecord>[];
+      final logSubscription = Logger.root.onRecord.listen(records.add);
+
+      await testee.retrieveLocalRegulationSections(['LR_12344-1', 'LR_12344-2']);
+      await logSubscription.cancel();
+
+      final warningLogs = records.where(
+        (r) => r.level == Level.WARNING && r.message.contains('Gap detected in split local regulation parts'),
+      );
+      expect(warningLogs, isEmpty);
     });
 
     test('whenSectionsAreNotSplit_thenKeepsThemAsIs', () async {
