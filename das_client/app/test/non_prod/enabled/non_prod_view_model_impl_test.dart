@@ -1,5 +1,5 @@
-import 'package:app/pages/journey/journey_screen/header/view_model/connectivity_view_model.dart';
 import 'package:app/non_prod/enabled/non_prod_view_model_impl.dart';
+import 'package:app/pages/journey/journey_screen/header/view_model/connectivity_view_model.dart';
 import 'package:core_data/component.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:formation/component.dart';
@@ -12,26 +12,26 @@ import 'package:sfera/component.dart';
 import 'non_prod_view_model_impl_test.mocks.dart';
 
 @GenerateNiceMocks([
-  MockSpec<UxTestingRepository>(),
+  MockSpec<SferaTestingRepository>(),
   MockSpec<SferaRepository>(),
   MockSpec<FormationRepository>(),
 ])
 void main() {
   late NonProdViewModelImpl testee;
-  late MockUxTestingRepository mockUxTestingRepo;
+  late MockSferaTestingRepository mockSferaTestingRepo;
   late MockSferaRepository mockSferaRepo;
   late MockFormationRepository mockFormationRepo;
-  late BehaviorSubject<UxTestingEvent?> rxUxTestingEvents;
+  late BehaviorSubject<SferaTestingEvent?> rxSferaTestingEvents;
 
   setUp(() async {
-    mockUxTestingRepo = MockUxTestingRepository();
+    mockSferaTestingRepo = MockSferaTestingRepository();
     mockSferaRepo = MockSferaRepository();
     mockFormationRepo = MockFormationRepository();
-    rxUxTestingEvents = BehaviorSubject.seeded(null);
-    when(mockUxTestingRepo.events).thenAnswer((_) => rxUxTestingEvents.stream);
+    rxSferaTestingEvents = BehaviorSubject.seeded(null);
+    when(mockSferaTestingRepo.testingEvents).thenAnswer((_) => rxSferaTestingEvents.stream);
 
     testee = NonProdViewModelImpl(
-      uxTestingRepo: mockUxTestingRepo,
+      sferaTestingRepo: mockSferaTestingRepo,
       sferaRepo: mockSferaRepo,
       formationRepository: mockFormationRepo,
     );
@@ -40,7 +40,7 @@ void main() {
 
   tearDown(() {
     testee.dispose();
-    rxUxTestingEvents.close();
+    rxSferaTestingEvents.close();
   });
 
   test('connectivityDisplayStatus_whenInitialized_thenEmitsNull', () async {
@@ -55,7 +55,7 @@ void main() {
 
     // WHEN
     for (final value in ['wifi', 'connected', 'disconnected', 'connectedWifi', 'unknown']) {
-      rxUxTestingEvents.add(UxTestingEvent(name: 'connectivity', value: value));
+      rxSferaTestingEvents.add(SferaTestingEvent(name: 'connectivity', value: value));
       await pumpEventQueue();
     }
 
@@ -70,31 +70,47 @@ void main() {
     ]);
   });
 
-  test('warnappEvents_whenWarnEventIsReceived_thenEmitsWarnappEvent', () async {
+  test('warnappEvents_whenWarnEventsAreReceived_thenEmitsEachSignal', () async {
     // GIVEN
-    final emitted = <WarnappEvent>[];
-    testee.warnappEvents.listen(emitted.add);
+    var emitted = 0;
+    testee.warnappEvents.listen((_) => emitted++);
 
     // WHEN
-    rxUxTestingEvents.add(UxTestingEvent(name: 'warn', value: 'true'));
+    rxSferaTestingEvents.add(SferaTestingEvent(name: 'warn', value: 'true'));
+    rxSferaTestingEvents.add(SferaTestingEvent(name: 'warn', value: 'true'));
     await pumpEventQueue();
 
     // THEN
-    expect(emitted, hasLength(1));
+    expect(emitted, 2);
   });
 
   test('warnappEvents_whenOtherEventsAreReceived_thenEmitsNothing', () async {
     // GIVEN
-    final emitted = <WarnappEvent>[];
-    testee.warnappEvents.listen(emitted.add);
+    var emitted = 0;
+    testee.warnappEvents.listen((_) => emitted++);
 
     // WHEN
-    rxUxTestingEvents.add(UxTestingEvent(name: 'koa', value: 'wait'));
-    rxUxTestingEvents.add(UxTestingEvent(name: 'connectivity', value: 'wifi'));
+    rxSferaTestingEvents.add(SferaTestingEvent(name: 'koa', value: 'wait'));
+    rxSferaTestingEvents.add(SferaTestingEvent(name: 'connectivity', value: 'wifi'));
     await pumpEventQueue();
 
     // THEN
-    expect(emitted, isEmpty);
+    expect(emitted, 0);
+  });
+
+  test('warnappEvents_whenListenerSubscribesAfterWarnEvent_thenDoesNotReplay', () async {
+    // GIVEN
+    rxSferaTestingEvents.add(SferaTestingEvent(name: 'warn', value: 'true'));
+    await pumpEventQueue();
+
+    // WHEN
+    var emitted = 0;
+    final subscription = testee.warnappEvents.listen((_) => emitted++);
+    await pumpEventQueue();
+
+    // THEN
+    expect(emitted, 0);
+    await subscription.cancel();
   });
 
   test('formationEvent_whenTrainIsConnected_thenReloadsFormation', () async {
@@ -105,7 +121,7 @@ void main() {
     );
 
     // WHEN
-    rxUxTestingEvents.add(UxTestingEvent(name: 'formation', value: ''));
+    rxSferaTestingEvents.add(SferaTestingEvent(name: 'formation', value: ''));
     await pumpEventQueue();
 
     // THEN
@@ -117,7 +133,7 @@ void main() {
     when(mockSferaRepo.connectedTrain).thenReturn(null);
 
     // WHEN
-    rxUxTestingEvents.add(UxTestingEvent(name: 'formation', value: ''));
+    rxSferaTestingEvents.add(SferaTestingEvent(name: 'formation', value: ''));
     await pumpEventQueue();
 
     // THEN

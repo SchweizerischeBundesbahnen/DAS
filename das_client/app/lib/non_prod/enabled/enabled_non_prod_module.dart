@@ -11,23 +11,27 @@ import 'package:sfera/component.dart';
 class const EnabledNonProdModule() implements NonProdModule {
   @override
   void registerAuthenticatedScope(GetIt getIt) {
-    getIt.registerSingletonAsync<UxTestingRepository>(
-      () async => NonProdComponent.createRepository(sferaRepo: getIt()),
+    getIt.registerSingletonAsync<SferaTestingRepository>(
+      () async => NonProdComponent.createSferaTestingRepository(sferaRepo: getIt()),
       dependsOn: [SferaRepository],
       dispose: (repo) => repo.dispose(),
     );
   }
 
   @override
+  Future<Stream<void>> warnappEventStream(GetIt getIt) async =>
+      (await getIt.getAsync<SferaTestingRepository>()).warnappEvents;
+
+  @override
   void registerSferaMockCustomerOrientedDepartureRepository(GetIt getIt) {
     getIt.registerSingletonAsync<CustomerOrientedDepartureRepository>(
       () async => NonProdComponent.createCustomerOrientedDepartureRepository(
-        sferaRepo: getIt(),
-        uxTestingRepo: getIt(),
+        sferaRepository: getIt(),
+        sferaTestingRepository: getIt(),
         isCustomerOrientedDepartureEnabled: () =>
             getIt<RuFeatureProvider>().isRuFeatureEnabled(.customerOrientedDeparture),
       ),
-      dependsOn: [SferaRepository, RuFeatureProvider, UxTestingRepository],
+      dependsOn: [SferaRepository, RuFeatureProvider, SferaTestingRepository],
       dispose: (repo) => repo.dispose(),
     );
   }
@@ -35,7 +39,7 @@ class const EnabledNonProdModule() implements NonProdModule {
   @override
   void registerJourneyScope(GetIt getIt) {
     final viewModel = NonProdViewModelImpl(
-      uxTestingRepo: getIt(),
+      sferaTestingRepo: getIt(),
       sferaRepo: getIt(),
       formationRepository: getIt(),
     );

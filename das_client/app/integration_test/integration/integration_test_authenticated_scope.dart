@@ -97,6 +97,7 @@ class IntegrationTestAuthenticatedScope extends AuthenticatedScope {
       () async => MockWarnAppViewModel(
         flavor: DI.get(),
         sferaRepo: DI.get(),
+        warnappEventStream: await DI.get<NonProdModule>().warnappEventStream(getIt),
         warnappRepo: DI.get(),
         ruFeatureProvider: DI.get(),
         notificationViewModel: DI.get(),

@@ -330,6 +330,7 @@ extension AuthenticatedScopeExtension on GetIt {
       () async => WarnAppViewModel(
         flavor: DI.get(),
         sferaRepo: DI.get(),
+        warnappEventStream: await DI.get<NonProdModule>().warnappEventStream(this),
         warnappRepo: DI.get(),
         ruFeatureProvider: DI.get(),
         notificationViewModel: DI.get(),

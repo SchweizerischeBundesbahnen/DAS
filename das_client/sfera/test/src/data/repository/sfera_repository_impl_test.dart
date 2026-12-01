@@ -222,18 +222,45 @@ $payloadXml
         wrapEventMessage('''
 <NetworkSpecificEvent>
     <teltsi_Company>1285</teltsi_Company>
-    <NSP_GroupName>warnAppMsg</NSP_GroupName>
-    <NetworkSpecificParameter name="message" value="warn"/>
+    <NSP_GroupName>ddMsg</NSP_GroupName>
+    <NetworkSpecificParameter name="message" value="PREPARE_FOR_DEPARTURE"/>
 </NetworkSpecificEvent>'''),
       );
       await pumpEventQueue();
 
       // THEN
       expect(emitted, [isNull]);
-      expect(testee.warnappEventStream, emits(isNotNull));
+      expect(testee.departureDispatchNotificationEventStream, emits(isNotNull));
       await subscription.cancel();
     },
   );
+
+  test('handleEventMessage_whenWarnappMessageIsReceived_thenForwardsGenericEvent', () async {
+    // GIVEN
+    final emitted = <GenericNetworkSpecificEvent?>[];
+    final subscription = testee.genericNetworkSpecificEventStream.listen(emitted.add);
+
+    // WHEN
+    mqttSubject.add(
+      wrapEventMessage('''
+<NetworkSpecificEvent>
+    <teltsi_Company>1285</teltsi_Company>
+    <NSP_GroupName>warnAppMsg</NSP_GroupName>
+    <NetworkSpecificParameter name="message" value="warn"/>
+</NetworkSpecificEvent>'''),
+    );
+    await pumpEventQueue();
+    await testee.disconnect();
+    await pumpEventQueue();
+
+    // THEN
+    expect(emitted, [
+      null,
+      GenericNetworkSpecificEvent(groupName: 'warnAppMsg', parameters: {'message': 'warn'}),
+      null,
+    ]);
+    await subscription.cancel();
+  });
 
   test('disconnect_whenGenericNetworkSpecificEventWasReceived_thenResetsGenericNetworkSpecificEvent', () async {
     // GIVEN

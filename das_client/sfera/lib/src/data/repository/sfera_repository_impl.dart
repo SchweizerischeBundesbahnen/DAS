@@ -33,7 +33,6 @@ import 'package:sfera/src/data/dto/sfera_g2b_event_message_dto.dart';
 import 'package:sfera/src/data/dto/sfera_g2b_reply_message_dto.dart';
 import 'package:sfera/src/data/dto/sfera_message_dto.dart';
 import 'package:sfera/src/data/dto/train_characteristics_dto.dart';
-import 'package:sfera/src/data/dto/warn_app_msg_dto.dart';
 import 'package:sfera/src/data/format.dart';
 import 'package:sfera/src/data/local/sfera_local_database_service.dart';
 import 'package:sfera/src/data/local/tables/segment_profile_table.dart';
@@ -81,7 +80,6 @@ class SferaRepoImpl({
   final _rxState = BehaviorSubject<SferaRemoteRepositoryInternalState>.seeded(.disconnected);
   final _rxJourney = BehaviorSubject<Journey?>.seeded(null);
   final _rxGenericNetworkSpecificEvent = BehaviorSubject<GenericNetworkSpecificEvent?>.seeded(null);
-  final _rxWarnappEvent = BehaviorSubject<WarnappEvent?>.seeded(null);
   final _rxDepartureDispatchNotificationEvent = BehaviorSubject<DepartureDispatchNotificationEvent?>.seeded(null);
   final _rxDisturbanceEvent = BehaviorSubject<DisturbanceEvent?>.seeded(null);
 
@@ -99,9 +97,6 @@ class SferaRepoImpl({
 
   @override
   Stream<GenericNetworkSpecificEvent?> get genericNetworkSpecificEventStream => _rxGenericNetworkSpecificEvent.stream;
-
-  @override
-  Stream<WarnappEvent?> get warnappEventStream => _rxWarnappEvent.stream;
 
   @override
   Stream<DisturbanceEvent?> get disturbanceEventStream => _rxDisturbanceEvent.distinct();
@@ -210,7 +205,6 @@ class SferaRepoImpl({
     _rxJourney.add(null);
     _rxDepartureDispatchNotificationEvent.add(null);
     _rxGenericNetworkSpecificEvent.add(null);
-    _rxWarnappEvent.add(null);
     _rxDisturbanceEvent.add(null);
     _rxState.add(.disconnected);
     _hasOfflineData = false;
@@ -227,7 +221,6 @@ class SferaRepoImpl({
     _mqttStreamSubscription = null;
     _connectivitySubscription?.cancel();
     _connectivitySubscription = null;
-    _rxWarnappEvent.close();
     _rxDisturbanceEvent.close();
     _authenticatorSubscription?.cancel();
     _authenticatorSubscription = null;
@@ -586,8 +579,6 @@ class SferaRepoImpl({
 
   void _onNetworkSpecificEvent(SferaEventMessageHandler _, NetworkSpecificEventDto data) async {
     switch (data) {
-      case WarnAppMsgDto():
-        _rxWarnappEvent.add(WarnappEvent());
       case DisturbanceMsgEventDto():
         _rxDisturbanceEvent.add(DisturbanceEvent(type: data.disturbanceMsgNsp.disturbanceMsgType.type));
       case DepartureDispatchNotificationEventDto():

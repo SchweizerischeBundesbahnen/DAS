@@ -1,13 +1,25 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:app/non_prod/disabled_non_prod_module.dart';
+import 'package:app/non_prod/enabled/enabled_non_prod_module.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:mockito/annotations.dart';
+import 'package:mockito/mockito.dart';
+import 'package:non_prod/component.dart';
 import 'package:path/path.dart' as p;
+import 'package:rxdart/rxdart.dart';
+
+import 'prod_entrypoint_test.mocks.dart';
 
 /// Guards that no non-production code is compiled into the prod app.
 ///
 /// The Dart AOT compiler only compiles libraries reachable from the entrypoint, so it is sufficient that neither
 /// `package:non_prod` nor `lib/non_prod/enabled/` is transitively imported from `main_prod.dart`.
+@GenerateNiceMocks([
+  MockSpec<SferaTestingRepository>(),
+])
 void main() {
   late _ImportGraph graph;
 
@@ -24,6 +36,11 @@ void main() {
     expect(graph.nonProdReachableFrom('lib/main_dev.dart'), isNotEmpty);
   });
 
+  test('mainInte_whenImportsAreResolvedTransitively_thenReachesNonProdCode', () {
+    // THEN
+    expect(graph.nonProdReachableFrom('lib/main_inte.dart'), isNotEmpty);
+  });
+
   test('appLib_whenScanningImports_thenOnlyNonProdEnabledImportsNonProdPackage', () {
     final offenders = Directory('lib')
         .listSync(recursive: true)
@@ -34,6 +51,41 @@ void main() {
         .map((file) => file.path);
 
     expect(offenders, isEmpty);
+  });
+
+  test('disabledModule_whenWarningStreamIsRequested_thenEmitsNothing', () async {
+    // GIVEN
+    final getIt = GetIt.asNewInstance();
+
+    // WHEN
+    final stream = await const DisabledNonProdModule().warnappEventStream(getIt);
+
+    // THEN
+    expect(await stream.toList(), isEmpty);
+    await getIt.reset();
+  });
+
+  test('enabledModule_whenRepositoryBecomesReady_thenForwardsWarningSignals', () async {
+    // GIVEN
+    final getIt = GetIt.asNewInstance();
+    final repository = MockSferaTestingRepository();
+    final signals = PublishSubject<void>();
+    when(repository.warnappEvents).thenAnswer((_) => signals.stream);
+    getIt.registerSingletonAsync<SferaTestingRepository>(() async => repository);
+
+    // WHEN
+    final stream = await const EnabledNonProdModule().warnappEventStream(getIt);
+    var received = 0;
+    final subscription = stream.listen((_) => received++);
+    signals.add(null);
+    signals.add(null);
+    await pumpEventQueue();
+
+    // THEN
+    expect(received, 2);
+    await subscription.cancel();
+    await signals.close();
+    await getIt.reset();
   });
 }
 

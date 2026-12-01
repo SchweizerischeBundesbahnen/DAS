@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verifies that a compiled prod app does not contain non-prod code, see ../../non_prod/AGENTS.md.
+# Verifies that a compiled prod app does not contain non-prod code, see ../../README.md.
 # Usage: verify_no_non_prod_code.sh <app.aab|app.apk|libapp.so>
 set -euo pipefail
 

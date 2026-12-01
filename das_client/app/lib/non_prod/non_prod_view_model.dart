@@ -1,5 +1,4 @@
 import 'package:app/pages/journey/journey_screen/header/view_model/connectivity_view_model.dart';
-import 'package:sfera/component.dart';
 
 /// Seam for non-production features shown on the journey screen.
 ///
@@ -9,5 +8,5 @@ abstract interface class NonProdViewModel {
   Stream<ConnectivityDisplayStatus?> get connectivityDisplayStatus;
 
   /// Triggers a warnapp notification on every event.
-  Stream<WarnappEvent> get warnappEvents;
+  Stream<void> get warnappEvents;
 }

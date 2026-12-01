@@ -1,44 +1,43 @@
 import 'dart:async';
 
-import 'package:app/pages/journey/journey_screen/header/view_model/connectivity_view_model.dart';
 import 'package:app/non_prod/non_prod_view_model.dart';
+import 'package:app/pages/journey/journey_screen/header/view_model/connectivity_view_model.dart';
 import 'package:collection/collection.dart';
 import 'package:formation/component.dart';
 import 'package:non_prod/component.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:sfera/component.dart';
 
-class NonProdViewModelImpl({
-  required final UxTestingRepository _uxTestingRepo,
+class NonProdViewModelImpl ({
+  required final SferaTestingRepository _sferaTestingRepo,
   required final SferaRepository _sferaRepo,
   required final FormationRepository _formationRepository,
-}) implements NonProdViewModel {
+})
+    implements NonProdViewModel {
   this {
     _init();
   }
 
   StreamSubscription? _eventSubscription;
 
-  final _rxUxTestingEvents = BehaviorSubject<UxTestingEvent>();
+  final _rxSferaTestingEvents = PublishSubject<SferaTestingEvent>();
   final _rxConnectivityDisplayStatus = BehaviorSubject<ConnectivityDisplayStatus?>.seeded(null);
 
   @override
   Stream<ConnectivityDisplayStatus?> get connectivityDisplayStatus => _rxConnectivityDisplayStatus.stream;
 
   @override
-  late final Stream<WarnappEvent> warnappEvents = _rxUxTestingEvents.stream
-      .where((event) => event.isWarn)
-      .map((_) => const WarnappEvent());
+  late final Stream<void> warnappEvents = _rxSferaTestingEvents.stream.where((event) => event.isWarn).map((_) {});
 
   void dispose() {
     _eventSubscription?.cancel();
     _eventSubscription = null;
-    _rxUxTestingEvents.close();
+    _rxSferaTestingEvents.close();
     _rxConnectivityDisplayStatus.close();
   }
 
   void _init() {
-    _eventSubscription = _uxTestingRepo.events.listen((data) {
+    _eventSubscription = _sferaTestingRepo.testingEvents.listen((data) {
       if (data == null) {
         return;
       } else if (data.isKoa) {
@@ -50,7 +49,7 @@ class NonProdViewModelImpl({
         _handleFormationEvent();
       }
 
-      _rxUxTestingEvents.add(data);
+      _rxSferaTestingEvents.add(data);
     });
   }
 
@@ -66,7 +65,7 @@ class NonProdViewModelImpl({
   }
 }
 
-extension _UxTestingEventX on UxTestingEvent {
+extension _SferaTestingEventtX on SferaTestingEvent {
   ConnectivityDisplayStatus? toConnectivityDisplayStatus() {
     var valueToCheck = value;
     if (valueToCheck == 'wifi') valueToCheck = 'connectedWifi';

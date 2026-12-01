@@ -16,8 +16,6 @@ abstract class SferaRepository._() {
   /// Generic extension point for consumers outside of sfera. Emits `null` on disconnect.
   Stream<GenericNetworkSpecificEvent?> get genericNetworkSpecificEventStream;
 
-  Stream<WarnappEvent?> get warnappEventStream;
-
   Stream<DisturbanceEvent?> get disturbanceEventStream;
 
   Stream<DepartureDispatchNotificationEvent?> get departureDispatchNotificationEventStream;

@@ -79,6 +79,7 @@ The app is separated into the following components:
 | **local_regulations**           | Handles generation of HTML for local regulations                                       |
 | **logger**                      | Handles app logs caching and rollover to remote for monitoring                         |
 | **mqtt**                        | Handles MQTT client auth and communication                                             |
+| **non_prod**                    | Non-production SFERA testing instructions and warning signals                          |
 | **settings**                    | Provides settings like enabled RU features                                             |
 | **sfera**                       | SFERA api integration with local database for caching                                  |
 | **warnapp**                     | Alogrithm to detect start and stop of train                                            |
@@ -89,6 +90,15 @@ The app is separated into the following components:
 | **external_links**              | Provides external links defined by RUs                                                 | 
 | **ru_indications**              | Provides RU specific indications                                                       | 
 
+
+### Non-production code splitting
+
+The flavor entrypoints select an enabled or disabled `NonProdModule`. Only `app/lib/non_prod/enabled/` may import
+`package:non_prod`; production uses `DisabledNonProdModule` so the non-prod implementation is not reachable.
+SFERA forwards non-production network-specific messages unchanged through its generic event stream.
+
+`app/test/non_prod/prod_entrypoint_test.dart` guards the import boundary.
+`app/scripts/verify_no_non_prod_code.sh` checks compiled Android artifacts for non-prod code and warning-message markers.
 
 ### Component naming
 

@@ -8,6 +8,9 @@ class const DisabledNonProdModule() implements NonProdModule {
   void registerAuthenticatedScope(GetIt getIt) {}
 
   @override
+  Future<Stream<void>> warnappEventStream(GetIt getIt) async => const Stream.empty();
+
+  @override
   void registerSferaMockCustomerOrientedDepartureRepository(GetIt getIt) {
     getIt.registerSingletonAsync<CustomerOrientedDepartureRepository>(
       () async => _InactiveCustomerOrientedDepartureRepository(),

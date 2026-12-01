@@ -3,6 +3,7 @@ import 'package:app/pages/journey/view_model/warn_app_view_model.dart';
 class MockWarnAppViewModel({
   required super.flavor,
   required super.sferaRepo,
+  required super.warnappEventStream,
   required super.warnappRepo,
   required super.ruFeatureProvider,
   required super.notificationViewModel,
