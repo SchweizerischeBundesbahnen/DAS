@@ -1,6 +1,14 @@
 import { SelectionModel } from '@angular/cdk/collections';
 import { DatePipe } from '@angular/common';
-import { afterNextRender, Component, effect, inject, signal, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { form } from '@angular/forms/signals';
 import { SbbMiniButton } from '@sbb-esta/lyne-angular/button';
 import { SbbCheckboxModule } from '@sbb-esta/lyne-angular/checkbox';
@@ -13,6 +21,7 @@ import {
 import { RuIndicationTemplate } from '~ru-admin/ru-admin.api';
 import { TableBottomBar } from '~shared/components/table-bottom-bar/table-bottom-bar';
 import { TableSearchHeader } from '~shared/components/table-search-header/table-search-header';
+import { AuthService } from '~shared/services/auth.service';
 import { LanguageCode, LanguageService } from '~shared/services/language.service';
 import { RuIndicationTemplateService } from '../ru-indication-template.service';
 
@@ -35,11 +44,12 @@ interface RuIndicationTemplateFilter extends SbbTableFilter {
   styleUrl: './ru-indication-templates-table.css',
 })
 export class RuIndicationTemplatesTable {
+  protected readonly canWrite = inject(AuthService).canWriteRuIndications;
   private readonly languageService = inject(LanguageService);
   private readonly ruIndicationTemplateService = inject(RuIndicationTemplateService);
 
   protected dataSource = new SbbTableDataSource<RuIndicationTemplate, RuIndicationTemplateFilter>();
-  protected columns = [
+  private readonly allColumns = [
     'select',
     'category',
     'title',
@@ -48,6 +58,9 @@ export class RuIndicationTemplatesTable {
     'lastModifiedBy',
     'action',
   ];
+  protected readonly columns = computed(() =>
+    this.canWrite() ? this.allColumns : this.allColumns.filter((column) => column !== 'select'),
+  );
   protected selection = new SelectionModel<RuIndicationTemplate>(true, []);
   protected isDeleting = false;
 

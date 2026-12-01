@@ -7,6 +7,7 @@ import { SbbTabsModule } from '@sbb-esta/lyne-angular/tabs';
 import { ExternalLink } from '~ru-admin/ru-admin.api';
 import { BaseDialog } from '~shared/components/base-dialog/base-dialog';
 import { CompaniesInput } from '~shared/components/companies-input/companies-input';
+import { AuthService } from '~shared/services/auth.service';
 import { LanguageCode, LanguageService } from '~shared/services/language.service';
 import {
   arrayRequired,
@@ -43,6 +44,7 @@ export type ExternalLinkDialogEditResult = ExternalLink | 'delete';
   styleUrl: './external-link-dialog.css',
 })
 export class ExternalLinkDialog {
+  protected readonly canWrite = inject(AuthService).canWriteExternalLinks;
   protected readonly languageService = inject(LanguageService);
 
   protected readonly dialogData =

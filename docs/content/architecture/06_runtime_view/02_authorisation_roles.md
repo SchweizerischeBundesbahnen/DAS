@@ -30,12 +30,31 @@ de: SBB Cargo Lokpersonal
 An SBB App user with permission to fetch transport papers.
 
 ## Roles for DAS-Admin-Tool users
+App roles apply per tenant, not per RU. A role assigned in a tenant applies to all RUs of that tenant.
+
+### RU Reader
+`ru_reader`
+de: EVU Leser
+
+Reads all RU areas of the `DAS-Admin-Tool`. Every RU writer role requires `ru_reader` in addition.
+Without it, a writer role grants no access.
+
+### RU Writers
+A writer role adds write and delete access to one RU area:
+
+| Role                       | Area (de)                        |
+|----------------------------|----------------------------------|
+| `ru_indication_writer`     | Hinweise, Titel und Texte        |
+| `ru_bank_holiday_writer`   | Feiertage                        |
+| `ru_external_link_writer`  | Externe Absprünge                |
+| `ru_feature_toggle_writer` | DAS Mobile Features              |
+
 ### RU Admin
 `ru_admin`
 de: EVU Admin
 
-Administrators at a Railway Undertaking (de:EVU) managing their users/roles for DAS-Client by its
-own Authentication (and MDM) system.
+Reads and writes all RU areas. DAS keeps this role for backward compatibility until all
+organisations assign `ru_reader` and the writer roles. It will then be removed.
 
 ### Admin
 `admin`

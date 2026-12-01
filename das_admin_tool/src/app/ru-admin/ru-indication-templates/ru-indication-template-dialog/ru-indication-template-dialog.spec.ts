@@ -1,12 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { SBB_OVERLAY_DATA } from '@sbb-esta/lyne-angular/core';
 import { RuIndicationTemplate } from '~ru-admin/ru-admin.api';
-import { hasError } from '~src/testing/utils';
+import { hasError, provideAuthServiceMock } from '~src/testing/utils';
 import { RuIndicationTemplateDialog } from './ru-indication-template-dialog';
 
 function createDialog(data?: RuIndicationTemplate): RuIndicationTemplateDialog {
   TestBed.configureTestingModule({
-    providers: [RuIndicationTemplateDialog, { provide: SBB_OVERLAY_DATA, useValue: data ?? null }],
+    providers: [
+      provideAuthServiceMock(),
+      RuIndicationTemplateDialog,
+      { provide: SBB_OVERLAY_DATA, useValue: data ?? null },
+    ],
   });
   return TestBed.inject(RuIndicationTemplateDialog);
 }

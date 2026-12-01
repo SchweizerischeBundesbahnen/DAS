@@ -17,8 +17,10 @@
       @if (authService.isAdmin()) {
         <span class="role" i18n="@@header_role_admin">Admin</span>
       }
-      @if (authService.isRuAdmin()) {
+      @if (authService.canWriteAnyRu()) {
         <span class="role" i18n="@@header_role_ru_admin">EVU Admin</span>
+      } @else if (authService.canReadRu()) {
+        <span class="role" i18n="@@header_role_ru_reader">EVU Leser</span>
       }
       <sbb-divider />
       <sbb-menu-button

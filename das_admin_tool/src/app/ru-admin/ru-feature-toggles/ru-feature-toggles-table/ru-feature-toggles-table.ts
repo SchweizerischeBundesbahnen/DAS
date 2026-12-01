@@ -12,6 +12,7 @@ import { SbbToggleCheckModule } from '@sbb-esta/lyne-angular/toggle-check';
 import { RU_FEATURE_KEY_LABELS, RuFeature, RuFeatureKey } from '~ru-admin/ru-admin.api';
 import { TableBottomBar } from '~shared/components/table-bottom-bar/table-bottom-bar';
 import { TableSearchHeader } from '~shared/components/table-search-header/table-search-header';
+import { AuthService } from '~shared/services/auth.service';
 import { CompanyApi } from '~shared/services/company.api';
 import { RuFeatureToggleService } from '../ru-feature-toggle.service';
 
@@ -33,6 +34,7 @@ interface RuFeatureFilter extends SbbTableFilter {
   styleUrl: './ru-feature-toggles-table.css',
 })
 export class RuFeatureTogglesTable {
+  protected readonly canWrite = inject(AuthService).canWriteRuFeatures;
   private readonly ruFeatureToggleService = inject(RuFeatureToggleService);
   private readonly companyApi = inject(CompanyApi);
 

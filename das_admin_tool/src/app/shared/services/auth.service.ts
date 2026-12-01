@@ -5,7 +5,16 @@ import { environment } from '~src/environments/environment';
 
 export enum UserRole {
   ADMIN = 'admin',
+  /**
+  Kept for backward compatibility until all organisations assign RU_READER and the writer roles.
+  Grants read and write access to all RU areas.
+  */
   RU_ADMIN = 'ru_admin',
+  RU_READER = 'ru_reader',
+  RU_INDICATION_WRITER = 'ru_indication_writer',
+  RU_BANK_HOLIDAY_WRITER = 'ru_bank_holiday_writer',
+  RU_EXTERNAL_LINK_WRITER = 'ru_external_link_writer',
+  RU_FEATURE_TOGGLE_WRITER = 'ru_feature_toggle_writer',
 }
 
 interface UserData {
@@ -40,8 +49,22 @@ export class AuthService {
       && this.hasAnyRole(UserRole.ADMIN)
       && this.userData().tid === environment.adminTenantId,
   );
-  public readonly isRuAdmin = computed(
+  private readonly hasFullRuAccess = computed(
     () => this.isAllowedTenant() && (this.isAdmin() || this.hasAnyRole(UserRole.RU_ADMIN)),
+  );
+  public readonly canReadRu = computed(
+    () => this.hasFullRuAccess() || (this.isAllowedTenant() && this.hasAnyRole(UserRole.RU_READER)),
+  );
+  public readonly canWriteRuIndications = this.canWriteRu(UserRole.RU_INDICATION_WRITER);
+  public readonly canWriteSpecialHolidays = this.canWriteRu(UserRole.RU_BANK_HOLIDAY_WRITER);
+  public readonly canWriteExternalLinks = this.canWriteRu(UserRole.RU_EXTERNAL_LINK_WRITER);
+  public readonly canWriteRuFeatures = this.canWriteRu(UserRole.RU_FEATURE_TOGGLE_WRITER);
+  public readonly canWriteAnyRu = computed(
+    () =>
+      this.canWriteRuIndications()
+      || this.canWriteSpecialHolidays()
+      || this.canWriteExternalLinks()
+      || this.canWriteRuFeatures(),
   );
   private readonly roles = computed(() =>
     (this.userData().roles ?? []).filter((role: string): role is UserRole =>
@@ -64,6 +87,15 @@ export class AuthService {
 
   public navigateToUnauthorized() {
     return this.router.navigate(['/unauthorized']);
+  }
+
+  /**
+  A writer role only adds write access on top of {@link UserRole.RU_READER}.
+  */
+  private canWriteRu(writerRole: UserRole) {
+    return computed(
+      () => this.hasFullRuAccess() || (this.canReadRu() && this.hasAnyRole(writerRole)),
+    );
   }
 
   private hasAnyRole(...roles: UserRole[]) {

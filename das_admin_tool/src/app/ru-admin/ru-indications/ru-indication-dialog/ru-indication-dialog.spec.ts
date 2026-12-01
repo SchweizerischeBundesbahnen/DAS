@@ -4,7 +4,7 @@ import { SbbDialogRef } from '@sbb-esta/lyne-angular/dialog';
 import { CompanyApi } from '~shared/services/company.api';
 import { ConfirmDeleteService } from '~shared/services/confirm-delete.service';
 import { RecentCompaniesService } from '~shared/services/recent-companies.service';
-import { hasError } from '~src/testing/utils';
+import { hasError, provideAuthServiceMock } from '~src/testing/utils';
 import { RuIndicationDialog, RuIndicationDialogData } from './ru-indication-dialog';
 
 const mockRecentCompaniesService = { get: () => [] };
@@ -26,6 +26,7 @@ describe('RuIndicationDialog', () => {
     await TestBed.configureTestingModule({
       imports: [RuIndicationDialog],
       providers: [
+        provideAuthServiceMock(),
         { provide: SBB_OVERLAY_DATA, useValue: dialogData },
         { provide: CompanyApi, useValue: mockCompanyApi },
         { provide: RecentCompaniesService, useValue: mockRecentCompaniesService },

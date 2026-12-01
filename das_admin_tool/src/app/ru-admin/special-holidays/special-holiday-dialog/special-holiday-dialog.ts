@@ -8,6 +8,7 @@ import { SbbTitleModule } from '@sbb-esta/lyne-angular/title';
 import { SCHEDULE_TYPE_LABELS, ScheduleType, SpecialHoliday } from '~ru-admin/ru-admin.api';
 import { BaseDialog } from '~shared/components/base-dialog/base-dialog';
 import { CompaniesInput } from '~shared/components/companies-input/companies-input';
+import { AuthService } from '~shared/services/auth.service';
 import { toUtcDateOnly } from '~shared/utils/date.util';
 import { arrayRequired } from '~shared/utils/form-validators.util';
 
@@ -35,6 +36,7 @@ export type SpecialHolidayDialogEditResult = SpecialHoliday | 'delete';
   styleUrl: './special-holiday-dialog.css',
 })
 export class SpecialHolidayDialog {
+  protected readonly canWrite = inject(AuthService).canWriteSpecialHolidays;
   protected readonly dialogData =
     inject<SpecialHoliday>(SBB_OVERLAY_DATA, { optional: true }) ?? undefined;
 

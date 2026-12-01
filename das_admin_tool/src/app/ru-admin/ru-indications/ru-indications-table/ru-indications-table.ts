@@ -1,6 +1,14 @@
 import { SelectionModel } from '@angular/cdk/collections';
 import { DatePipe } from '@angular/common';
-import { afterNextRender, Component, effect, inject, signal, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { SbbMiniButton } from '@sbb-esta/lyne-angular/button';
 import { SbbCheckbox } from '@sbb-esta/lyne-angular/checkbox';
@@ -15,6 +23,7 @@ import { LocationApi } from '~ru-admin/location.api';
 import { RU_INDICATION_STATUS_LABELS, RuIndication } from '~ru-admin/ru-admin.api';
 import { TableBottomBar } from '~shared/components/table-bottom-bar/table-bottom-bar';
 import { TableSearchHeader } from '~shared/components/table-search-header/table-search-header';
+import { AuthService } from '~shared/services/auth.service';
 import { CompanyApi } from '~shared/services/company.api';
 import { LanguageCode, LanguageService } from '~shared/services/language.service';
 import { displayPeriod } from '../ru-indication-dialog/periods-input/periods-input';
@@ -47,13 +56,14 @@ export interface RuIndicationFilter extends SbbTableFilter {
   styleUrl: './ru-indications-table.css',
 })
 export class RuIndicationsTable {
+  protected readonly canWrite = inject(AuthService).canWriteRuIndications;
   protected readonly companyApi = inject(CompanyApi);
   protected readonly locationApi = inject(LocationApi);
   private readonly languageService = inject(LanguageService);
   private readonly ruIndicationService = inject(RuIndicationService);
 
   protected dataSource = new SbbTableDataSource<RuIndication, RuIndicationFilter>();
-  protected columns = [
+  private readonly allColumns = [
     'select',
     'title',
     'text',
@@ -67,6 +77,9 @@ export class RuIndicationsTable {
     'lastModifiedBy',
     'action',
   ];
+  protected readonly columns = computed(() =>
+    this.canWrite() ? this.allColumns : this.allColumns.filter((column) => column !== 'select'),
+  );
   protected filterColumns = [
     'empty',
     'empty',
