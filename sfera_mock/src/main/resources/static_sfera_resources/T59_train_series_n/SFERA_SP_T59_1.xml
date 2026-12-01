@@ -1,0 +1,377 @@
+<?xml version="1.0"?>
+<SegmentProfile xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../SFERA.xsd" SP_ID="T59_1" SP_VersionMajor="1"
+                SP_VersionMinor="0" SP_Length="7000" SP_Status="Valid">
+    <SP_Zone>
+        <IM_ID>0085</IM_ID>
+    </SP_Zone>
+    <SP_Points>
+        <TimingPoint TP_ID="BE" location="500">
+            <TAF_TAP_LocationReference>
+                <teltsi_CountryCodeISO>CH</teltsi_CountryCodeISO>
+                <teltsi_LocationPrimaryCode>5901</teltsi_LocationPrimaryCode>
+            </TAF_TAP_LocationReference>
+        </TimingPoint>
+
+        <TimingPoint TP_ID="BDF" location="2500">
+            <TAF_TAP_LocationReference>
+                <teltsi_CountryCodeISO>CH</teltsi_CountryCodeISO>
+                <teltsi_LocationPrimaryCode>5902</teltsi_LocationPrimaryCode>
+            </TAF_TAP_LocationReference>
+        </TimingPoint>
+
+        <TimingPoint TP_ID="OL" location="4500">
+            <TAF_TAP_LocationReference>
+                <teltsi_CountryCodeISO>CH</teltsi_CountryCodeISO>
+                <teltsi_LocationPrimaryCode>5903</teltsi_LocationPrimaryCode>
+            </TAF_TAP_LocationReference>
+        </TimingPoint>
+
+        <TimingPoint TP_ID="AA" location="6500">
+            <TAF_TAP_LocationReference>
+                <teltsi_CountryCodeISO>CH</teltsi_CountryCodeISO>
+                <teltsi_LocationPrimaryCode>5904</teltsi_LocationPrimaryCode>
+            </TAF_TAP_LocationReference>
+        </TimingPoint>
+
+        <Signal>
+            <Signal_ID signal_ID_Physical="E5" location="700"/>
+            <SignalFunction>exit</SignalFunction>
+            <SignalPhysicalCharacteristics visualIdentifier="E5"/>
+        </Signal>
+
+        <Signal>
+            <Signal_ID signal_ID_Physical="B20" location="2000"/>
+            <SignalFunction>block</SignalFunction>
+            <SignalPhysicalCharacteristics visualIdentifier="B20"/>
+        </Signal>
+
+        <Signal>
+            <Signal_ID signal_ID_Physical="A23" location="2300"/>
+            <SignalFunction>entry</SignalFunction>
+            <SignalPhysicalCharacteristics visualIdentifier="A23"/>
+        </Signal>
+
+        <Signal>
+            <Signal_ID signal_ID_Physical="E27" location="2700"/>
+            <SignalFunction>exit</SignalFunction>
+            <SignalPhysicalCharacteristics visualIdentifier="E27"/>
+        </Signal>
+
+        <Signal>
+            <Signal_ID signal_ID_Physical="B40" location="4000"/>
+            <SignalFunction>block</SignalFunction>
+            <SignalPhysicalCharacteristics visualIdentifier="B40"/>
+        </Signal>
+
+        <Signal>
+            <Signal_ID signal_ID_Physical="A43" location="4300"/>
+            <SignalFunction>entry</SignalFunction>
+            <SignalPhysicalCharacteristics visualIdentifier="A43"/>
+        </Signal>
+
+        <Signal>
+            <Signal_ID signal_ID_Physical="E47" location="4700"/>
+            <SignalFunction>exit</SignalFunction>
+            <SignalPhysicalCharacteristics visualIdentifier="E47"/>
+        </Signal>
+
+        <Signal>
+            <Signal_ID signal_ID_Physical="A63" location="6300"/>
+            <SignalFunction>entry</SignalFunction>
+            <SignalPhysicalCharacteristics visualIdentifier="A63"/>
+        </Signal>
+
+        <NetworkSpecificPoint location="1000">
+            <teltsi_Company>0085</teltsi_Company>
+            <NSP_GroupName>newLineSpeed</NSP_GroupName>
+            <NetworkSpecificParameter name="xmlNewLineSpeedLine" value="
+                &lt;newLineSpeed text=&quot;Line Speed 1&quot;&gt;
+                &lt;speeds&gt;
+                &lt;v trainSeries=&quot;N&quot; brakeSeries=&quot;100&quot; speed=&quot;140&quot;/&gt;
+                &lt;v trainSeries=&quot;N&quot; brakeSeries=&quot;150&quot; speed=&quot;145&quot;/&gt;
+                &lt;v trainSeries=&quot;N&quot; speed=&quot;135&quot;/&gt;
+                &lt;v trainSeries=&quot;R&quot; brakeSeries=&quot;150&quot; speed=&quot;125&quot;/&gt;
+                &lt;v trainSeries=&quot;R&quot; brakeSeries=&quot;115&quot; speed=&quot;115&quot;/&gt;
+                &lt;v trainSeries=&quot;R&quot; speed=&quot;110&quot;/&gt;
+                &lt;v trainSeries=&quot;A&quot; brakeSeries=&quot;100&quot; speed=&quot;100&quot;/&gt;
+                &lt;v trainSeries=&quot;A&quot; brakeSeries=&quot;70&quot; speed=&quot;90&quot;/&gt;
+                &lt;v trainSeries=&quot;A&quot; speed=&quot;85&quot;/&gt;
+                &lt;v trainSeries=&quot;D&quot; brakeSeries=&quot;60&quot; speed=&quot;80&quot;/&gt;
+                &lt;v trainSeries=&quot;D&quot; speed=&quot;75&quot;/&gt;
+                &lt;/speeds&gt;
+                &lt;/newLineSpeed&gt;
+            "/>
+        </NetworkSpecificPoint>
+
+        <NetworkSpecificPoint location="1400" identifier="1">
+            <teltsi_Company>0085</teltsi_Company>
+            <NSP_GroupName>curvePoint</NSP_GroupName>
+            <NetworkSpecificParameter name="curvePointType" value="begin"/>
+            <NetworkSpecificParameter name="curveType" value="curve"/>
+            <NetworkSpecificParameter name="xmlCurveSpeed" value="
+                &lt;curveSpeed text=&quot;Kurve 1&quot; comment=&quot;Kurve 1&quot;&gt;
+                &lt;speeds&gt;
+                &lt;v trainSeries=&quot;N&quot; speed=&quot;110&quot;/&gt;
+                &lt;v trainSeries=&quot;R&quot; speed=&quot;95&quot;/&gt;
+                &lt;v trainSeries=&quot;A&quot; speed=&quot;80&quot;/&gt;
+                &lt;v trainSeries=&quot;D&quot; speed=&quot;70&quot;/&gt;
+                &lt;/speeds&gt;
+                &lt;/curveSpeed&gt;
+            "/>
+        </NetworkSpecificPoint>
+
+        <NetworkSpecificPoint location="1600" identifier="1">
+            <teltsi_Company>0085</teltsi_Company>
+            <NSP_GroupName>curvePoint</NSP_GroupName>
+            <NetworkSpecificParameter name="curvePointType" value="end"/>
+        </NetworkSpecificPoint>
+
+        <NetworkSpecificPoint location="3000">
+            <teltsi_Company>0085</teltsi_Company>
+            <NSP_GroupName>newLineSpeed</NSP_GroupName>
+            <NetworkSpecificParameter name="xmlNewLineSpeedLine" value="
+                &lt;newLineSpeed text=&quot;Line Speed 2&quot;&gt;
+                &lt;speeds&gt;
+                &lt;v trainSeries=&quot;N&quot; brakeSeries=&quot;100&quot; speed=&quot;130&quot;/&gt;
+                &lt;v trainSeries=&quot;N&quot; brakeSeries=&quot;150&quot; speed=&quot;135&quot;/&gt;
+                &lt;v trainSeries=&quot;N&quot; speed=&quot;125&quot;/&gt;
+                &lt;v trainSeries=&quot;R&quot; brakeSeries=&quot;150&quot; speed=&quot;120&quot;/&gt;
+                &lt;v trainSeries=&quot;R&quot; brakeSeries=&quot;115&quot; speed=&quot;110&quot;/&gt;
+                &lt;v trainSeries=&quot;A&quot; brakeSeries=&quot;100&quot; speed=&quot;95&quot;/&gt;
+                &lt;v trainSeries=&quot;D&quot; brakeSeries=&quot;60&quot; speed=&quot;75&quot;/&gt;
+                &lt;/speeds&gt;
+                &lt;/newLineSpeed&gt;
+            "/>
+        </NetworkSpecificPoint>
+
+        <NetworkSpecificPoint location="3400" identifier="2">
+            <teltsi_Company>0085</teltsi_Company>
+            <NSP_GroupName>curvePoint</NSP_GroupName>
+            <NetworkSpecificParameter name="curvePointType" value="begin"/>
+            <NetworkSpecificParameter name="curveType" value="curve"/>
+            <NetworkSpecificParameter name="xmlCurveSpeed" value="
+                &lt;curveSpeed text=&quot;Kurve 2&quot; comment=&quot;Kurve 2&quot;&gt;
+                &lt;speeds&gt;
+                &lt;v trainSeries=&quot;N&quot; speed=&quot;100&quot;/&gt;
+                &lt;v trainSeries=&quot;R&quot; speed=&quot;90&quot;/&gt;
+                &lt;v trainSeries=&quot;A&quot; speed=&quot;75&quot;/&gt;
+                &lt;v trainSeries=&quot;D&quot; speed=&quot;65&quot;/&gt;
+                &lt;/speeds&gt;
+                &lt;/curveSpeed&gt;
+            "/>
+        </NetworkSpecificPoint>
+
+        <NetworkSpecificPoint location="3600" identifier="2">
+            <teltsi_Company>0085</teltsi_Company>
+            <NSP_GroupName>curvePoint</NSP_GroupName>
+            <NetworkSpecificParameter name="curvePointType" value="end"/>
+        </NetworkSpecificPoint>
+
+        <NetworkSpecificPoint location="5000">
+            <teltsi_Company>0085</teltsi_Company>
+            <NSP_GroupName>newLineSpeed</NSP_GroupName>
+            <NetworkSpecificParameter name="xmlNewLineSpeedLine" value="
+                &lt;newLineSpeed text=&quot;Line Speed 3&quot;&gt;
+                &lt;speeds&gt;
+                &lt;v trainSeries=&quot;N&quot; brakeSeries=&quot;100&quot; speed=&quot;150&quot;/&gt;
+                &lt;v trainSeries=&quot;N&quot; brakeSeries=&quot;150&quot; speed=&quot;160&quot;/&gt;
+                &lt;v trainSeries=&quot;N&quot; speed=&quot;140&quot;/&gt;
+                &lt;v trainSeries=&quot;R&quot; brakeSeries=&quot;150&quot; speed=&quot;135&quot;/&gt;
+                &lt;v trainSeries=&quot;R&quot; brakeSeries=&quot;115&quot; speed=&quot;125&quot;/&gt;
+                &lt;v trainSeries=&quot;A&quot; brakeSeries=&quot;100&quot; speed=&quot;110&quot;/&gt;
+                &lt;v trainSeries=&quot;D&quot; brakeSeries=&quot;60&quot; speed=&quot;90&quot;/&gt;
+                &lt;/speeds&gt;
+                &lt;/newLineSpeed&gt;
+            "/>
+        </NetworkSpecificPoint>
+
+        <NetworkSpecificPoint location="5400" identifier="3">
+            <teltsi_Company>0085</teltsi_Company>
+            <NSP_GroupName>curvePoint</NSP_GroupName>
+            <NetworkSpecificParameter name="curvePointType" value="begin"/>
+            <NetworkSpecificParameter name="curveType" value="curve"/>
+            <NetworkSpecificParameter name="xmlCurveSpeed" value="
+                &lt;curveSpeed text=&quot;Kurve 3&quot; comment=&quot;Kurve 3&quot;&gt;
+                &lt;speeds&gt;
+                &lt;v trainSeries=&quot;N&quot; speed=&quot;120&quot;/&gt;
+                &lt;v trainSeries=&quot;R&quot; speed=&quot;105&quot;/&gt;
+                &lt;v trainSeries=&quot;A&quot; speed=&quot;85&quot;/&gt;
+                &lt;v trainSeries=&quot;D&quot; speed=&quot;75&quot;/&gt;
+                &lt;/speeds&gt;
+                &lt;/curveSpeed&gt;
+            "/>
+        </NetworkSpecificPoint>
+
+        <NetworkSpecificPoint location="5600" identifier="3">
+            <teltsi_Company>0085</teltsi_Company>
+            <NSP_GroupName>curvePoint</NSP_GroupName>
+            <NetworkSpecificParameter name="curvePointType" value="end"/>
+        </NetworkSpecificPoint>
+    </SP_Points>
+    <SP_Areas>
+        <TAF_TAP_Location startEndQualifier="StartsEnds" startLocation="500" endLocation="500" TAF_TAP_location_abbreviation="BE"
+                          TAF_TAP_location_type="station">
+            <TAF_TAP_LocationIdent>
+                <teltsi_CountryCodeISO>CH</teltsi_CountryCodeISO>
+                <teltsi_LocationPrimaryCode>5901</teltsi_LocationPrimaryCode>
+                <teltsi_PrimaryLocationName>Bern</teltsi_PrimaryLocationName>
+            </TAF_TAP_LocationIdent>
+            <TAF_TAP_Location_NSP>
+                <teltsi_Company>0085</teltsi_Company>
+                <NSP_GroupName>newLineSpeed</NSP_GroupName>
+                <NetworkSpecificParameter name="xmlNewLineSpeedOP" value="
+                    &lt;newLineSpeed&gt;
+                    &lt;v trainSeries=&quot;N&quot; brakeSeries=&quot;100&quot; speed=&quot;120&quot;/&gt;
+                    &lt;v trainSeries=&quot;N&quot; brakeSeries=&quot;150&quot; speed=&quot;125&quot;/&gt;
+                    &lt;v trainSeries=&quot;R&quot; brakeSeries=&quot;150&quot; speed=&quot;110&quot;/&gt;
+                    &lt;v trainSeries=&quot;R&quot; brakeSeries=&quot;115&quot; speed=&quot;100&quot;/&gt;
+                    &lt;v trainSeries=&quot;A&quot; brakeSeries=&quot;100&quot; speed=&quot;90&quot;/&gt;
+                    &lt;v trainSeries=&quot;D&quot; brakeSeries=&quot;60&quot; speed=&quot;75&quot;/&gt;
+                    &lt;/newLineSpeed&gt;
+                "/>
+            </TAF_TAP_Location_NSP>
+            <TAF_TAP_Location_NSP>
+                <teltsi_Company>0085</teltsi_Company>
+                <NSP_GroupName>stationSpeed</NSP_GroupName>
+                <NetworkSpecificParameter name="xmlStationSpeed" value="
+                    &lt;stationSpeed&gt;
+                    &lt;v trainSeries=&quot;N&quot; brakeSeries=&quot;100&quot; speed=&quot;80&quot;/&gt;
+                    &lt;v trainSeries=&quot;N&quot; brakeSeries=&quot;150&quot; speed=&quot;85&quot;/&gt;
+                    &lt;v trainSeries=&quot;N&quot; speed=&quot;75&quot;/&gt;
+                    &lt;v trainSeries=&quot;R&quot; brakeSeries=&quot;150&quot; speed=&quot;75&quot;/&gt;
+                    &lt;v trainSeries=&quot;R&quot; brakeSeries=&quot;115&quot; speed=&quot;70&quot;/&gt;
+                    &lt;v trainSeries=&quot;R&quot; speed=&quot;65&quot;/&gt;
+                    &lt;v trainSeries=&quot;A&quot; brakeSeries=&quot;100&quot; speed=&quot;60&quot;/&gt;
+                    &lt;v trainSeries=&quot;A&quot; brakeSeries=&quot;70&quot; speed=&quot;55&quot;/&gt;
+                    &lt;v trainSeries=&quot;A&quot; speed=&quot;50&quot;/&gt;
+                    &lt;v trainSeries=&quot;D&quot; brakeSeries=&quot;60&quot; speed=&quot;50&quot;/&gt;
+                    &lt;v trainSeries=&quot;D&quot; speed=&quot;45&quot;/&gt;
+                    &lt;/stationSpeed&gt;
+                "/>
+            </TAF_TAP_Location_NSP>
+        </TAF_TAP_Location>
+
+        <TAF_TAP_Location startEndQualifier="StartsEnds" startLocation="2500" endLocation="2500" TAF_TAP_location_abbreviation="BDF"
+                          TAF_TAP_location_type="station">
+            <TAF_TAP_LocationIdent>
+                <teltsi_CountryCodeISO>CH</teltsi_CountryCodeISO>
+                <teltsi_LocationPrimaryCode>5902</teltsi_LocationPrimaryCode>
+                <teltsi_PrimaryLocationName>Burgdorf</teltsi_PrimaryLocationName>
+            </TAF_TAP_LocationIdent>
+            <TAF_TAP_Location_NSP>
+                <teltsi_Company>0085</teltsi_Company>
+                <NSP_GroupName>newLineSpeed</NSP_GroupName>
+                <NetworkSpecificParameter name="xmlNewLineSpeedOP" value="
+                    &lt;newLineSpeed&gt;
+                    &lt;v trainSeries=&quot;N&quot; brakeSeries=&quot;100&quot; speed=&quot;115&quot;/&gt;
+                    &lt;v trainSeries=&quot;N&quot; brakeSeries=&quot;150&quot; speed=&quot;120&quot;/&gt;
+                    &lt;v trainSeries=&quot;R&quot; brakeSeries=&quot;150&quot; speed=&quot;105&quot;/&gt;
+                    &lt;v trainSeries=&quot;A&quot; brakeSeries=&quot;100&quot; speed=&quot;85&quot;/&gt;
+                    &lt;/newLineSpeed&gt;
+                "/>
+            </TAF_TAP_Location_NSP>
+            <TAF_TAP_Location_NSP>
+                <teltsi_Company>0085</teltsi_Company>
+                <NSP_GroupName>stationSpeed</NSP_GroupName>
+                <NetworkSpecificParameter name="xmlStationSpeed" value="
+                    &lt;stationSpeed&gt;
+                    &lt;v trainSeries=&quot;N&quot; brakeSeries=&quot;100&quot; speed=&quot;80&quot;/&gt;
+                    &lt;v trainSeries=&quot;N&quot; speed=&quot;75&quot;/&gt;
+                    &lt;v trainSeries=&quot;R&quot; brakeSeries=&quot;150&quot; speed=&quot;75&quot;/&gt;
+                    &lt;v trainSeries=&quot;R&quot; brakeSeries=&quot;115&quot; speed=&quot;70&quot;/&gt;
+                    &lt;v trainSeries=&quot;A&quot; brakeSeries=&quot;100&quot; speed=&quot;65&quot;/&gt;
+                    &lt;v trainSeries=&quot;D&quot; brakeSeries=&quot;60&quot; speed=&quot;55&quot;/&gt;
+                    &lt;/stationSpeed&gt;
+                "/>
+            </TAF_TAP_Location_NSP>
+        </TAF_TAP_Location>
+
+        <TAF_TAP_Location startEndQualifier="StartsEnds" startLocation="4500" endLocation="4500" TAF_TAP_location_abbreviation="OL"
+                          TAF_TAP_location_type="station">
+            <TAF_TAP_LocationIdent>
+                <teltsi_CountryCodeISO>CH</teltsi_CountryCodeISO>
+                <teltsi_LocationPrimaryCode>5903</teltsi_LocationPrimaryCode>
+                <teltsi_PrimaryLocationName>Olten</teltsi_PrimaryLocationName>
+            </TAF_TAP_LocationIdent>
+            <TAF_TAP_Location_NSP>
+                <teltsi_Company>0085</teltsi_Company>
+                <NSP_GroupName>newLineSpeed</NSP_GroupName>
+                <NetworkSpecificParameter name="xmlNewLineSpeedOP" value="
+                    &lt;newLineSpeed&gt;
+                    &lt;v trainSeries=&quot;N&quot; brakeSeries=&quot;100&quot; speed=&quot;125&quot;/&gt;
+                    &lt;v trainSeries=&quot;R&quot; brakeSeries=&quot;150&quot; speed=&quot;115&quot;/&gt;
+                    &lt;v trainSeries=&quot;A&quot; brakeSeries=&quot;100&quot; speed=&quot;95&quot;/&gt;
+                    &lt;/newLineSpeed&gt;
+                "/>
+            </TAF_TAP_Location_NSP>
+            <TAF_TAP_Location_NSP>
+                <teltsi_Company>0085</teltsi_Company>
+                <NSP_GroupName>stationSpeed</NSP_GroupName>
+                <NetworkSpecificParameter name="xmlStationSpeed" value="
+                    &lt;stationSpeed&gt;
+                    &lt;v trainSeries=&quot;N&quot; brakeSeries=&quot;100&quot; speed=&quot;85&quot;/&gt;
+                    &lt;v trainSeries=&quot;N&quot; speed=&quot;80&quot;/&gt;
+                    &lt;v trainSeries=&quot;R&quot; brakeSeries=&quot;150&quot; speed=&quot;80&quot;/&gt;
+                    &lt;v trainSeries=&quot;R&quot; brakeSeries=&quot;115&quot; speed=&quot;75&quot;/&gt;
+                    &lt;v trainSeries=&quot;A&quot; brakeSeries=&quot;100&quot; speed=&quot;70&quot;/&gt;
+                    &lt;v trainSeries=&quot;D&quot; brakeSeries=&quot;60&quot; speed=&quot;60&quot;/&gt;
+                    &lt;/stationSpeed&gt;
+                "/>
+            </TAF_TAP_Location_NSP>
+        </TAF_TAP_Location>
+
+        <TAF_TAP_Location startEndQualifier="StartsEnds" startLocation="6500" endLocation="6500" TAF_TAP_location_abbreviation="AA"
+                          TAF_TAP_location_type="station">
+            <TAF_TAP_LocationIdent>
+                <teltsi_CountryCodeISO>CH</teltsi_CountryCodeISO>
+                <teltsi_LocationPrimaryCode>5904</teltsi_LocationPrimaryCode>
+                <teltsi_PrimaryLocationName>Aarau</teltsi_PrimaryLocationName>
+            </TAF_TAP_LocationIdent>
+            <TAF_TAP_Location_NSP>
+                <teltsi_Company>0085</teltsi_Company>
+                <NSP_GroupName>stationSpeed</NSP_GroupName>
+                <NetworkSpecificParameter name="xmlStationSpeed" value="
+                    &lt;stationSpeed&gt;
+                    &lt;v trainSeries=&quot;N&quot; speed=&quot;60&quot;/&gt;
+                    &lt;v trainSeries=&quot;R&quot; speed=&quot;60&quot;/&gt;
+                    &lt;v trainSeries=&quot;A&quot; speed=&quot;55&quot;/&gt;
+                    &lt;v trainSeries=&quot;D&quot; speed=&quot;50&quot;/&gt;
+                    &lt;/stationSpeed&gt;
+                "/>
+            </TAF_TAP_Location_NSP>
+        </TAF_TAP_Location>
+    </SP_Areas>
+
+    <SP_ContextInformation>
+        <KilometreReferencePoint location="500">
+            <KM_Reference kmRef="10.0"/>
+        </KilometreReferencePoint>
+        <KilometreReferencePoint location="1000">
+            <KM_Reference kmRef="15.0"/>
+        </KilometreReferencePoint>
+        <KilometreReferencePoint location="2000">
+            <KM_Reference kmRef="25.0"/>
+        </KilometreReferencePoint>
+        <KilometreReferencePoint location="2500">
+            <KM_Reference kmRef="30.0"/>
+        </KilometreReferencePoint>
+        <KilometreReferencePoint location="3000">
+            <KM_Reference kmRef="35.0"/>
+        </KilometreReferencePoint>
+        <KilometreReferencePoint location="4000">
+            <KM_Reference kmRef="45.0"/>
+        </KilometreReferencePoint>
+        <KilometreReferencePoint location="4500">
+            <KM_Reference kmRef="50.0"/>
+        </KilometreReferencePoint>
+        <KilometreReferencePoint location="5000">
+            <KM_Reference kmRef="55.0"/>
+        </KilometreReferencePoint>
+        <KilometreReferencePoint location="6000">
+            <KM_Reference kmRef="65.0"/>
+        </KilometreReferencePoint>
+        <KilometreReferencePoint location="6500">
+            <KM_Reference kmRef="70.0"/>
+        </KilometreReferencePoint>
+    </SP_ContextInformation>
+</SegmentProfile>

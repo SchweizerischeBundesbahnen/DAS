@@ -6,6 +6,7 @@ import 'package:app/pages/journey/journey_screen/view_model/model/journey_positi
 import 'package:app/pages/journey/journey_screen/view_model/tour_system_link_visibility_view_model.dart';
 import 'package:app/pages/journey/view_model/journey_settings_view_model.dart';
 import 'package:app/pages/journey/view_model/journey_view_model.dart';
+import 'package:app/provider/ru_feature_provider.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
@@ -19,6 +20,7 @@ import 'tour_system_link_visibility_view_model_test.mocks.dart';
 @GenerateNiceMocks([
   MockSpec<JourneyViewModel>(),
   MockSpec<JourneyPositionViewModel>(),
+  MockSpec<RuFeatureProvider>(),
 ])
 void main() {
   group('TourSystemLinkVisibilityViewModel', () {
@@ -28,6 +30,7 @@ void main() {
 
     late MockJourneyViewModel mockJourneyViewModel;
     late MockJourneyPositionViewModel mockJourneyPositionViewModel;
+    late MockRuFeatureProvider mockRuFeatureProvider;
     late JourneySettingsViewModel journeySettingsViewModel;
 
     late BehaviorSubject<Journey?> journeySubject;
@@ -45,7 +48,11 @@ void main() {
     setUp(() {
       mockJourneyViewModel = MockJourneyViewModel();
       mockJourneyPositionViewModel = MockJourneyPositionViewModel();
-      journeySettingsViewModel = JourneySettingsViewModel(journeyViewModel: mockJourneyViewModel);
+      mockRuFeatureProvider = MockRuFeatureProvider();
+      journeySettingsViewModel = JourneySettingsViewModel(
+        featureProvider: mockRuFeatureProvider,
+        journeyViewModel: mockJourneyViewModel,
+      );
       journeySubject = BehaviorSubject<Journey?>.seeded(journey);
       journeyPositionSubject = BehaviorSubject<JourneyPositionModel>.seeded(
         JourneyPositionModel(currentPosition: journey.data.whereType<JourneyPoint>().first),

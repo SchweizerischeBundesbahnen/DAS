@@ -852,11 +852,17 @@ void main() {
   });
 
   test('Test train characteristics brake series is parsed correctly', () async {
-    final journey = getJourney('T5');
+    var journey = getJourney('T5');
     expect(journey.valid, true);
     expect(journey.metadata.brakeSeries, isNotNull);
     expect(journey.metadata.brakeSeries!.trainSeries, TrainSeries.R);
     expect(journey.metadata.brakeSeries!.brakedWeightPercentage, 115);
+
+    journey = getJourney('T59');
+    expect(journey.valid, true);
+    expect(journey.metadata.brakeSeries, isNotNull);
+    expect(journey.metadata.brakeSeries!.trainSeries, TrainSeries.N);
+    expect(journey.metadata.brakeSeries!.brakedWeightPercentage, 100);
   });
 
   test('Test tram area parsed correctly', () async {

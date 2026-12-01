@@ -351,7 +351,7 @@ extension AuthenticatedScopeExtension on GetIt {
 
   void registerJourneySettingsViewModel() {
     registerSingletonAsync<JourneySettingsViewModel>(
-      () async => JourneySettingsViewModel(),
+      () async => JourneySettingsViewModel(featureProvider: DI.get()),
       dependsOn: [JourneyViewModel],
       dispose: (vm) => vm.dispose(),
     );

@@ -4,24 +4,33 @@ import 'package:app/pages/journey/journey_screen/view_model/model/journey_advanc
 import 'package:app/pages/journey/view_model/journey_settings_view_model.dart';
 import 'package:app/pages/journey/view_model/journey_view_model.dart';
 import 'package:app/pages/journey/view_model/view_mode_view_model.dart';
+import 'package:app/provider/ru_feature_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 
 import '../../../test_util.dart';
 import 'view_mode_view_model_test.mocks.dart';
 
-@GenerateNiceMocks([MockSpec<JourneyViewModel>()])
+@GenerateNiceMocks([
+  MockSpec<JourneyViewModel>(),
+  MockSpec<RuFeatureProvider>(),
+])
 void main() {
   group('ViewModeViewModel', () {
     late ViewModeViewModel testee;
     late List<dynamic> emitRegister;
     late StreamSubscription sub;
     late MockJourneyViewModel mockJourneyViewModel;
+    late MockRuFeatureProvider mockRuFeatureProvider;
 
     setUp(() {
       mockJourneyViewModel = MockJourneyViewModel();
+      mockRuFeatureProvider = MockRuFeatureProvider();
       testee = ViewModeViewModel(
-        journeySettingsViewModel: JourneySettingsViewModel(journeyViewModel: mockJourneyViewModel),
+        journeySettingsViewModel: JourneySettingsViewModel(
+          featureProvider: mockRuFeatureProvider,
+          journeyViewModel: mockJourneyViewModel,
+        ),
       );
       emitRegister = <dynamic>[];
       sub = testee.isZenViewMode.listen(emitRegister.add);
