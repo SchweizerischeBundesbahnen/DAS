@@ -6,33 +6,29 @@ cascade:
 
 ## What is the Driver Advisory System (DAS)?
 
-DAS shows engine drivers the timetable and driving information for their train on a tablet. It
-does not replace the driver machine interface (DMI) or line-side signals.
+DAS shows train drivers the timetable and driving information for their train on a tablet. It does not replace the driver machine interface (DMI) or the lineside signals.
 
-Driver Advisory System is the term that [UIC IRS 90940:Ed3](https://uic.org/com/enews/article/3rd-edition-of-the-sfera-protocol-available-now-including-all-on-board-devices) uses.
-SFERA divides a DAS into an on-board part, DAS-OB, and a trackside part, DAS-TS.
-Since this project builds only the on-board part, we simplify to using the term DAS alone.
+The term "Driver Advisory System" comes from [UIC IRS 90940](https://uic.org/com/enews/article/3rd-edition-of-the-sfera-protocol-available-now-including-all-on-board-devices). SFERA splits a DAS into an on-board part, DAS-OB, and a trackside part, DAS-TS. This project builds only the on-board part, so we call it DAS.
 
-Railway undertakings (RU) can use DAS on networks where the infrastructure manager (IM) provides
-journey data through the SFERA protocol specified in UIC IRS 90940.
-In Switzerland, the trackside system from the IM is called TMS-VAD. TMS-VAD computes the driving advice,
-and DAS displays it unchanged.
+Railway undertakings (RUs) can use DAS on networks where the infrastructure manager (IM) provides journey data over SFERA, the protocol that UIC IRS 90940 specifies. In Switzerland, the IM's trackside system is TMS-VAD. TMS-VAD computes the driving advice, and DAS displays it unchanged.
+
 
 ## Functional requirements
 
-The DAS-Client exchanges journey profiles, segment profiles and train characteristics with TMS-VAD
-over SFERA protocol on MQTT. It then displays the journey for a train number and date.
-This includes operational points, speeds per train and brake series, slow zones, curves, level crossings,
-radio channels, the current position, punctuality and the driving advice from TMS-VAD (recommended speeds due to current operational situation).
+The DAS-Client exchanges journey profiles, segment profiles and train characteristics with TMS-VAD over SFERA on MQTT. For a given train number and date, it displays the journey with these elements:
 
-In addition to the UIC standard, the DAS-Client shows RU specific and driver's personal notes and brake sheet information.
-It warns the driver before a closed signal, using motion sensor and GPS.
+- operational points
+- speeds per train series and brake series
+- slow zones, curves and level crossings
+- radio channels
+- the current position and punctuality
+- the driving advice from TMS-VAD, which recommends speeds for the current operational situation
 
-The DAS-Backend fetches segment profiles and train characteristics from TMS-VAD
-in advance. The DAS-Client stores them locally for offline use.
+Beyond the UIC standard, the DAS-Client shows RU-specific notes, the driver's personal notes and brake sheet information. It uses the motion sensor and GPS to warn the driver ahead of a closed signal.
 
-The DAS-Admin-Tool is a web application. Railway undertakings use it to manage RU-specific notes, links, features
-and bank holidays. Furthermore, supported app versions and railway undertakings per participating tenant can be configured.
+The DAS-Backend fetches segment profiles and train characteristics from TMS-VAD in advance. The DAS-Client stores them locally for offline use. The DAS-Backend also acts as a proxy for the brake sheet. It stores the driver's personal notes, and the DAS-Client uses it to create, read, update and delete them.
+
+The DAS-Admin-Tool is a web application. Railway undertakings use it to manage RU-specific notes, links, features and bank holidays. It is also used to manage the supported app versions and the railway undertakings of each participating tenant.
 
 ## Next
 
