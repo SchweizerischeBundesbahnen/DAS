@@ -4,7 +4,7 @@
 
 The Driver Advisory System (DAS) shows engine drivers all required and supporting information for safe train operation. It integrates a wide range of data sources to present ideal driving profiles for each journey.
 
-This repository covers the onboard part of the driver advisory system as specified in the normative context - see [Normative Scope](#normative-scope) below.
+This repository covers the onboard part of the driver advisory system as specified in the [normative scope](docs/content/architecture/02_constraints/04_normative_scope.md).
 
 The system is initially dedicated to railway undertakings operating within Switzerland and its border regions.
 
@@ -34,22 +34,6 @@ This is a monorepository with the following applications.
 
 [das_playground](das_playground/README.md) is a test and debug web application that shows the SFERA messages in the SFERA-Mock queues and sends messages to it.
  
-## Normative scope
-
-This project covers mainly the **DAS On-Board** (aka **DAS**, **DAS OB**) railway undertaking (RU)
-component (see [mobile App](#Mobile-App)) according
-to [UIC IRS 90940:Ed3](https://uic.org/com/enews/article/3rd-edition-of-the-sfera-protocol-available-now-including-all-on-board-devices),
-also
-see [high-level system architecture](./docs/content/architecture/05_building_block_view/01_whitebox_view.md).
-SFERA Protocol is used for some international compatibility, but may also contain country
-specific extensions (NSPs).
-
-Out of Scope:
-
-* The Traffic Management System **IM DAS-TS** (aka IM DAS-Trackside) is not part of this project.
-* Operating aspects to national data-sources involved (for e.g. the Swiss IM DAS-TS instance
-  TMS-VAD).
-
 ## Getting-Started
 
 Please refer to the README files in the respective modules for detailed instructions.
