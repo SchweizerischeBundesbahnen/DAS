@@ -4,13 +4,11 @@ cascade:
   type: docs
 ---
 
-This project mainly covers the DAS On-Board (also called DAS or DAS OB) railway undertaking (RU)
-component, which is the [DAS-Client](https://github.com/SchweizerischeBundesbahnen/DAS/tree/main/das_client), according
-to [UIC IRS 90940:Ed3](https://uic.org/com/enews/article/3rd-edition-of-the-sfera-protocol-available-now-including-all-on-board-devices).
-See also the [high-level system architecture](../05_building_block_view/01_whitebox_view.md).
+This project covers the DAS On-Board component as defined in [UIC IRS 90940:Ed3](https://uic.org/com/enews/article/3rd-edition-of-the-sfera-protocol-available-now-including-all-on-board-devices).
+Strictly speaking, the [DAS-Client](https://github.com/SchweizerischeBundesbahnen/DAS/blob/main/das_client/README.md) is the only application the engine driver uses on board. All other components in this project exist to support it.
+For an overview, see the [high-level system architecture](../05_building_block_view/01_whitebox_view.md).
 
-The SFERA protocol provides international compatibility, but may also contain country-specific
-extensions (NSPs).
+The SFERA protocol specified in UIC IRS 90940 provides international compatibility, but may also contain country-specific extensions (NSPs).
 
 Out of scope:
 
