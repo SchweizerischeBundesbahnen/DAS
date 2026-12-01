@@ -90,18 +90,19 @@ class _LoginDraggableBottomSheetState extends State<LoginDraggableBottomSheet> {
             children: SBBDivider.divideItems(
               context: context,
               items: [
-                StreamBuilder(
-                  stream: vm.model,
-                  initialData: vm.modelValue,
-                  builder: (context, asyncSnapshot) {
-                    final model = asyncSnapshot.requireData;
-                    return SBBSwitchListItem(
-                      titleText: context.l10n.p_login_connect_to_tms,
-                      value: model.connectToTmsVad,
-                      onChanged: vm.setConnectToTmsVad,
-                    );
-                  },
-                ),
+                if (vm.isSferaMockAvailable)
+                  StreamBuilder(
+                    stream: vm.model,
+                    initialData: vm.modelValue,
+                    builder: (context, asyncSnapshot) {
+                      final model = asyncSnapshot.requireData;
+                      return SBBSwitchListItem(
+                        titleText: context.l10n.p_login_connect_to_tms,
+                        value: model.connectToTmsVad,
+                        onChanged: vm.setConnectToTmsVad,
+                      );
+                    },
+                  ),
                 StreamBuilder(
                   stream: _validationModeViewModel.validationMode,
                   initialData: _validationModeViewModel.validationModeValue,

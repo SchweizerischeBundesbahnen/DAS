@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:app/di/scope_handler.dart';
 import 'package:app/flavor.dart';
+import 'package:app/non_prod/disabled_non_prod_module.dart';
+import 'package:app/non_prod/enabled/enabled_non_prod_module.dart';
+import 'package:app/non_prod/non_prod_module.dart';
 import 'package:app/pages/login/login_model.dart';
 import 'package:app/pages/login/login_view_model.dart';
 import 'package:auth/component.dart';
@@ -26,10 +29,11 @@ void main() {
     mockScopeHandler = MockScopeHandler();
     GetIt.I.registerSingleton<Authenticator>(mockAuthenticator);
     GetIt.I.registerSingleton<ScopeHandler>(mockScopeHandler);
+    GetIt.I.registerSingleton<NonProdModule>(const EnabledNonProdModule());
     when(mockScopeHandler.isInStack()).thenReturn(false);
     when(mockScopeHandler.isTop()).thenReturn(false);
 
-    testee = LoginViewModel(flavor: Flavor.dev());
+    testee = LoginViewModel(flavor: Flavor.dev(), isSferaMockAvailable: true);
     subscription = testee.model.listen(emitRegister.add);
     await processStreams();
   });
@@ -106,5 +110,24 @@ void main() {
     // THEN
     expect(emitRegister, hasLength(2));
     expect(emitRegister, orderedEquals([LoggedOut(connectToTmsVad: true), LoggedOut(connectToTmsVad: false)]));
+  });
+
+  test('setConnectToTmsVad_whenSferaMockIsUnavailable_thenStaysConnectedToTms', () async {
+    // GIVEN
+    GetIt.I.unregister<NonProdModule>();
+    GetIt.I.registerSingleton<NonProdModule>(const DisabledNonProdModule());
+    final prodTestee = LoginViewModel(flavor: Flavor.dev(), isSferaMockAvailable: false);
+    final prodEmitRegister = <LoginModel>[];
+    final prodSubscription = prodTestee.model.listen(prodEmitRegister.add);
+
+    // WHEN
+    prodTestee.setConnectToTmsVad(false);
+    await processStreams();
+
+    // THEN
+    expect(prodEmitRegister, orderedEquals([LoggedOut(connectToTmsVad: true)]));
+    verifyNever(mockScopeHandler.push());
+    await prodSubscription.cancel();
+    prodTestee.dispose();
   });
 }

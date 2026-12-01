@@ -44,7 +44,7 @@ class _JourneyTrainNumberInputState extends State<JourneyTrainNumberInput> {
   }
 
   Widget _buildTrainNumberInput(BuildContext context, {Function(String)? onChanged, Function(String)? onSubmitted}) {
-    final connectedToMock = DI.getOrNull<ScopeHandler>()?.isInStack<SferaMockScope>() ?? true;
+    final connectedToMock = !(DI.getOrNull<ScopeHandler>()?.isInStack<TmsScope>() ?? false);
 
     return Padding(
       padding: widget.isModalVersion ? .zero : _inputPadding,

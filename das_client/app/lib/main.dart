@@ -56,10 +56,10 @@ Future<void> _initDependencyInjection(Flavor flavor, NonProdModule nonProdModule
     GetIt.I.registerLogger(logger: dasLogger);
   }
 
-  if (flavor.connectToTmsVad) {
+  if (flavor.connectToTmsVad || !nonProdModule.isSferaMockAvailable) {
     await scopeHandler.push<TmsScope>();
   } else {
-    await scopeHandler.push<SferaMockScope>();
+    await nonProdModule.pushSferaMockScope(scopeHandler);
   }
 }
 

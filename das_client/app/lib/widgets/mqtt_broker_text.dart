@@ -13,7 +13,7 @@ class MqttBrokerText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final connectedToMock = DI.getOrNull<ScopeHandler>()?.isInStack<SferaMockScope>() ?? true;
+    final connectedToMock = !(DI.getOrNull<ScopeHandler>()?.isInStack<TmsScope>() ?? false);
 
     return Column(
       mainAxisSize: .min,

@@ -19,6 +19,7 @@ class const DI._() {
     GetIt.I.registerFlavor(flavor);
     GetIt.I.registerNonProdModule(nonProdModule);
     GetIt.I.registerScopes();
+    nonProdModule.registerScopes(GetIt.I);
     GetIt.I.registerScopeHandler();
     return GetIt.I.allReady();
   }
@@ -31,12 +32,13 @@ class const DI._() {
 
     getOrNull<DASLogger>()?.useSferaMock = !useTms;
 
+    final nonProdModule = DI.get<NonProdModule>();
     if (useTms) {
-      if (scopeHandler.isTop<SferaMockScope>()) await scopeHandler.pop<SferaMockScope>();
+      await nonProdModule.popSferaMockScope(scopeHandler);
       if (!scopeHandler.isTop<TmsScope>()) await scopeHandler.push<TmsScope>();
     } else {
       if (scopeHandler.isTop<TmsScope>()) await scopeHandler.pop<TmsScope>();
-      if (!scopeHandler.isTop<SferaMockScope>()) await scopeHandler.push<SferaMockScope>();
+      await nonProdModule.pushSferaMockScope(scopeHandler);
     }
   }
 
@@ -99,7 +101,6 @@ extension DiExtension on GetIt {
   void registerScopes() {
     _log.fine('Registering scopes');
     registerSingleton<DASBaseScope>(DASBaseScope());
-    registerSingleton<SferaMockScope>(SferaMockScope());
     registerSingleton<TmsScope>(TmsScope());
     registerSingleton<AuthenticatedScope>(AuthenticatedScope());
     registerSingleton<JourneyScope>(JourneyScope());

@@ -2,8 +2,8 @@ import 'dart:ui';
 
 import 'package:app/di/scope_handler.dart';
 import 'package:app/di/scopes/das_base_scope.dart';
-import 'package:app/di/scopes/sfera_mock_scope.dart';
 import 'package:app/main.dart';
+import 'package:app/non_prod/enabled/sfera_mock_scope.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../app_test.dart';

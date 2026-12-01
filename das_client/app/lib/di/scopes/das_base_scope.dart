@@ -5,6 +5,7 @@ import 'package:app/flavor.dart';
 import 'package:app/launcher/launcher.dart';
 import 'package:app/launcher/launcher_impl.dart';
 import 'package:app/model/app_info.dart';
+import 'package:app/non_prod/non_prod_module.dart';
 import 'package:app/pages/journey/journey_validation/validation_mode_view_model.dart';
 import 'package:app/pages/login/login_view_model.dart';
 import 'package:app/provider/local_key_value_store.dart';
@@ -133,7 +134,13 @@ extension BaseScopeExtension on GetIt {
 
   void registerLoginViewModel() {
     _log.fine('Register LoginViewModel');
-    registerSingleton<LoginViewModel>(LoginViewModel(flavor: DI.get()), dispose: (vm) => vm.dispose());
+    registerSingleton<LoginViewModel>(
+      LoginViewModel(
+        flavor: DI.get(),
+        isSferaMockAvailable: DI.get<NonProdModule>().isSferaMockAvailable,
+      ),
+      dispose: (vm) => vm.dispose(),
+    );
   }
 
   void registerAppLinksManager() {
