@@ -59,13 +59,6 @@ export class AuthService {
   public readonly canWriteSpecialHolidays = this.canWriteRu(UserRole.RU_BANK_HOLIDAY_WRITER);
   public readonly canWriteExternalLinks = this.canWriteRu(UserRole.RU_EXTERNAL_LINK_WRITER);
   public readonly canWriteRuFeatures = this.canWriteRu(UserRole.RU_FEATURE_TOGGLE_WRITER);
-  public readonly canWriteAnyRu = computed(
-    () =>
-      this.canWriteRuIndications()
-      || this.canWriteSpecialHolidays()
-      || this.canWriteExternalLinks()
-      || this.canWriteRuFeatures(),
-  );
   private readonly roles = computed(() =>
     (this.userData().roles ?? []).filter((role: string): role is UserRole =>
       Object.values(UserRole).includes(role as UserRole),

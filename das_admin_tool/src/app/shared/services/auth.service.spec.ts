@@ -85,7 +85,6 @@ describe('AuthService', () => {
     setup({ userData: { roles: ['ru_reader'], tid: environment.allowedTenantIds[0] } });
 
     expect(authService.canReadRu()).toBe(true);
-    expect(authService.canWriteAnyRu()).toBe(false);
     expect(ruWriteAccess()).toEqual({
       ruIndications: false,
       specialHolidays: false,
@@ -105,7 +104,6 @@ describe('AuthService', () => {
     });
 
     expect(authService.canReadRu()).toBe(true);
-    expect(authService.canWriteAnyRu()).toBe(true);
     expect(ruWriteAccess()).toEqual({
       ruIndications: area === 'ruIndications',
       specialHolidays: area === 'specialHolidays',
@@ -121,14 +119,12 @@ describe('AuthService', () => {
 
     expect(authService.canReadRu()).toBe(false);
     expect(authService.canWriteSpecialHolidays()).toBe(false);
-    expect(authService.canWriteAnyRu()).toBe(false);
   });
 
   it('ru_admin reads and writes all RU areas', () => {
     setup({ userData: { roles: ['ru_admin'], tid: environment.allowedTenantIds[0] } });
 
     expect(authService.canReadRu()).toBe(true);
-    expect(authService.canWriteAnyRu()).toBe(true);
     expect(ruWriteAccess()).toEqual({
       ruIndications: true,
       specialHolidays: true,
@@ -159,7 +155,7 @@ describe('AuthService', () => {
 
     expect(authService.isAllowedTenant()).toBe(false);
     expect(authService.canReadRu()).toBe(false);
-    expect(authService.canWriteAnyRu()).toBe(false);
+    expect(authService.canWriteRuIndications()).toBe(false);
   });
 
   it('canReadRu ignores non-enum admin-like roles', () => {
