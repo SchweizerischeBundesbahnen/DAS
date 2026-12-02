@@ -108,7 +108,7 @@
       }
     }
   },
-  "w_advised_speed_vopt": "ADL Vopt: {speed}km/h",
+  "w_advised_speed_vopt": "ADL VOpt: {speed}km/h",
   "@w_advised_speed_vopt": {
     "type": "text",
     "placeholders": {
