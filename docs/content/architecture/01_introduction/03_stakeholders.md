@@ -16,11 +16,11 @@ cascade:
 
 ## Users
 
-| Users                    | Who and what                                                                                                                                                         |
-|:-------------------------|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Engine drivers           | Engine drivers on duty use the DAS-Client on the tablet in the cab. They view the train journey and the information needed to run the train.                       |
-| Observers                | People who do not drive, for example dispatch or accompanying staff, use the DAS-Client to view journey information. They do not get the driving functions.         |
-| Tenant administrators    | They use the DAS-Admin-Tool to manage the data of their own tenant, for example feature toggles, indications, special holidays and external links.                  |
-| General administrators   | Technical administrators at the operator of DAS. They use the DAS-Admin-Tool for settings across all tenants, for example companies and app versions.              |
+| Users                       | Who and what                                                                                                                                                                                                                                      |
+|:----------------------------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Engine drivers              | Engine drivers on duty use the DAS-Client on the tablet in the cab. They view the train journey and the information needed to run the train.                                                                                                      |
+| Observers                   | People who do not drive, for example dispatch or accompanying staff, use the DAS-Client to view journey information. They do not get the driving functions.                                                                                       |
+| Organization administrators | Administrators of an organization with its own tenant in the identity provider. They use the DAS-Admin-Tool to manage the data of the RUs assigned to that tenant, for example feature toggles, indications, special holidays and external links. |
+| General administrators      | Technical administrators at the operator of DAS. They use the DAS-Admin-Tool for settings across all tenants, for example companies and app versions.                                                                                             |
 
 The DAS-Client displays the same data whether or not the engine driver actively drives the train. Some features only trigger on the tablet on board the train, for example the WarnApp warning for a closed signal.
