@@ -8,7 +8,7 @@ cascade:
 
 DAS shows train drivers the timetable and driving information for their train on a tablet. It does not replace the driver machine interface (DMI) or the lineside signals.
 
-The term "Driver Advisory System" comes from [UIC IRS 90940](https://uic.org/com/enews/article/3rd-edition-of-the-sfera-protocol-available-now-including-all-on-board-devices). SFERA splits a DAS into an on-board part, DAS-OB, and a trackside part, DAS-TS. This project builds only the on-board part, so we call it DAS.
+The term "Driver Advisory System" comes from UIC IRS 90940 (see also [Normative Scope](docs/content/architecture/02_constraints/04_normative_scope.md)). SFERA splits a DAS into an on-board part, DAS-OB, and a trackside part, DAS-TS. This project builds only the on-board part, so we call it DAS.
 
 Railway undertakings (RUs) can use DAS on networks where the infrastructure manager (IM) provides journey data over SFERA, the protocol that UIC IRS 90940 specifies. In Switzerland, the IM's trackside system is TMS-VAD. TMS-VAD computes the driving advice, and DAS displays it unchanged.
 
@@ -29,6 +29,8 @@ Beyond the UIC standard, the DAS-Client shows RU-specific notes, the driver's pe
 The DAS-Backend fetches segment profiles and train characteristics from TMS-VAD in advance. The DAS-Client stores them locally for offline use. The DAS-Backend also acts as a proxy for the brake sheet. It stores the driver's personal notes, and the DAS-Client uses it to create, read, update and delete them.
 
 The DAS-Admin-Tool is a web application. Railway undertakings use it to manage RU-specific notes, links, features and bank holidays. It is also used to manage the supported app versions and the railway undertakings of each participating tenant.
+
+More detailed requirements can be found in the [project's issues](https://github.com/SchweizerischeBundesbahnen/DAS/issues).
 
 ## Next
 
