@@ -29,7 +29,7 @@
     "@sbb-esta/lyne-angular": "22.12.0",
     "@sbb-esta/lyne-elements": "5.14.0",
     "angular-auth-oidc-client": "22.0.3",
-    "angular-server-side-configuration": "22.1.1",
+    "angular-server-side-configuration": "22.1.2",
     "rxjs": "7.8.2",
     "tslib": "2.9.1"
   },
