@@ -1,6 +1,7 @@
 <app-base-dialog
   i18n-stepLabel="@@external_links_dialog_step_label"
   stepLabel="Externer Absprung"
+  [readOnly]="!canWrite()"
   [data]="dialogData"
   [dialogClose]="externalLinkModel()"
   [dialogTitle]="dialogTitle"

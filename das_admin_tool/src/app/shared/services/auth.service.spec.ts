@@ -74,15 +74,75 @@ describe('AuthService', () => {
     expect(authService.isAdmin()).toBe(false);
   });
 
-  it('isRuAdmin is true for ru_admin role with allowed tenant', () => {
+  const ruWriteAccess = () => ({
+    ruIndications: authService.canWriteRuIndications(),
+    specialHolidays: authService.canWriteSpecialHolidays(),
+    externalLinks: authService.canWriteExternalLinks(),
+    ruFeatures: authService.canWriteRuFeatures(),
+  });
+
+  it('ru_reader reads all RU areas but writes none', () => {
+    setup({ userData: { roles: ['ru_reader'], tid: environment.allowedTenantIds[0] } });
+
+    expect(authService.canReadRu()).toBe(true);
+    expect(ruWriteAccess()).toEqual({
+      ruIndications: false,
+      specialHolidays: false,
+      externalLinks: false,
+      ruFeatures: false,
+    });
+  });
+
+  it.each([
+    ['ru_indication_writer', 'ruIndications'],
+    ['ru_bank_holiday_writer', 'specialHolidays'],
+    ['ru_external_link_writer', 'externalLinks'],
+    ['ru_feature_toggle_writer', 'ruFeatures'],
+  ])('ru_reader with %s writes only %s', (writerRole, area) => {
     setup({
-      userData: {
-        roles: ['ru_admin'],
-        tid: environment.allowedTenantIds[0],
-      },
+      userData: { roles: ['ru_reader', writerRole], tid: environment.allowedTenantIds[0] },
     });
 
-    expect(authService.isRuAdmin()).toBe(true);
+    expect(authService.canReadRu()).toBe(true);
+    expect(ruWriteAccess()).toEqual({
+      ruIndications: area === 'ruIndications',
+      specialHolidays: area === 'specialHolidays',
+      externalLinks: area === 'externalLinks',
+      ruFeatures: area === 'ruFeatures',
+    });
+  });
+
+  it('writer role without ru_reader grants nothing', () => {
+    setup({
+      userData: { roles: ['ru_bank_holiday_writer'], tid: environment.allowedTenantIds[0] },
+    });
+
+    expect(authService.canReadRu()).toBe(false);
+    expect(authService.canWriteSpecialHolidays()).toBe(false);
+  });
+
+  it('ru_admin reads and writes all RU areas', () => {
+    setup({ userData: { roles: ['ru_admin'], tid: environment.allowedTenantIds[0] } });
+
+    expect(authService.canReadRu()).toBe(true);
+    expect(ruWriteAccess()).toEqual({
+      ruIndications: true,
+      specialHolidays: true,
+      externalLinks: true,
+      ruFeatures: true,
+    });
+  });
+
+  it('admin in admin tenant reads and writes all RU areas', () => {
+    setup({ userData: { roles: ['admin'], tid: environment.adminTenantId } });
+
+    expect(authService.canReadRu()).toBe(true);
+    expect(ruWriteAccess()).toEqual({
+      ruIndications: true,
+      specialHolidays: true,
+      externalLinks: true,
+      ruFeatures: true,
+    });
   });
 
   it('isAllowedTenant is false for disallowed tenant', () => {
@@ -94,17 +154,18 @@ describe('AuthService', () => {
     });
 
     expect(authService.isAllowedTenant()).toBe(false);
-    expect(authService.isRuAdmin()).toBe(false);
+    expect(authService.canReadRu()).toBe(false);
+    expect(authService.canWriteRuIndications()).toBe(false);
   });
 
-  it('isRuAdmin ignores non-enum admin-like roles', () => {
+  it('canReadRu ignores non-enum admin-like roles', () => {
     setup({
       userData: {
         roles: ['super_admin', 'tenant_admin'],
       },
     });
 
-    expect(authService.isRuAdmin()).toBe(false);
+    expect(authService.canReadRu()).toBe(false);
     expect(authService.isAdmin()).toBe(false);
   });
 

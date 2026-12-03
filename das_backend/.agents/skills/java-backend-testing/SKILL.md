@@ -141,7 +141,7 @@ void endpoint_adminRole_isAllowed() throws Exception { ... }
 void endpoint_unauthenticated_returns401() throws Exception { ... }
 ```
 
-Available roles (see `UserRole`): `DRIVER`, `OBSERVER`, `ADMIN`, `RU_ADMIN`
+Available roles (see `UserRole`): `DRIVER`, `OBSERVER`, `ADMIN`, `RU_ADMIN`, `RU_READER`, `RU_INDICATION_WRITER`, `RU_BANK_HOLIDAY_WRITER`, `RU_EXTERNAL_LINK_WRITER`, `RU_FEATURE_TOGGLE_WRITER`. RU writer roles only take effect together with `RU_READER`.
 
 The `adminTenant` flag (default `true`) controls which tenant the mock JWT belongs to.
 

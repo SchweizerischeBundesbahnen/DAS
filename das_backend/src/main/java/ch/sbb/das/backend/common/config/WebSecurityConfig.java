@@ -26,12 +26,17 @@ import ch.sbb.das.backend.common.security.UserRole;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.authorization.AuthorityAuthorizationManager;
+import org.springframework.security.authorization.AuthorizationManager;
+import org.springframework.security.authorization.AuthorizationManagers;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 
 /**
  * Production security.
@@ -57,9 +62,17 @@ public class WebSecurityConfig {
                 .hasAnyRole(UserRole.OBSERVER, UserRole.DRIVER)
                 .requestMatchers(API_TRANSPORT_PAPERS + "/**")
                 .hasRole(UserRole.SBB_CARGO)
-                .requestMatchers(API_RU_INDICATION_TEMPLATES + "/**", API_SPECIAL_HOLIDAYS + "/**", API_RU_INDICATIONS + "/**", API_ADMIN_EXTERNAL_LINKS + "/**", API_COMPANIES + "/authorized",
-                    API_RU_FEATURES + "/**", API_LOCATIONS)
-                .hasAnyRole(UserRole.ADMIN, UserRole.RU_ADMIN)
+                .requestMatchers(HttpMethod.GET, API_RU_INDICATION_TEMPLATES + "/**", API_SPECIAL_HOLIDAYS + "/**", API_RU_INDICATIONS + "/**", API_ADMIN_EXTERNAL_LINKS + "/**",
+                    API_COMPANIES + "/authorized", API_RU_FEATURES + "/**", API_LOCATIONS)
+                .hasAnyRole(UserRole.ADMIN, UserRole.RU_ADMIN, UserRole.RU_READER)
+                .requestMatchers(API_RU_INDICATION_TEMPLATES + "/**", API_RU_INDICATIONS + "/**")
+                .access(ruWriter(UserRole.RU_INDICATION_WRITER))
+                .requestMatchers(API_SPECIAL_HOLIDAYS + "/**")
+                .access(ruWriter(UserRole.RU_BANK_HOLIDAY_WRITER))
+                .requestMatchers(API_ADMIN_EXTERNAL_LINKS + "/**")
+                .access(ruWriter(UserRole.RU_EXTERNAL_LINK_WRITER))
+                .requestMatchers(API_RU_FEATURES + "/**")
+                .access(ruWriter(UserRole.RU_FEATURE_TOGGLE_WRITER))
                 .requestMatchers(API_APP_VERSIONS + "/**", API_TENANTS, API_COMPANIES + "/**")
                 .hasRole(UserRole.ADMIN)
                 .anyRequest().authenticated()
@@ -76,5 +89,14 @@ public class WebSecurityConfig {
                 .accessDeniedHandler(accessDeniedHandler)
             );
         return http.build();
+    }
+
+    /**
+     * Write access to one RU area: the area's writer role on top of {@link UserRole#RU_READER}, or one of the roles with full access.
+     */
+    private static AuthorizationManager<RequestAuthorizationContext> ruWriter(String writerRole) {
+        return AuthorizationManagers.anyOf(
+            AuthorityAuthorizationManager.hasAnyRole(UserRole.ADMIN, UserRole.RU_ADMIN),
+            AuthorizationManagers.allOf(AuthorityAuthorizationManager.hasRole(UserRole.RU_READER), AuthorityAuthorizationManager.hasRole(writerRole)));
     }
 }

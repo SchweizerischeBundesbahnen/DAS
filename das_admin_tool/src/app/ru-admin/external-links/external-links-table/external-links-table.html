@@ -77,16 +77,21 @@
     <ng-container sbbColumnDef="action">
       <th *sbbHeaderCellDef sbb-header-cell></th>
       <td *sbbCellDef="let externalLink" sbb-cell>
-        <sbb-mini-button iconName="pen-small" (click)="edit(externalLink)" />
+        <sbb-mini-button
+          [iconName]="canWrite() ? 'pen-small' : 'eye-small'"
+          (click)="edit(externalLink)"
+        />
       </td>
     </ng-container>
 
-    <tr *sbbHeaderRowDef="columns" sbb-header-row></tr>
-    <tr *sbbRowDef="let row; columns: columns" sbb-row></tr>
+    <tr *sbbHeaderRowDef="columns()" sbb-header-row></tr>
+    <tr *sbbRowDef="let row; columns: columns()" sbb-row></tr>
   </table>
 </sbb-table-wrapper>
 
 <app-table-bottom-bar
+  [showAdd]="canWrite()"
+  [showDelete]="canWrite()"
   [deleteDisabled]="selection.isEmpty()"
   [deleting]="isDeleting"
   [selectedCount]="selection.selected.length"

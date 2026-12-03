@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RU_FEATURE_KEY_LABELS, RuFeature } from '~ru-admin/ru-admin.api';
 import { CompanyApi } from '~shared/services/company.api';
+import { provideAuthServiceMock } from '~src/testing/utils';
 import { RuFeatureToggleService } from '../ru-feature-toggle.service';
 import { RuFeatureTogglesTable } from './ru-feature-toggles-table';
 
@@ -43,6 +44,7 @@ describe('RuFeatureTogglesTable', () => {
     await TestBed.configureTestingModule({
       imports: [RuFeatureTogglesTable],
       providers: [
+        provideAuthServiceMock(),
         RuFeatureTogglesTable,
         { provide: RuFeatureToggleService, useValue: mockRuFeatureToggleService },
         { provide: CompanyApi, useValue: mockCompanyApi },

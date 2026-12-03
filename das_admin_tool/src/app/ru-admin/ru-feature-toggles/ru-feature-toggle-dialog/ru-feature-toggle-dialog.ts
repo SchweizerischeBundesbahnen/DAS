@@ -7,6 +7,7 @@ import { SbbToggleCheckModule } from '@sbb-esta/lyne-angular/toggle-check';
 import { RU_FEATURE_KEY_LABELS, RuFeature, RuFeatureKey } from '~ru-admin/ru-admin.api';
 import { BaseDialog } from '~shared/components/base-dialog/base-dialog';
 import { CompaniesInput } from '~shared/components/companies-input/companies-input';
+import { AuthService } from '~shared/services/auth.service';
 
 export interface RuFeatureToggleData {
   companyCode: string;
@@ -30,6 +31,7 @@ export type RuFeatureToggleDialogEditResult = RuFeature | 'delete';
   styleUrl: './ru-feature-toggle-dialog.css',
 })
 export class RuFeatureToggleDialog {
+  protected readonly canWrite = inject(AuthService).canWriteRuFeatures;
   protected readonly dialogData =
     inject<RuFeature>(SBB_OVERLAY_DATA, { optional: true }) ?? undefined;
 

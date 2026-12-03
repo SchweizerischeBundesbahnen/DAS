@@ -31,6 +31,7 @@ import {
 } from '~ru-admin/ru-indication-content-form/ru-indication-content-form';
 import { Audit } from '~shared/components/audit/audit';
 import { CompaniesInput } from '~shared/components/companies-input/companies-input';
+import { AuthService } from '~shared/services/auth.service';
 import { ConfirmDeleteService } from '~shared/services/confirm-delete.service';
 import { toUtcDateOnly } from '~shared/utils/date.util';
 import {
@@ -95,6 +96,7 @@ export type RuIndicationDialogEditResult = RuIndication | 'delete';
   styleUrl: './ru-indication-dialog.css',
 })
 export class RuIndicationDialog {
+  protected readonly canWrite = inject(AuthService).canWriteRuIndications;
   protected readonly dialogData = inject<RuIndicationDialogData>(SBB_OVERLAY_DATA);
   private readonly dialogRef = inject(SbbDialogRef);
   private readonly confirmDeleteService = inject(ConfirmDeleteService);
@@ -162,7 +164,9 @@ export class RuIndicationDialog {
   });
   protected readonly isStepDisabled = computed(() => {
     const step = this.stepchange()?.selectedIndex;
-    if (step === 0) {
+    if (!this.canWrite()) {
+      return false;
+    } else if (step === 0) {
       return this.ruIndicationForm.content().invalid();
     } else if (step === 1) {
       return this.ruIndicationForm.scope().invalid();

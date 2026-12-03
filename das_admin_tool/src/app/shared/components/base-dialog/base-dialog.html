@@ -18,19 +18,27 @@
 </sbb-dialog-content>
 
 <ng-template #content>
-  <ng-content />
+  <fieldset class="content" [disabled]="readOnly()">
+    <ng-content />
+  </fieldset>
 </ng-template>
 
 <sbb-dialog-actions
   class="sbb-align-group-stretch sbb-orientation-vertical sbb-orientation-horizontal-from-large"
 >
-  <sbb-secondary-button i18n="@@dialog_action_cancel" sbb-dialog-close
-    >Abbrechen</sbb-secondary-button
-  >
+  @if (readOnly()) {
+    <sbb-secondary-button i18n="@@dialog_action_close" sbb-dialog-close
+      >Schliessen</sbb-secondary-button
+    >
+  } @else {
+    <sbb-secondary-button i18n="@@dialog_action_cancel" sbb-dialog-close
+      >Abbrechen</sbb-secondary-button
+    >
+  }
   <sbb-action-group
     class="sbb-align-group-stretch sbb-orientation-vertical sbb-orientation-horizontal-from-large"
   >
-    @if (isEdit()) {
+    @if (isEdit() && !readOnly()) {
       <sbb-transparent-button
         i18n="@@dialog_action_delete"
         iconName="trash-small"
@@ -42,7 +50,7 @@
       <sbb-button i18n="@@dialog_action_next" [disabled]="isStepDisabled()" (click)="next()"
         >Weiter</sbb-button
       >
-    } @else {
+    } @else if (!readOnly()) {
       <sbb-button
         i18n="@@dialog_action_save"
         [disabled]="saveDisabled()"

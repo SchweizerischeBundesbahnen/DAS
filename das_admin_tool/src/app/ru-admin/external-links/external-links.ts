@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { SbbSecondaryButton } from '@sbb-esta/lyne-angular/button';
 import { SbbLoadingIndicatorCircle } from '@sbb-esta/lyne-angular/loading-indicator-circle';
 import { SbbTitle } from '@sbb-esta/lyne-angular/title';
+import { AuthService } from '~shared/services/auth.service';
 import { ExternalLinkService } from './external-link.service';
 import { ExternalLinksTable } from './external-links-table/external-links-table';
 
@@ -12,5 +13,6 @@ import { ExternalLinksTable } from './external-links-table/external-links-table'
   styleUrl: './external-links.css',
 })
 export class ExternalLinks {
+  protected readonly canWrite = inject(AuthService).canWriteExternalLinks;
   protected readonly externalLinkService = inject(ExternalLinkService);
 }

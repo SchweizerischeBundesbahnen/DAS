@@ -1,6 +1,7 @@
 <app-base-dialog
   i18n-stepLabel="@@ru_feature_toggles_dialog_step_label"
   stepLabel="Feature"
+  [readOnly]="!canWrite()"
   [data]="dialogData"
   [dialogClose]="ruFeatureToggleModel()"
   [dialogTitle]="dialogTitle"

@@ -11,6 +11,7 @@ import {
   RuIndicationContentForm,
 } from '~ru-admin/ru-indication-content-form/ru-indication-content-form';
 import { BaseDialog } from '~shared/components/base-dialog/base-dialog';
+import { AuthService } from '~shared/services/auth.service';
 import { oneLanguageRequired, titleRequired } from '~shared/utils/form-validators.util';
 
 export interface RuIndicationTemplateData {
@@ -27,6 +28,7 @@ export type RuIndicationTemplateDialogEditResult = RuIndicationTemplate | 'delet
   styleUrl: './ru-indication-template-dialog.css',
 })
 export class RuIndicationTemplateDialog {
+  protected readonly canWrite = inject(AuthService).canWriteRuIndications;
   protected readonly dialogData =
     inject<RuIndicationTemplate>(SBB_OVERLAY_DATA, { optional: true }) ?? undefined;
 
