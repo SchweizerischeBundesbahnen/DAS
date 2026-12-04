@@ -65,7 +65,6 @@ void main() {
     await _delayOnAndroidEmulator();
   });
 
-  location_permission_tests.main();
   additional_speed_restriction_modal_tests.main();
   automatic_advancement_tests.main();
   app_expiration_tests.main();
@@ -91,6 +90,7 @@ void main() {
   journey_table_time_tests.main();
   journey_table_track_equipment_tests.main();
   journey_validation_tests.main();
+  location_permission_tests.main();
   login_tests.main();
   manual_advancement_tests.main();
   navigation_tests.main();
@@ -103,7 +103,6 @@ void main() {
   suspicious_segment_tests.main();
   train_search_tests.main();
   warnapp_tests.main();
-
   preload_tests.main();
   tour_system_link_test.main();
   external_links_tests.main();
