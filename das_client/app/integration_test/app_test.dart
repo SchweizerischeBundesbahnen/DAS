@@ -33,6 +33,7 @@ import 'test/journey_table_time_test.dart' as journey_table_time_tests;
 import 'test/journey_table_track_equipment_test.dart' as journey_table_track_equipment_tests;
 import 'test/journey_table_updates_test.dart' as journey_table_updates_tests;
 import 'test/journey_validation_test.dart' as journey_validation_tests;
+import 'test/location_permission_test.dart' as location_permission_tests;
 import 'test/login_test.dart' as login_tests;
 import 'test/manual_advancement_test.dart' as manual_advancement_tests;
 import 'test/navigation_test.dart' as navigation_tests;
@@ -64,6 +65,7 @@ void main() {
     await _delayOnAndroidEmulator();
   });
 
+  location_permission_tests.main();
   additional_speed_restriction_modal_tests.main();
   automatic_advancement_tests.main();
   app_expiration_tests.main();
@@ -101,6 +103,7 @@ void main() {
   suspicious_segment_tests.main();
   train_search_tests.main();
   warnapp_tests.main();
+
   preload_tests.main();
   tour_system_link_test.main();
   external_links_tests.main();

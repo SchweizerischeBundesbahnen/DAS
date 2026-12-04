@@ -59,6 +59,7 @@ class IntegrationTestAuthenticatedScope extends AuthenticatedScope {
     getIt.registerJourneySelectionViewModel();
     getIt.registerNotificationPriorityViewModel();
     getIt.registerJourneySettingsViewModel();
+    getIt.registerLocationPermissionViewModel();
     getIt.registerViewModeViewModel();
     getIt.registerMultiBrakeSeriesSelectionViewModel();
     _registerMockWarnAppViewModel();

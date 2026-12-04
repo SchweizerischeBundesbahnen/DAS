@@ -10,18 +10,28 @@ import 'package:warnapp/src/motion_data_service.dart';
 final _log = Logger('DeviceMotionDataService');
 
 class DeviceMotionDataService implements MotionDataService {
-  DeviceMotionDataService({this.samplingPeriod = const Duration(microseconds: 16666)}); // 60 hz
+  DeviceMotionDataService({
+    this.samplingPeriod = const Duration(microseconds: 16666), // 60 hz
+    this.permissionPollInterval = const Duration(seconds: 1),
+    GeolocatorPlatform? geolocatorPlatform,
+  }) : _geolocatorPlatform = geolocatorPlatform ?? GeolocatorPlatform.instance;
 
   final Duration samplingPeriod;
+  final Duration permissionPollInterval;
+  final GeolocatorPlatform _geolocatorPlatform;
+
   MotionDataListener? _motionDataListener;
   MotionData _motionData = MotionData();
+  bool _isStarted = false;
 
   StreamSubscription? _gyroSubscription;
   StreamSubscription? _accelerometerSubscription;
   StreamSubscription? _locationSubscription;
+  Timer? _permissionCheckTimer;
 
   @override
   void start(MotionDataListener listener) {
+    _isStarted = true;
     _motionDataListener = listener;
     _motionData = MotionData();
 
@@ -52,32 +62,89 @@ class DeviceMotionDataService implements MotionDataService {
     _initializeLocation();
   }
 
-  void _initializeLocation() async {
-    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
-      _log.severe('Location service is disabled');
-      return;
-    }
+  void _initializeLocation() {
+    _log.fine('Initializing location updates...');
+    _locationSubscription?.cancel();
+    _locationSubscription = null;
+    _permissionCheckTimer?.cancel();
+    _permissionCheckTimer = null;
 
-    var permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) {
-        _log.severe('Location permissions are denied');
-        return;
+    _checkPermissionAndStartLocation();
+  }
+
+  Future<void> _checkPermissionAndStartLocation() async {
+    try {
+      final permission = await _geolocatorPlatform.checkPermission();
+      if (!_isStarted) return;
+
+      if (_isPermissionGranted(permission)) {
+        _startLocationStream();
+      } else {
+        _waitForPermission();
+      }
+    } catch (e, st) {
+      _log.warning('Error checking location permission', e, st);
+      if (_isStarted) {
+        _waitForPermission();
       }
     }
+  }
 
-    if (permission == LocationPermission.deniedForever) {
-      _log.severe('Location permissions are permanently denied, we cannot request permissions.');
+  bool _isPermissionGranted(LocationPermission permission) {
+    return permission == LocationPermission.whileInUse || permission == LocationPermission.always;
+  }
+
+  void _waitForPermission() {
+    if (!_isStarted || _permissionCheckTimer != null || _locationSubscription != null) {
       return;
     }
+    _log.fine('Location permission not granted yet. Waiting for permission...');
+    _permissionCheckTimer = Timer.periodic(permissionPollInterval, (timer) async {
+      _log.fine('Checking location permission...');
+      if (!_isStarted) {
+        timer.cancel();
+        _permissionCheckTimer = null;
+        return;
+      }
+      try {
+        final permission = await _geolocatorPlatform.checkPermission();
+        if (_isPermissionGranted(permission)) {
+          timer.cancel();
+          _permissionCheckTimer = null;
+          _startLocationStream();
+        }
+      } catch (e, st) {
+        _log.fine('Periodic permission check error', e, st);
+      }
+    });
+  }
+
+  void _startLocationStream() {
+    if (!_isStarted || _locationSubscription != null) return;
+
+    _permissionCheckTimer?.cancel();
+    _permissionCheckTimer = null;
 
     _log.fine('Listening to position updates...');
-    _locationSubscription?.cancel();
-    _locationSubscription = Geolocator.getPositionStream().listen((Position? position) {
-      _motionData.position = position;
-    });
+    try {
+      _locationSubscription = _geolocatorPlatform.getPositionStream().listen(
+        (Position? position) {
+          _motionData.position = position;
+        },
+        onError: (error, stackTrace) {
+          _log.severe('Error listening to location stream', error, stackTrace);
+          _locationSubscription?.cancel();
+          _locationSubscription = null;
+          _waitForPermission();
+        },
+        cancelOnError: true,
+      );
+    } catch (e, st) {
+      _log.severe('Error starting location stream', e, st);
+      _locationSubscription?.cancel();
+      _locationSubscription = null;
+      _waitForPermission();
+    }
   }
 
   void _handleNotify() {
@@ -89,6 +156,7 @@ class DeviceMotionDataService implements MotionDataService {
 
   @override
   void stop() {
+    _isStarted = false;
     _motionDataListener = null;
     _gyroSubscription?.cancel();
     _gyroSubscription = null;
@@ -96,5 +164,7 @@ class DeviceMotionDataService implements MotionDataService {
     _accelerometerSubscription = null;
     _locationSubscription?.cancel();
     _locationSubscription = null;
+    _permissionCheckTimer?.cancel();
+    _permissionCheckTimer = null;
   }
 }
