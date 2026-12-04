@@ -7,9 +7,11 @@ import 'package:app/i18n/i18n.dart';
 import 'package:app/nav/app_router.dart';
 import 'package:app/pages/journey/journey_screen/journey_overview.dart';
 import 'package:app/pages/journey/selection/journey_selection_view_model.dart';
+import 'package:app/pages/journey/selection/location_permission_dialog.dart';
 import 'package:app/pages/journey/view_model/journey_navigation_view_model.dart';
 import 'package:app/pages/journey/view_model/journey_settings_view_model.dart';
 import 'package:app/pages/journey/view_model/journey_view_model.dart';
+import 'package:app/pages/journey/view_model/location_permission_view_model.dart';
 import 'package:app/pages/journey/view_model/model/extended_train_identification.dart';
 import 'package:app/pages/journey/view_model/sfera_journey_view_model.dart';
 import 'package:app/pages/journey/view_model/view_mode_view_model.dart';
@@ -41,6 +43,7 @@ class JourneyPage extends StatefulWidget implements AutoRouteWrapper {
       Provider<ViewModeViewModel>.value(value: DI.get<ViewModeViewModel>()),
       Provider<WarnAppViewModel>.value(value: DI.get<WarnAppViewModel>()),
       Provider<JourneySettingsViewModel>.value(value: DI.get<JourneySettingsViewModel>()),
+      Provider<LocationPermissionViewModel>.value(value: DI.get<LocationPermissionViewModel>()),
     ],
     child: this,
   );
@@ -51,7 +54,9 @@ class JourneyPage extends StatefulWidget implements AutoRouteWrapper {
 
 class _JourneyPageState extends State<JourneyPage> {
   StreamSubscription? _errorCodeSubscription;
+  StreamSubscription? _permissionDeniedSubscription;
   Stream<(bool, Journey?)>? _streamCombo;
+  bool _isPermissionDialogOpen = false;
 
   late final Future<void> _initFuture;
 
@@ -64,6 +69,7 @@ class _JourneyPageState extends State<JourneyPage> {
   @override
   void dispose() {
     _errorCodeSubscription?.cancel();
+    _permissionDeniedSubscription?.cancel();
     _streamCombo = null;
     super.dispose();
   }
@@ -120,11 +126,34 @@ class _JourneyPageState extends State<JourneyPage> {
         await DI.get<ScopeHandler>().pop<JourneyScope>();
       }
     });
+
+    final locationPermissionVM = DI.get<LocationPermissionViewModel>();
+    _permissionDeniedSubscription = locationPermissionVM.permissionDenied.listen((denied) {
+      if (denied && mounted) {
+        _handlePermissionDenied(locationPermissionVM);
+      }
+    });
+
     _streamCombo = CombineLatestStream.combine2(
       viewModeVM.isZenViewMode,
       journeyVM.journey,
       (a, b) => (a, b),
     ).distinct((a, b) => a.$1 == b.$1 && a.$2 == b.$2);
+  }
+
+  Future<void> _handlePermissionDenied(LocationPermissionViewModel locationPermissionVM) async {
+    if (!mounted || _isPermissionDialogOpen) return;
+    _isPermissionDialogOpen = true;
+    try {
+      final granted = await showLocationPermissionDialog(context);
+      if (granted) {
+        locationPermissionVM.resetPermissionDenied();
+      } else if (mounted) {
+        _dismissJourney(context);
+      }
+    } finally {
+      _isPermissionDialogOpen = false;
+    }
   }
 
   Future<void> _loadInitialTrains() async {
@@ -143,12 +172,17 @@ class _DismissJourneyButton extends StatelessWidget {
     onPressed: () async {
       if (!await confirmCloseJourney(context) || !context.mounted) return;
 
-      DASTableRowBuilder.clearRowKeys();
-
-      DI.get<JourneySelectionViewModel>().dismissSelection();
-      DI.get<JourneyNavigationViewModel>().disconnect();
-      context.router.replace(JourneySelectionRoute());
-      DI.get<ScopeHandler>().pop<JourneyScope>();
+      _dismissJourney(context);
     },
   );
+}
+
+void _dismissJourney(BuildContext context) {
+  DASTableRowBuilder.clearRowKeys();
+  DI.get<JourneySelectionViewModel>().dismissSelection();
+  DI.get<JourneyNavigationViewModel>().disconnect();
+  if (context.mounted) {
+    context.router.replace(JourneySelectionRoute());
+  }
+  DI.get<ScopeHandler>().pop<JourneyScope>();
 }

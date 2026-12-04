@@ -10,6 +10,7 @@ import 'package:app/pages/journey/view_model/journey_navigation_view_model.dart'
 import 'package:app/pages/journey/view_model/journey_scope_view_model.dart';
 import 'package:app/pages/journey/view_model/journey_settings_view_model.dart';
 import 'package:app/pages/journey/view_model/journey_view_model.dart';
+import 'package:app/pages/journey/view_model/location_permission_view_model.dart';
 import 'package:app/pages/journey/view_model/sfera_journey_view_model.dart';
 import 'package:app/pages/journey/view_model/view_mode_view_model.dart';
 import 'package:app/pages/journey/view_model/warn_app_view_model.dart';
@@ -77,6 +78,7 @@ class AuthenticatedScope extends DIScope {
     getIt.registerJourneySelectionViewModel();
     getIt.registerNotificationPriorityViewModel();
     getIt.registerJourneySettingsViewModel();
+    getIt.registerLocationPermissionViewModel();
     getIt.registerViewModeViewModel();
     getIt.registerWarnAppViewModel();
     getIt.registerMultiBrakeSeriesSelectionViewModel();
@@ -353,6 +355,18 @@ extension AuthenticatedScopeExtension on GetIt {
     registerSingletonAsync<JourneySettingsViewModel>(
       () async => JourneySettingsViewModel(featureProvider: DI.get()),
       dependsOn: [JourneyViewModel],
+      dispose: (vm) => vm.dispose(),
+    );
+  }
+
+  void registerLocationPermissionViewModel() {
+    registerSingletonAsync<LocationPermissionViewModel>(
+      () async => LocationPermissionViewModel(
+        ruFeatureProvider: DI.get(),
+        appLifecycleViewModel: DI.get(),
+        geolocatorPlatform: DI.get(),
+      ),
+      dependsOn: [RuFeatureProvider, JourneyViewModel],
       dispose: (vm) => vm.dispose(),
     );
   }

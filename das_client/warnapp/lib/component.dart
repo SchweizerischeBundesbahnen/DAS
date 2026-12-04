@@ -1,3 +1,4 @@
+import 'package:geolocator/geolocator.dart';
 import 'package:warnapp/src/device_motion_data_service.dart';
 import 'package:warnapp/src/mock_motion_data_service.dart';
 import 'package:warnapp/src/motion_data_service.dart';
@@ -14,8 +15,8 @@ class WarnappComponent._() {
     return WarnappRepositoryImpl(motionDataService: motionDataService ?? createDeviceMotionDataService());
   }
 
-  static MotionDataService createDeviceMotionDataService() {
-    return DeviceMotionDataService();
+  static MotionDataService createDeviceMotionDataService({GeolocatorPlatform? geolocatorPlatform}) {
+    return DeviceMotionDataService(geolocatorPlatform: geolocatorPlatform);
   }
 
   static MotionDataService createMockMotionDataService({String? motionData, Duration? samplingPeriod}) {
