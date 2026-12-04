@@ -129,7 +129,7 @@ jobs:
         working-directory: das_client/app/android
 
       - name: Upload and Run on Browserstack
-        uses: Grodien/browserstack-flutter-action@89eeb8da9f713f2f2b2a7ca3dc5cb46d7f2f72c0 # v1.9
+        uses: SchweizerischeBundesbahnen/browserstack-flutter-action@89eeb8da9f713f2f2b2a7ca3dc5cb46d7f2f72c0 # v1.9
         with:
           browserstackUsername: ${{ steps.vault-secrets.outputs.BROWSERSTACK_USERNAME }}
           browserstackAccessKey: ${{ steps.vault-secrets.outputs.BROWSERSTACK_ACCESS_KEY }}
@@ -246,7 +246,7 @@ jobs:
         run: echo "branch=${GITHUB_HEAD_REF:-${GITHUB_REF#refs/heads/}}" >> $GITHUB_OUTPUT
 
       - name: Upload and Run on Browserstack
-        uses: Grodien/browserstack-flutter-action@89eeb8da9f713f2f2b2a7ca3dc5cb46d7f2f72c0 # v1.9
+        uses: SchweizerischeBundesbahnen/browserstack-flutter-action@89eeb8da9f713f2f2b2a7ca3dc5cb46d7f2f72c0 # v1.9
         with:
           uploadTestReportArtifact: ${{ github.event_name != 'schedule' }}
           browserstackUsername: ${{ steps.vault-secrets.outputs.BROWSERSTACK_USERNAME }}
