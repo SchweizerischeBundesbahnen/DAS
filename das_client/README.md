@@ -98,7 +98,6 @@ The flavor entrypoints pass a list of optional `AppModule`s (`app/lib/di/app_mod
 not imported and therefore not compiled into the app; shared code resolves feature modules via `DI.module<T>()` and
 falls back to production behavior if they are absent. Only `app/lib/non_prod/enabled/` may import `package:non_prod`.
 Further excluded modules (e.g. a testing module) are added to the non-prod entrypoint lists and to the import guard.
-SFERA forwards non-production network-specific messages unchanged through its generic event stream.
 
 `app/test/non_prod/prod_entrypoint_test.dart` guards the import boundary.
 `app/scripts/verify_no_non_prod_code.sh` checks compiled Android and iOS artifacts for non-prod code and warning-message markers.
