@@ -10,19 +10,15 @@ import 'package:sfera/component.dart';
 
 final _log = Logger('WarnappLocationPermissionViewModel');
 
-class WarnappLocationPermissionViewModel extends JourneyAwareViewModel {
-  WarnappLocationPermissionViewModel({
-    required this.ruFeatureProvider,
-    required this.appLifecycleViewModel,
-    required this.geolocatorPlatform,
-    super.journeyViewModel,
-  }) {
+class WarnappLocationPermissionViewModel({
+  required final RuFeatureProvider ruFeatureProvider,
+  required final AppLifecycleViewModel appLifecycleViewModel,
+  required final GeolocatorPlatform geolocatorPlatform,
+  super.journeyViewModel,
+}) extends JourneyAwareViewModel {
+  this {
     _initOnResumed();
   }
-
-  final RuFeatureProvider ruFeatureProvider;
-  final AppLifecycleViewModel appLifecycleViewModel;
-  final GeolocatorPlatform geolocatorPlatform;
 
   final _rxPermissionDenied = BehaviorSubject<bool>.seeded(false);
   StreamSubscription<void>? _onResumedSubscription;
