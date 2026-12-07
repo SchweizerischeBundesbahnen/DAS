@@ -125,9 +125,7 @@ class _RecordingModule extends AppModule {
   void registerJourneyScope(GetIt getIt) => calls.add('$name.journey');
 }
 
-class _ImportGraph {
-  _ImportGraph._(this._appDir, this._workspacePackageLibs);
-
+class _ImportGraph._(this._appDir, this._workspacePackageLibs) {
   static const _nonProdPackage = 'non_prod';
 
   static final _directiveRegex = RegExp(r'^\s*(?:import|export|part)\s+(?!of\b)([^;]+);', multiLine: true);

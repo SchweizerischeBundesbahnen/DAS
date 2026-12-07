@@ -1,6 +1,7 @@
 import 'package:app/di/di.dart';
 import 'package:app/flavor.dart';
 import 'package:app/model/app_info.dart';
+import 'package:app/non_prod/non_prod_module.dart';
 import 'package:app/pages/journey/journey_screen/view_model/notification_priority_view_model.dart';
 import 'package:app/pages/journey/journey_validation/multi_brake_series_selection_view_model.dart';
 import 'package:app/pages/journey/selection/journey_selection_view_model.dart';
@@ -19,7 +20,6 @@ import 'package:app/provider/timed_route_provider.dart';
 import 'package:app/provider/timed_route_provider_impl.dart';
 import 'package:app/sync/app_sync_handler.dart';
 import 'package:app/util/device_id_info.dart';
-import 'package:app/non_prod/non_prod_module.dart';
 import 'package:auth/component.dart';
 import 'package:customer_oriented_departure/component.dart';
 import 'package:external_links/component.dart';

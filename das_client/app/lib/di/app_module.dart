@@ -8,9 +8,7 @@ import 'package:get_it/get_it.dart';
 /// section.
 ///
 /// Hooks default to no-ops so modules only override what they need.
-abstract class AppModule {
-  const AppModule();
-
+abstract class const AppModule() {
   /// Called in GetIt's base scope to register additional DI scopes.
   void registerScopes(GetIt getIt) {}
 
@@ -22,11 +20,7 @@ abstract class AppModule {
 }
 
 /// The [AppModule]s of the running app, invoked in the given order.
-class AppModules {
-  const AppModules(this._modules);
-
-  final List<AppModule> _modules;
-
+class const AppModules(final List<AppModule> _modules) {
   /// Returns the module of type [T] or `null` if the entrypoint did not provide it.
   T? get<T extends AppModule>() => _modules.whereType<T>().firstOrNull;
 

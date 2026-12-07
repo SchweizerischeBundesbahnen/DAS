@@ -7,9 +7,7 @@ import 'package:get_it/get_it.dart';
 /// Only implemented by `EnabledNonProdModule`, which must never be imported from `main_prod.dart` so that
 /// `package:non_prod` is never compiled into the prod app. Shared code resolves it via `DI.module<NonProdModule>()`
 /// and must fall back to production behavior (TMS only, no testing events) if it is absent.
-abstract class NonProdModule extends AppModule {
-  const NonProdModule();
-
+abstract class const NonProdModule() extends AppModule {
   /// Pushes the SFERA mock scope if it is not already on top.
   Future<void> pushSferaMockScope(ScopeHandler scopeHandler);
 
