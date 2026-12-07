@@ -17,11 +17,11 @@ class ConnectivityIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.read<ConnectivityViewModel>();
-    final uxConnectivityDisplayStatus =
+    final testingConnectivityStatus =
         context.read<NonProdViewModel?>()?.connectivityDisplayStatus ?? Stream.value(null);
 
     return StreamBuilder(
-      stream: Rx.combineLatest2(viewModel.model, uxConnectivityDisplayStatus, (a, b) => (a, b)),
+      stream: Rx.combineLatest2(viewModel.model, testingConnectivityStatus, (a, b) => (a, b)),
       initialData: (viewModel.modelValue, null),
       builder: (context, snapshot) {
         final deviceData = snapshot.data?.$1;

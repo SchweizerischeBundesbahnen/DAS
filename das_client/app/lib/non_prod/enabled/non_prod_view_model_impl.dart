@@ -8,12 +8,11 @@ import 'package:non_prod/component.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:sfera/component.dart';
 
-class NonProdViewModelImpl ({
+class NonProdViewModelImpl({
   required final SferaTestingRepository _sferaTestingRepo,
   required final SferaRepository _sferaRepo,
   required final FormationRepository _formationRepository,
-})
-    implements NonProdViewModel {
+}) implements NonProdViewModel {
   this {
     _init();
   }
@@ -65,7 +64,7 @@ class NonProdViewModelImpl ({
   }
 }
 
-extension _SferaTestingEventtX on SferaTestingEvent {
+extension _SferaTestingEventX on SferaTestingEvent {
   ConnectivityDisplayStatus? toConnectivityDisplayStatus() {
     var valueToCheck = value;
     if (valueToCheck == 'wifi') valueToCheck = 'connectedWifi';
