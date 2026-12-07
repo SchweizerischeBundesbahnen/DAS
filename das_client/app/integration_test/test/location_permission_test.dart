@@ -151,5 +151,36 @@ void main() {
         await disconnect(tester);
       },
     );
+
+    testWidgets(
+      'locationPermission_whenSettingsButtonPressed_thenCallsOpenAppSettings|ovjgLv77hJRIebZli1XW|tests:3058',
+      (tester) async {
+        await IntegrationTestApp.start(tester);
+
+        final ruFeatureProvider = DI.get<RuFeatureProvider>() as MockRuFeatureProvider;
+        ruFeatureProvider.enableFeature(RuFeatureKeys.warnapp);
+
+        final mockGeolocator = DI.get<GeolocatorPlatform>() as MockGeolocatorPlatform;
+        mockGeolocator.permissionStatus = .denied;
+        mockGeolocator.requestPermissionResult = .denied;
+        mockGeolocator.appSettingsOpened = false;
+
+        await loadJourney(tester, trainNumber: 'T9999M', company: companySBBCH);
+
+        // Dialog should be shown
+        await waitUntilExists(tester, find.byType(LocationPermissionDialog));
+        expect(find.byType(LocationPermissionDialog), findsOneWidget);
+
+        // Click settings button
+        await tapElement(tester, find.byKey(LocationPermissionDialog.settingsButtonKey));
+
+        // Verify openAppSettings was called on GeolocatorPlatform mock
+        expect(mockGeolocator.appSettingsOpened, isTrue);
+
+        // Clean up
+        await tapElement(tester, find.byKey(LocationPermissionDialog.cancelButtonKey));
+        await waitUntilExists(tester, find.byType(JourneySelectionPage));
+      },
+    );
   });
 }

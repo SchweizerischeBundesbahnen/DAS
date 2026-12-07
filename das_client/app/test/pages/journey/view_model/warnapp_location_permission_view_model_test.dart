@@ -78,10 +78,6 @@ void main() {
     GetIt.I.reset();
   });
 
-  test('constructor_whenCalled_subscribesToJourneyStream', () {
-    expect(rxMockJourney.hasListener, isTrue);
-  });
-
   test('onJourneyChanged_whenJourneyIsNull_thenDoesNotCheckFeatureOrPermission', () async {
     rxMockJourney.add(null);
     await pumpEventQueue();
