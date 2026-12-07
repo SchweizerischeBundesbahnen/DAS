@@ -101,7 +101,7 @@ Further excluded modules (e.g. a testing module) are added to the non-prod entry
 SFERA forwards non-production network-specific messages unchanged through its generic event stream.
 
 `app/test/non_prod/prod_entrypoint_test.dart` guards the import boundary.
-`app/scripts/verify_no_non_prod_code.sh` checks compiled Android artifacts for non-prod code and warning-message markers.
+`app/scripts/verify_no_non_prod_code.sh` checks compiled Android and iOS artifacts for non-prod code and warning-message markers.
 
 ### Component naming
 

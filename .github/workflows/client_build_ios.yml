@@ -127,3 +127,7 @@ jobs:
         BYPASS_PERMISSION_LOCATION_ALWAYS: '1'
       run: flutter build ipa --flavor prod -t lib/main_prod.dart --release
       working-directory: das_client/app
+
+    - name: Verify PROD contains no non-prod code
+      run: scripts/verify_no_non_prod_code.sh build/ios/archive/DAS.xcarchive
+      working-directory: das_client/app
