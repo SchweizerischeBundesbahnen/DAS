@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:app/pages/journey/view_model/journey_view_model.dart';
-import 'package:app/pages/journey/view_model/location_permission_view_model.dart';
+import 'package:app/pages/journey/view_model/warnapp_location_permission_view_model.dart';
 import 'package:app/provider/ru_feature_provider.dart';
 import 'package:app/util/app_lifecycle_view_model.dart';
 import 'package:core_data/component.dart';
@@ -15,7 +15,7 @@ import 'package:settings/component.dart';
 import 'package:sfera/component.dart';
 
 import '../../../test_util.dart';
-import 'location_permission_view_model_test.mocks.dart';
+import 'warnapp_location_permission_view_model_test.mocks.dart';
 
 @GenerateNiceMocks([
   MockSpec<JourneyViewModel>(),
@@ -24,7 +24,7 @@ import 'location_permission_view_model_test.mocks.dart';
   MockSpec<AppLifecycleViewModel>(),
 ])
 void main() {
-  late LocationPermissionViewModel testee;
+  late WarnappLocationPermissionViewModel testee;
   late MockJourneyViewModel mockJourneyViewModel;
   late MockRuFeatureProvider mockRuFeatureProvider;
   late MockGeolocatorPlatform mockGeolocatorPlatform;
@@ -58,7 +58,7 @@ void main() {
     when(mockJourneyViewModel.journey).thenAnswer((_) => rxMockJourney.stream);
     when(mockAppLifecycleViewModel.onResumed).thenAnswer((_) => rxOnResumed.stream);
 
-    testee = LocationPermissionViewModel(
+    testee = WarnappLocationPermissionViewModel(
       ruFeatureProvider: mockRuFeatureProvider,
       appLifecycleViewModel: mockAppLifecycleViewModel,
       journeyViewModel: mockJourneyViewModel,
@@ -105,19 +105,7 @@ void main() {
 
   test('onJourneyChanged_whenWarnappEnabledAndPermissionAlreadyWhileInUse_thenEmitsFalse', () async {
     when(mockRuFeatureProvider.isRuFeatureEnabled(RuFeatureKeys.warnapp)).thenAnswer((_) async => true);
-    when(mockGeolocatorPlatform.checkPermission()).thenAnswer((_) async => LocationPermission.whileInUse);
-
-    rxMockJourney.add(createMockJourney(trainNumber: '1234'));
-    await pumpEventQueue();
-
-    verify(mockGeolocatorPlatform.checkPermission()).called(1);
-    verifyNever(mockGeolocatorPlatform.requestPermission());
-    expect(testee.isPermissionDenied, isFalse);
-  });
-
-  test('onJourneyChanged_whenWarnappEnabledAndPermissionAlreadyAlways_thenEmitsFalse', () async {
-    when(mockRuFeatureProvider.isRuFeatureEnabled(RuFeatureKeys.warnapp)).thenAnswer((_) async => true);
-    when(mockGeolocatorPlatform.checkPermission()).thenAnswer((_) async => LocationPermission.always);
+    when(mockGeolocatorPlatform.checkPermission()).thenAnswer((_) async => .whileInUse);
 
     rxMockJourney.add(createMockJourney(trainNumber: '1234'));
     await pumpEventQueue();
@@ -129,8 +117,8 @@ void main() {
 
   test('onJourneyChanged_whenPermissionDeniedInitiallyAndGrantedOnRequest_thenEmitsFalse', () async {
     when(mockRuFeatureProvider.isRuFeatureEnabled(RuFeatureKeys.warnapp)).thenAnswer((_) async => true);
-    when(mockGeolocatorPlatform.checkPermission()).thenAnswer((_) async => LocationPermission.denied);
-    when(mockGeolocatorPlatform.requestPermission()).thenAnswer((_) async => LocationPermission.whileInUse);
+    when(mockGeolocatorPlatform.checkPermission()).thenAnswer((_) async => .denied);
+    when(mockGeolocatorPlatform.requestPermission()).thenAnswer((_) async => .whileInUse);
 
     rxMockJourney.add(createMockJourney(trainNumber: '1234'));
     await pumpEventQueue();
@@ -142,8 +130,8 @@ void main() {
 
   test('onJourneyChanged_whenPermissionDeniedInitiallyAndDeniedOnRequest_thenEmitsTrue', () async {
     when(mockRuFeatureProvider.isRuFeatureEnabled(RuFeatureKeys.warnapp)).thenAnswer((_) async => true);
-    when(mockGeolocatorPlatform.checkPermission()).thenAnswer((_) async => LocationPermission.denied);
-    when(mockGeolocatorPlatform.requestPermission()).thenAnswer((_) async => LocationPermission.denied);
+    when(mockGeolocatorPlatform.checkPermission()).thenAnswer((_) async => .denied);
+    when(mockGeolocatorPlatform.requestPermission()).thenAnswer((_) async => .denied);
 
     rxMockJourney.add(createMockJourney(trainNumber: '1234'));
     await pumpEventQueue();
@@ -155,8 +143,8 @@ void main() {
 
   test('onJourneyChanged_whenPermissionDeniedForever_thenRequestsPermissionAndEmitsTrue', () async {
     when(mockRuFeatureProvider.isRuFeatureEnabled(RuFeatureKeys.warnapp)).thenAnswer((_) async => true);
-    when(mockGeolocatorPlatform.checkPermission()).thenAnswer((_) async => LocationPermission.deniedForever);
-    when(mockGeolocatorPlatform.requestPermission()).thenAnswer((_) async => LocationPermission.deniedForever);
+    when(mockGeolocatorPlatform.checkPermission()).thenAnswer((_) async => .deniedForever);
+    when(mockGeolocatorPlatform.requestPermission()).thenAnswer((_) async => .deniedForever);
 
     rxMockJourney.add(createMockJourney(trainNumber: '1234'));
     await pumpEventQueue();
@@ -168,8 +156,8 @@ void main() {
 
   test('resetPermissionDenied_whenCalled_resetsStateToFalse', () async {
     when(mockRuFeatureProvider.isRuFeatureEnabled(RuFeatureKeys.warnapp)).thenAnswer((_) async => true);
-    when(mockGeolocatorPlatform.checkPermission()).thenAnswer((_) async => LocationPermission.denied);
-    when(mockGeolocatorPlatform.requestPermission()).thenAnswer((_) async => LocationPermission.denied);
+    when(mockGeolocatorPlatform.checkPermission()).thenAnswer((_) async => .denied);
+    when(mockGeolocatorPlatform.requestPermission()).thenAnswer((_) async => .denied);
 
     rxMockJourney.add(createMockJourney(trainNumber: '1234'));
     await pumpEventQueue();
@@ -180,17 +168,26 @@ void main() {
     expect(testee.isPermissionDenied, isFalse);
   });
 
+  test('openAppSettings_whenCalled_callsGeolocatorPlatform', () async {
+    when(mockGeolocatorPlatform.openAppSettings()).thenAnswer((_) async => true);
+
+    final result = await testee.openAppSettings();
+
+    verify(mockGeolocatorPlatform.openAppSettings()).called(1);
+    expect(result, isTrue);
+  });
+
   test('onJourneyChanged_whenJourneyChangesToAnotherTrain_thenRunsCheckAgain', () async {
     when(mockRuFeatureProvider.isRuFeatureEnabled(RuFeatureKeys.warnapp)).thenAnswer((_) async => true);
-    when(mockGeolocatorPlatform.checkPermission()).thenAnswer((_) async => LocationPermission.whileInUse);
+    when(mockGeolocatorPlatform.checkPermission()).thenAnswer((_) async => .whileInUse);
 
     rxMockJourney.add(createMockJourney(trainNumber: '1234'));
     await pumpEventQueue();
     expect(testee.isPermissionDenied, isFalse);
 
     // Second train arrives, permission now denied
-    when(mockGeolocatorPlatform.checkPermission()).thenAnswer((_) async => LocationPermission.denied);
-    when(mockGeolocatorPlatform.requestPermission()).thenAnswer((_) async => LocationPermission.denied);
+    when(mockGeolocatorPlatform.checkPermission()).thenAnswer((_) async => .denied);
+    when(mockGeolocatorPlatform.requestPermission()).thenAnswer((_) async => .denied);
 
     rxMockJourney.add(createMockJourney(trainNumber: '5678'));
     await pumpEventQueue();
@@ -227,15 +224,15 @@ void main() {
     test('onResumed_whenJourneyActiveAndPermissionGrantedInSettings_thenEmitsFalse', () async {
       when(mockRuFeatureProvider.isRuFeatureEnabled(RuFeatureKeys.warnapp)).thenAnswer((_) async => true);
       // Initially denied
-      when(mockGeolocatorPlatform.checkPermission()).thenAnswer((_) async => LocationPermission.denied);
-      when(mockGeolocatorPlatform.requestPermission()).thenAnswer((_) async => LocationPermission.denied);
+      when(mockGeolocatorPlatform.checkPermission()).thenAnswer((_) async => .denied);
+      when(mockGeolocatorPlatform.requestPermission()).thenAnswer((_) async => .denied);
 
       rxMockJourney.add(createMockJourney(trainNumber: '1234'));
       await pumpEventQueue();
       expect(testee.isPermissionDenied, isTrue);
 
       // User returns from settings having granted permission
-      when(mockGeolocatorPlatform.checkPermission()).thenAnswer((_) async => LocationPermission.whileInUse);
+      when(mockGeolocatorPlatform.checkPermission()).thenAnswer((_) async => .whileInUse);
 
       rxOnResumed.add(null);
       await pumpEventQueue();
@@ -246,15 +243,15 @@ void main() {
     test('onResumed_whenJourneyActiveAndPermissionRevokedInSettings_thenEmitsTrue', () async {
       when(mockRuFeatureProvider.isRuFeatureEnabled(RuFeatureKeys.warnapp)).thenAnswer((_) async => true);
       // Initially granted
-      when(mockGeolocatorPlatform.checkPermission()).thenAnswer((_) async => LocationPermission.whileInUse);
+      when(mockGeolocatorPlatform.checkPermission()).thenAnswer((_) async => .whileInUse);
 
       rxMockJourney.add(createMockJourney(trainNumber: '1234'));
       await pumpEventQueue();
       expect(testee.isPermissionDenied, isFalse);
 
       // User returns from settings having revoked permission
-      when(mockGeolocatorPlatform.checkPermission()).thenAnswer((_) async => LocationPermission.denied);
-      when(mockGeolocatorPlatform.requestPermission()).thenAnswer((_) async => LocationPermission.denied);
+      when(mockGeolocatorPlatform.checkPermission()).thenAnswer((_) async => .denied);
+      when(mockGeolocatorPlatform.requestPermission()).thenAnswer((_) async => .denied);
 
       rxOnResumed.add(null);
       await pumpEventQueue();

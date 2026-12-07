@@ -91,7 +91,7 @@ class DeviceMotionDataService implements MotionDataService {
   }
 
   bool _isPermissionGranted(LocationPermission permission) {
-    return permission == LocationPermission.whileInUse || permission == LocationPermission.always;
+    return permission == .whileInUse || permission == .always;
   }
 
   void _waitForPermission() {
@@ -128,9 +128,7 @@ class DeviceMotionDataService implements MotionDataService {
     _log.fine('Listening to position updates...');
     try {
       _locationSubscription = _geolocatorPlatform.getPositionStream().listen(
-        (Position? position) {
-          _motionData.position = position;
-        },
+        (position) => _motionData.position = position,
         onError: (error, stackTrace) {
           _log.severe('Error listening to location stream', error, stackTrace);
           _locationSubscription?.cancel();

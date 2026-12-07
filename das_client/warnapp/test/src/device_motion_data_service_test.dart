@@ -4,51 +4,35 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:mockito/annotations.dart';
+import 'package:mockito/mockito.dart';
 import 'package:warnapp/src/data/motion_data.dart';
 import 'package:warnapp/src/device_motion_data_service.dart';
 import 'package:warnapp/src/motion_data_listener.dart';
 
-class FakeGeolocatorPlatform extends GeolocatorPlatform {
-  LocationPermission permission = LocationPermission.denied;
-  final StreamController<Position> positionStreamController = StreamController<Position>.broadcast();
-  int checkPermissionCallCount = 0;
-  int getPositionStreamCallCount = 0;
+import 'device_motion_data_service_test.mocks.dart';
 
-  @override
-  Future<LocationPermission> checkPermission() async {
-    checkPermissionCallCount++;
-    return permission;
-  }
-
-  @override
-  Stream<Position> getPositionStream({LocationSettings? locationSettings}) {
-    getPositionStreamCallCount++;
-    return positionStreamController.stream;
-  }
-}
-
-class TestMotionDataListener implements MotionDataListener {
-  final List<MotionData> received = [];
-
-  @override
-  void onMotionData(MotionData data) {
-    received.add(data);
-  }
-}
-
+@GenerateNiceMocks([
+  MockSpec<GeolocatorPlatform>(),
+  MockSpec<MotionDataListener>(),
+])
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  late FakeGeolocatorPlatform fakeGeolocator;
-  late TestMotionDataListener listener;
+  late MockGeolocatorPlatform mockGeolocator;
+  late MockMotionDataListener mockListener;
+  late StreamController<Position> positionStreamController;
 
   setUp(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('dev.fluttercommunity.plus/sensors/method'),
       (methodCall) async => null,
     );
-    fakeGeolocator = FakeGeolocatorPlatform();
-    listener = TestMotionDataListener();
+    mockGeolocator = MockGeolocatorPlatform();
+    mockListener = MockMotionDataListener();
+    positionStreamController = StreamController<Position>.broadcast();
+    when(mockGeolocator.getPositionStream(locationSettings: anyNamed('locationSettings')))
+        .thenAnswer((_) => positionStreamController.stream);
   });
 
   tearDown(() {
@@ -56,97 +40,116 @@ void main() {
       const MethodChannel('dev.fluttercommunity.plus/sensors/method'),
       null,
     );
-    fakeGeolocator.positionStreamController.close();
+    positionStreamController.close();
   });
 
   DeviceMotionDataService createService({
     Duration pollInterval = const Duration(milliseconds: 50),
   }) {
     return DeviceMotionDataService(
-      geolocatorPlatform: fakeGeolocator,
+      geolocatorPlatform: mockGeolocator,
       permissionPollInterval: pollInterval,
     );
   }
 
-  test('starts position stream immediately when permission is already granted', () async {
-    fakeGeolocator.permission = LocationPermission.whileInUse;
+  test('start_whenPermissionAlreadyGranted_thenStartsPositionStreamImmediately', () async {
+    // GIVEN
+    when(mockGeolocator.checkPermission()).thenAnswer((_) async => .whileInUse);
     final service = createService();
 
-    service.start(listener);
+    // WHEN
+    service.start(mockListener);
     await pumpEventQueue();
 
-    expect(fakeGeolocator.getPositionStreamCallCount, 1);
+    // THEN
+    verify(mockGeolocator.getPositionStream(locationSettings: anyNamed('locationSettings'))).called(1);
 
     service.stop();
   });
 
-  test('waits and does not start position stream when permission is denied initially', () async {
-    fakeGeolocator.permission = LocationPermission.denied;
+  test('start_whenPermissionDeniedInitially_thenWaitsAndDoesNotStartStream', () async {
+    // GIVEN
+    when(mockGeolocator.checkPermission()).thenAnswer((_) async => .denied);
     final service = createService();
 
-    service.start(listener);
+    // WHEN
+    service.start(mockListener);
     await pumpEventQueue();
 
-    expect(fakeGeolocator.checkPermissionCallCount, 1);
-    expect(fakeGeolocator.getPositionStreamCallCount, 0);
+    // THEN
+    verify(mockGeolocator.checkPermission()).called(1);
+    verifyNever(mockGeolocator.getPositionStream(locationSettings: anyNamed('locationSettings')));
 
     service.stop();
   });
 
-  test('starts position stream once permission is granted via periodic polling', () async {
-    fakeGeolocator.permission = LocationPermission.denied;
+  test('start_whenPermissionGrantedViaPeriodicPolling_thenStartsPositionStream', () async {
+    // GIVEN
+    var checkCount = 0;
+    when(mockGeolocator.checkPermission()).thenAnswer((_) async {
+      checkCount++;
+      return checkCount > 1 ? .always : .denied;
+    });
     final service = createService(pollInterval: const Duration(milliseconds: 30));
 
-    service.start(listener);
+    // WHEN
+    service.start(mockListener);
     await pumpEventQueue();
-    expect(fakeGeolocator.getPositionStreamCallCount, 0);
+    verifyNever(mockGeolocator.getPositionStream(locationSettings: anyNamed('locationSettings')));
 
-    fakeGeolocator.permission = LocationPermission.always;
     await Future.delayed(const Duration(milliseconds: 70));
     await pumpEventQueue();
 
-    expect(fakeGeolocator.getPositionStreamCallCount, 1);
+    // THEN
+    verify(mockGeolocator.getPositionStream(locationSettings: anyNamed('locationSettings'))).called(1);
 
     service.stop();
   });
 
-  test('handles error on getPositionStream gracefully and resumes waiting', () async {
-    fakeGeolocator.permission = LocationPermission.whileInUse;
+  test('start_whenPositionStreamErrors_thenHandlesGracefullyAndResumesWaiting', () async {
+    // GIVEN
+    var checkCount = 0;
+    when(mockGeolocator.checkPermission()).thenAnswer((_) async {
+      checkCount++;
+      return checkCount == 2 ? .denied : .whileInUse;
+    });
     final service = createService(pollInterval: const Duration(milliseconds: 30));
 
-    service.start(listener);
+    // WHEN
+    service.start(mockListener);
     await pumpEventQueue();
-    expect(fakeGeolocator.getPositionStreamCallCount, 1);
+    verify(mockGeolocator.getPositionStream(locationSettings: anyNamed('locationSettings'))).called(1);
 
-    fakeGeolocator.permission = LocationPermission.denied;
-    fakeGeolocator.positionStreamController.addError(
+    positionStreamController.addError(
       const PermissionDeniedException('User denied permissions to access device location'),
     );
     await pumpEventQueue();
 
-    // Now permission becomes available again
-    fakeGeolocator.permission = LocationPermission.whileInUse;
     await Future.delayed(const Duration(milliseconds: 70));
     await pumpEventQueue();
 
-    expect(fakeGeolocator.getPositionStreamCallCount, 2);
+    // THEN
+    verify(mockGeolocator.getPositionStream(locationSettings: anyNamed('locationSettings'))).called(1);
 
     service.stop();
   });
 
-  test('stop cancels subscriptions and timer, preventing later start', () async {
-    fakeGeolocator.permission = LocationPermission.denied;
+  test('stop_whenCalled_cancelsSubscriptionsAndPreventsLaterStart', () async {
+    // GIVEN
+    when(mockGeolocator.checkPermission()).thenAnswer((_) async => .denied);
     final service = createService(pollInterval: const Duration(milliseconds: 30));
 
-    service.start(listener);
+    service.start(mockListener);
     await pumpEventQueue();
 
+    // WHEN
     service.stop();
 
-    fakeGeolocator.permission = LocationPermission.whileInUse;
+    when(mockGeolocator.checkPermission()).thenAnswer((_) async => .whileInUse);
     await Future.delayed(const Duration(milliseconds: 70));
     await pumpEventQueue();
 
-    expect(fakeGeolocator.getPositionStreamCallCount, 0);
+    // THEN
+    verifyNever(mockGeolocator.getPositionStream(locationSettings: anyNamed('locationSettings')));
   });
 }

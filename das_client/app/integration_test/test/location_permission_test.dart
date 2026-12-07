@@ -32,8 +32,8 @@ void main() {
         ruFeatureProvider.enableFeature(RuFeatureKeys.warnapp);
 
         final mockGeolocator = DI.get<GeolocatorPlatform>() as MockGeolocatorPlatform;
-        mockGeolocator.permissionStatus = LocationPermission.denied;
-        mockGeolocator.requestPermissionResult = LocationPermission.denied;
+        mockGeolocator.permissionStatus = .denied;
+        mockGeolocator.requestPermissionResult = .denied;
 
         await loadJourney(tester, trainNumber: 'T9999M', company: companySBBCH);
 
@@ -60,8 +60,8 @@ void main() {
         ruFeatureProvider.enableFeature(RuFeatureKeys.warnapp);
 
         final mockGeolocator = DI.get<GeolocatorPlatform>() as MockGeolocatorPlatform;
-        mockGeolocator.permissionStatus = LocationPermission.denied;
-        mockGeolocator.requestPermissionResult = LocationPermission.denied;
+        mockGeolocator.permissionStatus = .denied;
+        mockGeolocator.requestPermissionResult = .denied;
 
         await loadJourney(tester, trainNumber: 'T9999M', company: companySBBCH);
 
@@ -70,7 +70,7 @@ void main() {
         expect(find.byType(LocationPermissionDialog), findsOneWidget);
 
         // Permission is now granted in settings
-        mockGeolocator.permissionStatus = LocationPermission.whileInUse;
+        mockGeolocator.permissionStatus = .whileInUse;
 
         // Trigger app resume via AppLifecycleViewModel
         final appLifecycleViewModel = DI.get<AppLifecycleViewModel>();
@@ -95,8 +95,8 @@ void main() {
         ruFeatureProvider.disableFeature(RuFeatureKeys.warnapp);
 
         final mockGeolocator = DI.get<GeolocatorPlatform>() as MockGeolocatorPlatform;
-        mockGeolocator.permissionStatus = LocationPermission.denied;
-        mockGeolocator.requestPermissionResult = LocationPermission.denied;
+        mockGeolocator.permissionStatus = .denied;
+        mockGeolocator.requestPermissionResult = .denied;
 
         // Open T9999M with SBBP
         await loadJourney(tester, trainNumber: 'T9999M', company: companySBBP);

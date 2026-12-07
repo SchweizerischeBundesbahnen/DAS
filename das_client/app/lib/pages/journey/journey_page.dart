@@ -11,7 +11,7 @@ import 'package:app/pages/journey/selection/location_permission_dialog.dart';
 import 'package:app/pages/journey/view_model/journey_navigation_view_model.dart';
 import 'package:app/pages/journey/view_model/journey_settings_view_model.dart';
 import 'package:app/pages/journey/view_model/journey_view_model.dart';
-import 'package:app/pages/journey/view_model/location_permission_view_model.dart';
+import 'package:app/pages/journey/view_model/warnapp_location_permission_view_model.dart';
 import 'package:app/pages/journey/view_model/model/extended_train_identification.dart';
 import 'package:app/pages/journey/view_model/sfera_journey_view_model.dart';
 import 'package:app/pages/journey/view_model/view_mode_view_model.dart';
@@ -43,7 +43,7 @@ class JourneyPage extends StatefulWidget implements AutoRouteWrapper {
       Provider<ViewModeViewModel>.value(value: DI.get<ViewModeViewModel>()),
       Provider<WarnAppViewModel>.value(value: DI.get<WarnAppViewModel>()),
       Provider<JourneySettingsViewModel>.value(value: DI.get<JourneySettingsViewModel>()),
-      Provider<LocationPermissionViewModel>.value(value: DI.get<LocationPermissionViewModel>()),
+      Provider<WarnappLocationPermissionViewModel>.value(value: DI.get<WarnappLocationPermissionViewModel>()),
     ],
     child: this,
   );
@@ -127,10 +127,12 @@ class _JourneyPageState extends State<JourneyPage> {
       }
     });
 
-    final locationPermissionVM = DI.get<LocationPermissionViewModel>();
+    final locationPermissionVM = DI.get<WarnappLocationPermissionViewModel>();
     _permissionDeniedSubscription = locationPermissionVM.permissionDenied.listen((denied) {
       if (denied && mounted) {
         _handlePermissionDenied(locationPermissionVM);
+      } else if (!denied && mounted && _isPermissionDialogOpen) {
+        Navigator.of(context, rootNavigator: true).pop(true);
       }
     });
 
@@ -141,7 +143,7 @@ class _JourneyPageState extends State<JourneyPage> {
     ).distinct((a, b) => a.$1 == b.$1 && a.$2 == b.$2);
   }
 
-  Future<void> _handlePermissionDenied(LocationPermissionViewModel locationPermissionVM) async {
+  Future<void> _handlePermissionDenied(WarnappLocationPermissionViewModel locationPermissionVM) async {
     if (!mounted || _isPermissionDialogOpen) return;
     _isPermissionDialogOpen = true;
     try {

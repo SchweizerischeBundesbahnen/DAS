@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:geolocator/geolocator.dart';
 
 class MockGeolocatorPlatform extends GeolocatorPlatform {
-  LocationPermission permissionStatus = LocationPermission.whileInUse;
+  LocationPermission permissionStatus = .whileInUse;
   LocationPermission? requestPermissionResult;
   bool appSettingsOpened = false;
   final positionStreamController = StreamController<Position>.broadcast();

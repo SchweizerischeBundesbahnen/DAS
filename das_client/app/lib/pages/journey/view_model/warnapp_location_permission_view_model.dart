@@ -8,17 +8,21 @@ import 'package:logging/logging.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:sfera/component.dart';
 
-final _log = Logger('LocationPermissionViewModel');
+final _log = Logger('WarnappLocationPermissionViewModel');
 
-class LocationPermissionViewModel({
-  required final RuFeatureProvider _ruFeatureProvider,
-  required final AppLifecycleViewModel _appLifecycleViewModel,
-  required final GeolocatorPlatform _geolocatorPlatform,
-  super.journeyViewModel,
-}) extends JourneyAwareViewModel {
-  this {
+class WarnappLocationPermissionViewModel extends JourneyAwareViewModel {
+  WarnappLocationPermissionViewModel({
+    required this.ruFeatureProvider,
+    required this.appLifecycleViewModel,
+    required this.geolocatorPlatform,
+    super.journeyViewModel,
+  }) {
     _initOnResumed();
   }
+
+  final RuFeatureProvider ruFeatureProvider;
+  final AppLifecycleViewModel appLifecycleViewModel;
+  final GeolocatorPlatform geolocatorPlatform;
 
   final _rxPermissionDenied = BehaviorSubject<bool>.seeded(false);
   StreamSubscription<void>? _onResumedSubscription;
@@ -31,8 +35,10 @@ class LocationPermissionViewModel({
     _rxPermissionDenied.add(false);
   }
 
+  Future<bool> openAppSettings() => geolocatorPlatform.openAppSettings();
+
   void _initOnResumed() {
-    _onResumedSubscription = _appLifecycleViewModel.onResumed.listen((_) {
+    _onResumedSubscription = appLifecycleViewModel.onResumed.listen((_) {
       if (lastJourney != null) {
         _checkPermission();
       }
@@ -49,19 +55,19 @@ class LocationPermissionViewModel({
   }
 
   Future<void> _checkPermission() async {
-    final isWarnappEnabled = await _ruFeatureProvider.isRuFeatureEnabled(.warnapp);
+    final isWarnappEnabled = await ruFeatureProvider.isRuFeatureEnabled(.warnapp);
     if (!isWarnappEnabled) {
       _rxPermissionDenied.add(false);
       return;
     }
 
-    var permission = await _geolocatorPlatform.checkPermission();
-    if (permission != LocationPermission.whileInUse && permission != LocationPermission.always) {
+    var permission = await geolocatorPlatform.checkPermission();
+    if (permission != .whileInUse && permission != .always) {
       _log.fine('Location permission not granted ($permission). Requesting permission...');
-      permission = await _geolocatorPlatform.requestPermission();
+      permission = await geolocatorPlatform.requestPermission();
     }
 
-    if (permission != LocationPermission.whileInUse && permission != LocationPermission.always) {
+    if (permission != .whileInUse && permission != .always) {
       _log.info('Location permission denied ($permission). Emitting permissionDenied true.');
       _rxPermissionDenied.add(true);
     } else {
