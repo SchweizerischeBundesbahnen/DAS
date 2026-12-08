@@ -15,6 +15,7 @@ import 'package:app_links_x/component.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:battery_plus/battery_plus.dart';
 import 'package:connectivity_x/component.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/component.dart';
 import 'package:logging/logging.dart';
@@ -41,6 +42,7 @@ class DASBaseScope extends DIScope {
     getIt.registerAudioPlayer();
     getIt.registerSounds();
     getIt.registerBattery();
+    getIt.registerGeolocatorPlatform();
     getIt.registerMotionDataService();
     getIt.registerWarnapp();
     getIt.registerTimeConstants();
@@ -103,9 +105,14 @@ extension BaseScopeExtension on GetIt {
     registerSingleton<DASSounds>(DASSounds());
   }
 
+  void registerGeolocatorPlatform() {
+    _log.fine('Register GeolocatorPlatform');
+    registerSingleton<GeolocatorPlatform>(GeolocatorPlatform.instance);
+  }
+
   void registerMotionDataService() {
     _log.fine('Register MotionDataService');
-    registerSingleton(WarnappComponent.createDeviceMotionDataService());
+    registerSingleton(WarnappComponent.createDeviceMotionDataService(geolocatorPlatform: DI.get()));
   }
 
   void registerWarnapp() {

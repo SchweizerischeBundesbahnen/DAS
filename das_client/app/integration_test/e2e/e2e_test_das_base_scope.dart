@@ -1,12 +1,14 @@
 import 'package:app/brightness/brightness_manager.dart';
 import 'package:app/di/di.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:logging/logging.dart';
 import 'package:screen_brightness/screen_brightness.dart';
 import 'package:warnapp/component.dart';
 
 import '../mocks/integration_test_audio_player.dart';
 import '../mocks/mock_brightness_manager.dart';
+import '../mocks/mock_geolocator_platform.dart';
 
 final _log = Logger('E2ETestDASBaseScope');
 
@@ -24,6 +26,7 @@ class E2ETestDASBaseScope extends DASBaseScope {
     _registerIntegrationTestAudioPlayer();
     getIt.registerSounds();
     getIt.registerBattery();
+    _registerMockGeolocatorPlatform();
     _registerMockMotionDataService();
     getIt.registerWarnapp();
     getIt.registerTimeConstants();
@@ -43,6 +46,10 @@ class E2ETestDASBaseScope extends DASBaseScope {
   void _registerMockBrightnessManager() {
     getIt.registerLazySingleton<BrightnessManager>(() => MockBrightnessManager());
     getIt.registerLazySingleton<ScreenBrightness>(() => ScreenBrightness());
+  }
+
+  void _registerMockGeolocatorPlatform() {
+    getIt.registerSingleton<GeolocatorPlatform>(MockGeolocatorPlatform());
   }
 
   void _registerMockMotionDataService() {

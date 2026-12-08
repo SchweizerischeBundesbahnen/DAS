@@ -40,6 +40,7 @@ class E2ETestAuthenticatedScope extends AuthenticatedScope {
     getIt.registerJourneySelectionViewModel();
     getIt.registerNotificationPriorityViewModel();
     getIt.registerJourneySettingsViewModel();
+    getIt.registerWarnappLocationPermissionViewModel();
     getIt.registerViewModeViewModel();
     getIt.registerWarnAppViewModel();
     getIt.registerMultiBrakeSeriesSelectionViewModel();
