@@ -39,7 +39,8 @@ class const ServicePoint({
     return properties.where(
       (property) =>
           property.speeds == null ||
-          property.speeds?.speedFor(
+          property.speeds!.isEmpty ||
+          property.speeds!.speedFor(
                 brakeSeries?.trainSeries,
                 brakedWeightPercentage: brakeSeries?.brakedWeightPercentage,
               ) !=
