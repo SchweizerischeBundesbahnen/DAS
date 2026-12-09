@@ -40,7 +40,7 @@ class NonProdViewModelImpl({
       if (data == null) {
         return;
       } else if (data.isKoa) {
-        // koa events are handled by the UX testing customer oriented departure repository
+        // koa events are handled by [CustomerOrientedDepartureRepository] of non prod component.
         return;
       } else if (data.isConnectivity) {
         _rxConnectivityDisplayStatus.add(data.toConnectivityDisplayStatus());

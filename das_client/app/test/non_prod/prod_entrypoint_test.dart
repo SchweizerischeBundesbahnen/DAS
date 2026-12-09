@@ -78,8 +78,8 @@ void main() {
 
     // WHEN
     modules.registerScopes(getIt);
-    modules.registerAuthenticatedScope(getIt);
-    modules.registerJourneyScope(getIt);
+    modules.registerForAuthenticatedScope(getIt);
+    modules.registerForJourneyScope(getIt);
 
     // THEN
     expect(calls, ['a.scopes', 'b.scopes', 'a.authenticated', 'b.authenticated', 'a.journey', 'b.journey']);
@@ -119,10 +119,10 @@ class _RecordingModule extends AppModule {
   void registerScopes(GetIt getIt) => calls.add('$name.scopes');
 
   @override
-  void registerAuthenticatedScope(GetIt getIt) => calls.add('$name.authenticated');
+  void registerForAuthenticatedScope(GetIt getIt) => calls.add('$name.authenticated');
 
   @override
-  void registerJourneyScope(GetIt getIt) => calls.add('$name.journey');
+  void registerForJourneyScope(GetIt getIt) => calls.add('$name.journey');
 }
 
 class _ImportGraph._(this._appDir, this._workspacePackageLibs) {

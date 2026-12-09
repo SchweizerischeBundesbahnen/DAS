@@ -27,7 +27,7 @@ class const EnabledNonProdModule() extends NonProdModule {
   }
 
   @override
-  void registerAuthenticatedScope(GetIt getIt) {
+  void registerForAuthenticatedScope(GetIt getIt) {
     getIt.registerSingletonAsync<SferaTestingRepository>(
       () async => NonProdComponent.createSferaTestingRepository(sferaRepo: getIt()),
       dependsOn: [SferaRepository],
@@ -54,7 +54,7 @@ class const EnabledNonProdModule() extends NonProdModule {
   }
 
   @override
-  void registerJourneyScope(GetIt getIt) {
+  void registerForJourneyScope(GetIt getIt) {
     final viewModel = NonProdViewModelImpl(
       sferaTestingRepo: getIt(),
       sferaRepo: getIt(),

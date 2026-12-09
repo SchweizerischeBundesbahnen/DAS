@@ -47,7 +47,7 @@ class JourneyScope extends DIScope {
     getIt.pushNewScope(scopeName: scopeName);
 
     getIt.registerCustomerOrientedDepartureViewModel();
-    DI.get<AppModules>().registerJourneyScope(getIt);
+    DI.get<AppModules>().registerForJourneyScope(getIt);
     getIt.registerSferaDelayViewModel();
     getIt.registerJourneyPositionViewModel();
     getIt.registerPlannedTimeDelayViewModel();

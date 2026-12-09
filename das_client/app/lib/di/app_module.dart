@@ -13,10 +13,10 @@ abstract class const AppModule() {
   void registerScopes(GetIt getIt) {}
 
   /// Called in the authenticated scope.
-  void registerAuthenticatedScope(GetIt getIt) {}
+  void registerForAuthenticatedScope(GetIt getIt) {}
 
   /// Called in the journey scope.
-  void registerJourneyScope(GetIt getIt) {}
+  void registerForJourneyScope(GetIt getIt) {}
 }
 
 /// The [AppModule]s of the running app, invoked in the given order.
@@ -30,15 +30,15 @@ class const AppModules(final List<AppModule> _modules) {
     }
   }
 
-  void registerAuthenticatedScope(GetIt getIt) {
+  void registerForAuthenticatedScope(GetIt getIt) {
     for (final module in _modules) {
-      module.registerAuthenticatedScope(getIt);
+      module.registerForAuthenticatedScope(getIt);
     }
   }
 
-  void registerJourneyScope(GetIt getIt) {
+  void registerForJourneyScope(GetIt getIt) {
     for (final module in _modules) {
-      module.registerJourneyScope(getIt);
+      module.registerForJourneyScope(getIt);
     }
   }
 }

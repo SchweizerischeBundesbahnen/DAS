@@ -16,8 +16,6 @@ import 'package:material_ui/material_ui.dart';
 
 final logger = Logger('main');
 
-/// Starts the app with the optional [modules] selected by the flavor entrypoint. Code of modules that are not passed
-/// (e.g. `NonProdModule` in `main_prod.dart`) is not imported and therefore not compiled into the app.
 Future<void> start(Flavor flavor, {List<AppModule> modules = const []}) async {
   await runZonedGuarded(
     () async {
@@ -49,7 +47,7 @@ Future<DASLogger?> _initDASLogging(Flavor flavor) async {
 }
 
 Future<void> _initDependencyInjection(Flavor flavor, List<AppModule> modules, DASLogger? dasLogger) async {
-  await DI.init(flavor, modules: modules); // registers flavor, app modules, scopes and scope handler
+  await DI.init(flavor, modules: modules);
 
   final scopeHandler = DI.get<ScopeHandler>();
   await scopeHandler.push<DASBaseScope>();

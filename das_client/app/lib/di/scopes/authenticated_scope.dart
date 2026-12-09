@@ -61,7 +61,7 @@ class AuthenticatedScope extends DIScope {
     getIt.registerAppExpirationViewModel();
     getIt.registerRuFeatureProvider();
     getIt.registerFormationRepository();
-    DI.get<AppModules>().registerAuthenticatedScope(getIt);
+    DI.get<AppModules>().registerForAuthenticatedScope(getIt);
     getIt.registerCustomerOrientedDepartureRepository(inTmsScope: inTmsScope);
     getIt.registerExternalLinksRepository();
     getIt.registerRuIndicationsRepository();

@@ -16,6 +16,8 @@ export 'package:app/di/scopes/scopes.dart';
 final _log = Logger('DI');
 
 class const DI._() {
+  /// Initializes dependency injection for the given [flavor], registering the
+  /// optional app [modules] and scopes. Completes once all async registrations are ready.
   static Future<void> init(Flavor flavor, {required List<AppModule> modules}) {
     _log.fine('Initialize dependency injection');
     GetIt.I.registerFlavor(flavor);
