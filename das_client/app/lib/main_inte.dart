@@ -1,7 +1,7 @@
 import 'package:app/flavor.dart';
 import 'package:app/main.dart';
-import 'package:app/non_prod/enabled/enabled_non_prod_module.dart';
+import 'package:app/sfera_testing/enabled/enabled_sfera_testing_module.dart';
 
 void main() {
-  start(Flavor.inte(), modules: const [EnabledNonProdModule()]);
+  start(Flavor.inte(), modules: const [EnabledSferaTestingModule()]);
 }

@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:non_prod/src/mapper/sfera_testing_event_mapper.dart';
-import 'package:non_prod/src/model/sfera_testing_event.dart';
-import 'package:non_prod/src/repository/sfera_testing_repository.dart';
+import 'package:sfera_testing/src/mapper/sfera_testing_event_mapper.dart';
+import 'package:sfera_testing/src/model/sfera_testing_event.dart';
+import 'package:sfera_testing/src/repository/sfera_testing_repository.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:sfera/component.dart';
 

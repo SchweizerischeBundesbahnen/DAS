@@ -2,22 +2,22 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:app/di/app_module.dart';
-import 'package:app/non_prod/enabled/enabled_non_prod_module.dart';
-import 'package:app/non_prod/non_prod_module.dart';
+import 'package:app/sfera_testing/enabled/enabled_sfera_testing_module.dart';
+import 'package:app/sfera_testing/sfera_testing_module.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
-import 'package:non_prod/component.dart';
 import 'package:path/path.dart' as p;
 import 'package:rxdart/rxdart.dart';
+import 'package:sfera_testing/component.dart';
 
 import 'prod_entrypoint_test.mocks.dart';
 
-/// Guards that no non-production code is compiled into the prod app.
+/// Guards that no sfera testing code is compiled into the prod app.
 ///
 /// The Dart AOT compiler only compiles libraries reachable from the entrypoint, so it is sufficient that neither
-/// `package:non_prod` nor `lib/non_prod/enabled/` is transitively imported from `main_prod.dart`.
+/// `package:sfera_testing` nor `lib/sfera_testing/enabled/` is transitively imported from `main_prod.dart`.
 @GenerateNiceMocks([
   MockSpec<SferaTestingRepository>(),
 ])
@@ -26,48 +26,52 @@ void main() {
 
   setUpAll(() => graph = _ImportGraph.load());
 
-  test('mainProd_whenImportsAreResolvedTransitively_thenDoesNotReachNonProdCode', () {
-    final violations = graph.nonProdReachableFrom('lib/main_prod.dart');
+  test('mainProd_whenImportsAreResolvedTransitively_thenDoesNotReachSferaTestingCode', () {
+    final violations = graph.sferaTestingReachableFrom('lib/main_prod.dart');
 
-    expect(violations, isEmpty, reason: 'Non-prod code is reachable from main_prod.dart:\n${violations.join('\n')}');
+    expect(
+      violations,
+      isEmpty,
+      reason: 'Sfera testing code is reachable from main_prod.dart:\n${violations.join('\n')}',
+    );
   });
 
-  test('mainDev_whenImportsAreResolvedTransitively_thenReachesNonProdCode', () {
+  test('mainDev_whenImportsAreResolvedTransitively_thenReachesSferaTestingCode', () {
     // ensures the guard above is not passing vacuously
-    expect(graph.nonProdReachableFrom('lib/main_dev.dart'), isNotEmpty);
+    expect(graph.sferaTestingReachableFrom('lib/main_dev.dart'), isNotEmpty);
   });
 
-  test('mainInte_whenImportsAreResolvedTransitively_thenReachesNonProdCode', () {
+  test('mainInte_whenImportsAreResolvedTransitively_thenReachesSferaTestingCode', () {
     // THEN
-    expect(graph.nonProdReachableFrom('lib/main_inte.dart'), isNotEmpty);
+    expect(graph.sferaTestingReachableFrom('lib/main_inte.dart'), isNotEmpty);
   });
 
-  test('appLib_whenScanningImports_thenOnlyNonProdEnabledImportsNonProdPackage', () {
+  test('appLib_whenScanningImports_thenOnlySferaTestingEnabledImportsSferaTestingPackage', () {
     final offenders = Directory('lib')
         .listSync(recursive: true)
         .whereType<File>()
         .where((file) => file.path.endsWith('.dart'))
-        .where((file) => !p.isWithin(p.join('lib', 'non_prod', 'enabled'), file.path))
-        .where((file) => _ImportGraph.directiveUris(file).any((uri) => uri.startsWith('package:non_prod/')))
+        .where((file) => !p.isWithin(p.join('lib', 'sfera_testing', 'enabled'), file.path))
+        .where((file) => _ImportGraph.directiveUris(file).any((uri) => uri.startsWith('package:sfera_testing/')))
         .map((file) => file.path);
 
     expect(offenders, isEmpty);
   });
 
-  test('appModules_whenEmpty_thenProvidesNoNonProdModule', () {
+  test('appModules_whenEmpty_thenProvidesNoSferaTestingModule', () {
     // WHEN
-    final module = const AppModules([]).get<NonProdModule>();
+    final module = const AppModules([]).get<SferaTestingModule>();
 
     // THEN
     expect(module, isNull);
   });
 
-  test('appModules_whenNonProdModuleIsProvided_thenReturnsIt', () {
+  test('appModules_whenSferaTestingModuleIsProvided_thenReturnsIt', () {
     // WHEN
-    final module = const AppModules([EnabledNonProdModule()]).get<NonProdModule>();
+    final module = const AppModules([EnabledSferaTestingModule()]).get<SferaTestingModule>();
 
     // THEN
-    expect(module, isA<EnabledNonProdModule>());
+    expect(module, isA<EnabledSferaTestingModule>());
   });
 
   test('appModules_whenRegisteringScopes_thenInvokesAllModulesInOrder', () {
@@ -94,7 +98,7 @@ void main() {
     getIt.registerSingletonAsync<SferaTestingRepository>(() async => repository);
 
     // WHEN
-    final stream = await const EnabledNonProdModule().warnappEventStream(getIt);
+    final stream = await const EnabledSferaTestingModule().warnappEventStream(getIt);
     var received = 0;
     final subscription = stream.listen((_) => received++);
     signals.add(null);
@@ -126,7 +130,7 @@ class _RecordingModule extends AppModule {
 }
 
 class _ImportGraph._(this._appDir, this._workspacePackageLibs) {
-  static const _nonProdPackage = 'non_prod';
+  static const _sferaTestingPackage = 'sfera_testing';
 
   static final _directiveRegex = RegExp(r'^\s*(?:import|export|part)\s+(?!of\b)([^;]+);', multiLine: true);
   static final _uriRegex = RegExp(r'''['"]([^'"]+)['"]''');
@@ -168,9 +172,9 @@ class _ImportGraph._(this._appDir, this._workspacePackageLibs) {
       .allMatches(file.readAsStringSync())
       .expand((directive) => _uriRegex.allMatches(directive.group(1)!).map((uri) => uri.group(1)!));
 
-  /// Returns the import chains from [entrypoint] to every reachable non-prod library.
-  List<String> nonProdReachableFrom(String entrypoint) {
-    final nonProdEnabledDir = p.join(_appDir, 'lib', 'non_prod', 'enabled');
+  /// Returns the import chains from [entrypoint] to every reachable sfera testing library.
+  List<String> sferaTestingReachableFrom(String entrypoint) {
+    final sferaTestingEnabledDir = p.join(_appDir, 'lib', 'sfera_testing', 'enabled');
     final start = p.normalize(p.join(_appDir, entrypoint));
     final parents = <String, String?>{start: null};
     final queue = [start];
@@ -187,7 +191,7 @@ class _ImportGraph._(this._appDir, this._workspacePackageLibs) {
     while (queue.isNotEmpty) {
       final current = queue.removeLast();
       for (final uri in directiveUris(File(current))) {
-        if (uri.startsWith('package:$_nonProdPackage/')) {
+        if (uri.startsWith('package:$_sferaTestingPackage/')) {
           parents.putIfAbsent(uri, () => current);
           violations.add(chain(uri));
           continue;
@@ -197,7 +201,7 @@ class _ImportGraph._(this._appDir, this._workspacePackageLibs) {
         if (resolved == null || parents.containsKey(resolved)) continue;
         parents[resolved] = current;
 
-        if (p.isWithin(nonProdEnabledDir, resolved)) {
+        if (p.isWithin(sferaTestingEnabledDir, resolved)) {
           violations.add(chain(resolved));
           continue;
         }

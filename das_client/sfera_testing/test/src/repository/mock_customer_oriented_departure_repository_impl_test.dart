@@ -3,7 +3,7 @@ import 'package:customer_oriented_departure/component.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
-import 'package:non_prod/component.dart';
+import 'package:sfera_testing/component.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:sfera/component.dart';
 
@@ -46,7 +46,7 @@ void main() {
     when(mockSferaRepo.stateStream).thenAnswer((_) => rxSferaState.stream);
     when(mockSferaRepo.journeyStream).thenAnswer((_) => rxJourney.stream);
 
-    testee = NonProdComponent.createCustomerOrientedDepartureRepository(
+    testee = SferaTestingComponent.createCustomerOrientedDepartureRepository(
       sferaRepository: mockSferaRepo,
       sferaTestingRepository: mockSferaTestingRepo,
       isCustomerOrientedDepartureEnabled: () async => isCustomerOrientedDepartureEnabled,

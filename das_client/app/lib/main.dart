@@ -4,7 +4,7 @@ import 'package:app/app.dart';
 import 'package:app/di/di.dart';
 import 'package:app/di/scope_handler.dart';
 import 'package:app/flavor.dart';
-import 'package:app/non_prod/non_prod_module.dart';
+import 'package:app/sfera_testing/sfera_testing_module.dart';
 import 'package:app/util/device_id_info.dart';
 import 'package:app/widgets/global_error_widget.dart';
 import 'package:customer_oriented_departure/component.dart';
@@ -55,11 +55,11 @@ Future<void> _initDependencyInjection(Flavor flavor, List<AppModule> modules, DA
     GetIt.I.registerLogger(logger: dasLogger);
   }
 
-  final nonProdModule = DI.module<NonProdModule>();
-  if (flavor.connectToTmsVad || nonProdModule == null) {
+  final sferaTestingModule = DI.module<SferaTestingModule>();
+  if (flavor.connectToTmsVad || sferaTestingModule == null) {
     await scopeHandler.push<TmsScope>();
   } else {
-    await nonProdModule.pushSferaMockScope(scopeHandler);
+    await sferaTestingModule.pushSferaMockScope(scopeHandler);
   }
 }
 

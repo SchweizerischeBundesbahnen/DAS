@@ -4,10 +4,10 @@ import 'package:get_it/get_it.dart';
 
 /// Non-production features (SFERA mock, SFERA testing events).
 ///
-/// Only implemented by `EnabledNonProdModule`, which must never be imported from `main_prod.dart` so that
-/// `package:non_prod` is never compiled into the prod app. Shared code resolves it via `DI.module<NonProdModule>()`
+/// Only implemented by `EnabledSferaTestingModule`, which must never be imported from `main_prod.dart` so that
+/// `package:sfera_testing` is never compiled into the prod app. Shared code resolves it via `DI.module<SferaTestingModule>()`
 /// and must fall back to production behavior (TMS only, no testing events) if it is absent.
-abstract class const NonProdModule() extends AppModule {
+abstract class const SferaTestingModule() extends AppModule {
   /// Pushes the SFERA mock scope if it is not already on top.
   Future<void> pushSferaMockScope(ScopeHandler scopeHandler);
 

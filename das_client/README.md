@@ -79,7 +79,7 @@ The app is separated into the following components:
 | **local_regulations**           | Handles generation of HTML for local regulations                                       |
 | **logger**                      | Handles app logs caching and rollover to remote for monitoring                         |
 | **mqtt**                        | Handles MQTT client auth and communication                                             |
-| **non_prod**                    | Non-production SFERA testing instructions and warning signals                          |
+| **sfera_testing**               | Non-production SFERA testing instructions and warning signals                          |
 | **settings**                    | Provides settings like enabled RU features                                             |
 | **sfera**                       | SFERA api integration with local database for caching                                  |
 | **warnapp**                     | Alogrithm to detect start and stop of train                                            |
@@ -94,12 +94,12 @@ The app is separated into the following components:
 ### Non-production code splitting
 
 The flavor entrypoints pass a list of optional `AppModule`s (`app/lib/di/app_module.dart`) to `start`, e.g.
-`modules: const [EnabledNonProdModule()]` in dev/inte and `modules: const []` in prod. A module that is not passed is
+`modules: const [EnabledSferaTestingModule()]` in dev/inte and `modules: const []` in prod. A module that is not passed is
 not imported and therefore not compiled into the app; shared code resolves feature modules via `DI.module<T>()` and
-falls back to production behavior if they are absent. Only `app/lib/non_prod/enabled/` may import `package:non_prod`.
+falls back to production behavior if they are absent. Only `app/lib/sfera_testing/enabled/` may import `package:sfera_testing`.
 Further excluded modules (e.g. a testing module) are added to the non-prod entrypoint lists and to the import guard.
 
-`app/test/non_prod/prod_entrypoint_test.dart` guards the import boundary.
+`app/test/sfera_testing/prod_entrypoint_test.dart` guards the import boundary.
 `app/scripts/verify_no_non_prod_code.sh` checks compiled Android and iOS artifacts for non-prod code and warning-message markers.
 
 ### Component naming

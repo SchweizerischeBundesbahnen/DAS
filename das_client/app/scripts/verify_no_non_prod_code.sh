@@ -4,9 +4,9 @@
 set -euo pipefail
 
 artifact="${1:?Usage: $0 <app.aab|app.apk|app.ipa|app.xcarchive|libapp.so|App>}"
-forbidden='package:non_prod/|package:app/non_prod/enabled/|EnabledNonProdModule'
+forbidden='package:sfera_testing/|package:app/sfera_testing/enabled/|EnabledSferaTestingModule'
 # Seam that is always compiled into the app. Guards against passing vacuously, e.g. when symbols are obfuscated.
-expected='package:app/non_prod/non_prod_module.dart'
+expected='package:app/sfera_testing/sfera_testing_module.dart'
 
 work_dir="$(mktemp -d)"
 trap 'rm -rf "$work_dir"' EXIT

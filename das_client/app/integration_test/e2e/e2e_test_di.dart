@@ -1,8 +1,8 @@
 import 'package:app/di/di.dart';
 import 'package:app/di/scopes/journey_scope.dart';
 import 'package:app/flavor.dart';
-import 'package:app/non_prod/enabled/enabled_non_prod_module.dart';
-import 'package:app/non_prod/enabled/sfera_mock_scope.dart';
+import 'package:app/sfera_testing/enabled/enabled_sfera_testing_module.dart';
+import 'package:app/sfera_testing/enabled/sfera_mock_scope.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logging/logging.dart';
 
@@ -20,7 +20,7 @@ class const E2ETestDI._() {
     await GetIt.I.reset();
 
     GetIt.I.registerFlavor(Flavor.dev());
-    GetIt.I.registerAppModules(const AppModules([EnabledNonProdModule()]));
+    GetIt.I.registerAppModules(const AppModules([EnabledSferaTestingModule()]));
     _registerE2ETestScopes();
     GetIt.I.registerScopeHandler();
 

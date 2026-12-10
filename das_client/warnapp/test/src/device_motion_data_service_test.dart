@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
-import 'package:warnapp/src/data/motion_data.dart';
 import 'package:warnapp/src/device_motion_data_service.dart';
 import 'package:warnapp/src/motion_data_listener.dart';
 

@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:customer_oriented_departure/component.dart';
-import 'package:non_prod/src/model/koa_state.dart';
-import 'package:non_prod/src/repository/sfera_testing_repository.dart';
+import 'package:sfera_testing/src/model/koa_state.dart';
+import 'package:sfera_testing/src/repository/sfera_testing_repository.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:sfera/component.dart';
 

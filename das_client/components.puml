@@ -78,10 +78,9 @@ external_links --> core_data
 personal_notes --> http_x
 personal_notes --> core_data
 
-' not reachable from main_prod.dart, see non_prod/AGENTS.md
-component non_prod #FFB84D
-app --> non_prod
-non_prod --> sfera
-non_prod --> customer_oriented_departure
+component sfera_testing #FFB84D
+app --> sfera_testing
+sfera_testing --> sfera
+sfera_testing --> customer_oriented_departure
 
 @enduml

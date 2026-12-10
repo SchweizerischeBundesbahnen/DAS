@@ -1,7 +1,7 @@
 import 'package:app/di/di.dart';
 import 'package:app/flavor.dart';
 import 'package:app/model/app_info.dart';
-import 'package:app/non_prod/non_prod_module.dart';
+import 'package:app/sfera_testing/sfera_testing_module.dart';
 import 'package:app/pages/journey/journey_screen/view_model/notification_priority_view_model.dart';
 import 'package:app/pages/journey/journey_validation/multi_brake_series_selection_view_model.dart';
 import 'package:app/pages/journey/selection/journey_selection_view_model.dart';
@@ -332,7 +332,7 @@ extension AuthenticatedScopeExtension on GetIt {
       () async => WarnAppViewModel(
         flavor: DI.get(),
         sferaRepo: DI.get(),
-        warnappEventStream: await DI.module<NonProdModule>()?.warnappEventStream(this) ?? const Stream.empty(),
+        warnappEventStream: await DI.module<SferaTestingModule>()?.warnappEventStream(this) ?? const Stream.empty(),
         warnappRepo: DI.get(),
         ruFeatureProvider: DI.get(),
         notificationViewModel: DI.get(),
@@ -396,9 +396,9 @@ extension AuthenticatedScopeExtension on GetIt {
       );
     } else {
       _log.fine('Register sfera mock customer oriented departure repository');
-      final nonProdModule = DI.module<NonProdModule>();
-      if (nonProdModule == null) throw UnsupportedError('SFERA mock is not available without NonProdModule');
-      nonProdModule.registerSferaMockCustomerOrientedDepartureRepository(this);
+      final sferaTestingModule = DI.module<SferaTestingModule>();
+      if (sferaTestingModule == null) throw UnsupportedError('SFERA mock is not available without SferaTestingModule');
+      sferaTestingModule.registerSferaMockCustomerOrientedDepartureRepository(this);
     }
   }
 

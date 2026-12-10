@@ -14,8 +14,8 @@ import 'package:app/pages/journey/journey_screen/notification/widgets/suspicious
 import 'package:app/pages/journey/journey_screen/view_model/notification_priority_view_model.dart';
 import 'package:app/pages/journey/journey_screen/widgets/warn_function_modal_sheet.dart';
 import 'package:app/pages/journey/view_model/warn_app_view_model.dart';
+import 'package:app/sfera_testing/sfera_testing_view_model.dart';
 import 'package:app/sound/das_sounds.dart';
-import 'package:app/non_prod/non_prod_view_model.dart';
 import 'package:app/widgets/stream_listener.dart';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
@@ -34,7 +34,7 @@ class NotificationSpace extends StatelessWidget {
         _triggerWarnappNotification(context);
       },
       child: StreamListener(
-        stream: context.read<NonProdViewModel?>()?.warnappEvents ?? const Stream.empty(),
+        stream: context.read<SferaTestingViewModel?>()?.warnappEvents ?? const Stream.empty(),
         onData: (data) {
           _triggerWarnappNotification(context);
         },

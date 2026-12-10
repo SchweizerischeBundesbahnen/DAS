@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
-import 'package:non_prod/component.dart';
+import 'package:sfera_testing/component.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:sfera/component.dart';
 
@@ -24,7 +24,7 @@ void main() {
     rxGenericEvent = BehaviorSubject.seeded(null);
     when(mockSferaRepo.genericNetworkSpecificEventStream).thenAnswer((_) => rxGenericEvent.stream);
 
-    testee = NonProdComponent.createSferaTestingRepository(sferaRepo: mockSferaRepo);
+    testee = SferaTestingComponent.createSferaTestingRepository(sferaRepo: mockSferaRepo);
     emitted = [];
     testee.testingEvents.listen(emitted.add);
     await pumpEventQueue();

@@ -17,7 +17,7 @@ export 'tms_scope.dart';
 // | SferaMockScope*     | OR | TmsScope          |
 // -----------------------    ---------------------
 //
-// * non-prod only, registered by EnabledNonProdModule (an AppModule)
+// * non-prod only, registered by EnabledSferaTestingModule (an AppModule)
 //
 // -----------------------
 // | DASBaseScope        |

@@ -1,18 +1,18 @@
 import 'dart:async';
 
-import 'package:app/non_prod/non_prod_view_model.dart';
 import 'package:app/pages/journey/journey_screen/header/view_model/connectivity_view_model.dart';
+import 'package:app/sfera_testing/sfera_testing_view_model.dart';
 import 'package:collection/collection.dart';
 import 'package:formation/component.dart';
-import 'package:non_prod/component.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:sfera/component.dart';
+import 'package:sfera_testing/component.dart';
 
-class NonProdViewModelImpl({
+class SferaTestingViewModelImpl({
   required final SferaTestingRepository _sferaTestingRepo,
   required final SferaRepository _sferaRepo,
   required final FormationRepository _formationRepository,
-}) implements NonProdViewModel {
+}) implements SferaTestingViewModel {
   this {
     _init();
   }
@@ -40,7 +40,7 @@ class NonProdViewModelImpl({
       if (data == null) {
         return;
       } else if (data.isKoa) {
-        // koa events are handled by [CustomerOrientedDepartureRepository] of non prod component.
+        // koa events are handled by [CustomerOrientedDepartureRepository] of sfera_testing component.
         return;
       } else if (data.isConnectivity) {
         _rxConnectivityDisplayStatus.add(data.toConnectivityDisplayStatus());

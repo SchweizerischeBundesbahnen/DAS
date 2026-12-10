@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:non_prod/src/mapper/sfera_testing_event_mapper.dart';
-import 'package:non_prod/src/model/sfera_testing_event.dart';
+import 'package:sfera_testing/src/mapper/sfera_testing_event_mapper.dart';
+import 'package:sfera_testing/src/model/sfera_testing_event.dart';
 import 'package:sfera/component.dart';
 
 void main() {

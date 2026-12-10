@@ -1,6 +1,6 @@
 import 'package:app/di/di.dart';
 import 'package:app/flavor.dart';
-import 'package:app/non_prod/enabled/sfera_mock_scope.dart';
+import 'package:app/sfera_testing/enabled/sfera_mock_scope.dart';
 import 'package:auth/component.dart';
 import 'package:logging/logging.dart';
 import 'package:mqtt/component.dart';

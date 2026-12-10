@@ -1,4 +1,4 @@
-import 'package:non_prod/src/model/sfera_testing_event.dart';
+import 'package:sfera_testing/src/model/sfera_testing_event.dart';
 import 'package:sfera/component.dart';
 
 class SferaTestingEventMapper._() {

@@ -1,15 +1,15 @@
-import 'package:app/non_prod/enabled/non_prod_view_model_impl.dart';
 import 'package:app/pages/journey/journey_screen/header/view_model/connectivity_view_model.dart';
+import 'package:app/sfera_testing/enabled/sfera_testing_view_model_impl.dart';
 import 'package:core_data/component.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:formation/component.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
-import 'package:non_prod/component.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:sfera/component.dart';
+import 'package:sfera_testing/component.dart';
 
-import 'non_prod_view_model_impl_test.mocks.dart';
+import 'sfera_testing_view_model_impl_test.mocks.dart';
 
 @GenerateNiceMocks([
   MockSpec<SferaTestingRepository>(),
@@ -17,7 +17,7 @@ import 'non_prod_view_model_impl_test.mocks.dart';
   MockSpec<FormationRepository>(),
 ])
 void main() {
-  late NonProdViewModelImpl testee;
+  late SferaTestingViewModelImpl testee;
   late MockSferaTestingRepository mockSferaTestingRepo;
   late MockSferaRepository mockSferaRepo;
   late MockFormationRepository mockFormationRepo;
@@ -30,7 +30,7 @@ void main() {
     rxSferaTestingEvents = BehaviorSubject.seeded(null);
     when(mockSferaTestingRepo.testingEvents).thenAnswer((_) => rxSferaTestingEvents.stream);
 
-    testee = NonProdViewModelImpl(
+    testee = SferaTestingViewModelImpl(
       sferaTestingRepo: mockSferaTestingRepo,
       sferaRepo: mockSferaRepo,
       formationRepository: mockFormationRepo,

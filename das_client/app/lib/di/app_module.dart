@@ -3,7 +3,7 @@ import 'package:get_it/get_it.dart';
 /// Optional feature set that hooks into the DI scopes.
 ///
 /// Modules are selected by the flavor entrypoint (`main_<flavor>.dart`) and passed to `start`. Code that must not be
-/// compiled into an app flavor (e.g. `NonProdModule`) is excluded by simply not passing (and thus not importing) its
+/// compiled into an app flavor (e.g. `SferaTestingModule`) is excluded by simply not passing (and thus not importing) its
 /// module in that entrypoint. `main_prod.dart` passes an empty list. See README.md's non-production code splitting
 /// section.
 ///

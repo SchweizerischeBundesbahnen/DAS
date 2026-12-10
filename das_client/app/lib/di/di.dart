@@ -4,7 +4,7 @@ import 'package:app/di/scope_handler_impl.dart';
 import 'package:app/di/scopes/journey_scope.dart';
 import 'package:app/di/scopes/scopes.dart';
 import 'package:app/flavor.dart';
-import 'package:app/non_prod/non_prod_module.dart';
+import 'package:app/sfera_testing/sfera_testing_module.dart';
 import 'package:auth/component.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/component.dart';
@@ -36,14 +36,14 @@ class const DI._() {
 
     getOrNull<DASLogger>()?.useSferaMock = !useTms;
 
-    final nonProdModule = module<NonProdModule>();
+    final sferaTestingModule = module<SferaTestingModule>();
     if (useTms) {
-      await nonProdModule?.popSferaMockScope(scopeHandler);
+      await sferaTestingModule?.popSferaMockScope(scopeHandler);
       if (!scopeHandler.isTop<TmsScope>()) await scopeHandler.push<TmsScope>();
     } else {
-      if (nonProdModule == null) throw UnsupportedError('SFERA mock is not available without NonProdModule');
+      if (sferaTestingModule == null) throw UnsupportedError('SFERA mock is not available without SferaTestingModule');
       if (scopeHandler.isTop<TmsScope>()) await scopeHandler.pop<TmsScope>();
-      await nonProdModule.pushSferaMockScope(scopeHandler);
+      await sferaTestingModule.pushSferaMockScope(scopeHandler);
     }
   }
 

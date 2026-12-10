@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:app/di/scope_handler.dart';
 import 'package:app/flavor.dart';
 import 'package:app/di/di.dart';
-import 'package:app/non_prod/enabled/enabled_non_prod_module.dart';
+import 'package:app/sfera_testing/enabled/enabled_sfera_testing_module.dart';
 import 'package:app/pages/login/login_model.dart';
 import 'package:app/pages/login/login_view_model.dart';
 import 'package:auth/component.dart';
@@ -28,7 +28,7 @@ void main() {
     mockScopeHandler = MockScopeHandler();
     GetIt.I.registerSingleton<Authenticator>(mockAuthenticator);
     GetIt.I.registerSingleton<ScopeHandler>(mockScopeHandler);
-    GetIt.I.registerSingleton<AppModules>(const AppModules([EnabledNonProdModule()]));
+    GetIt.I.registerSingleton<AppModules>(const AppModules([EnabledSferaTestingModule()]));
     when(mockScopeHandler.isInStack()).thenReturn(false);
     when(mockScopeHandler.isTop()).thenReturn(false);
 

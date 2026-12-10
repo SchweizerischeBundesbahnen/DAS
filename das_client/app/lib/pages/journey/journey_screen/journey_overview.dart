@@ -40,8 +40,8 @@ import 'package:app/pages/journey/view_model/decisive_gradient_view_model.dart';
 import 'package:app/pages/journey/view_model/disturbance_view_model.dart';
 import 'package:app/pages/journey/view_model/journey_scope_view_model.dart';
 import 'package:app/pages/journey/view_model/reauthentication_required_view_model.dart';
+import 'package:app/sfera_testing/sfera_testing_view_model.dart';
 import 'package:app/theme/theme_util.dart';
-import 'package:app/non_prod/non_prod_view_model.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sbb_design_system_mobile/sbb_design_system_mobile.dart';
@@ -142,7 +142,7 @@ class _ProviderScope extends StatelessWidget {
         Provider<DepartureProcessWarningViewModel>.value(value: DI.get()),
         Provider<NotificationPriorityQueueViewModel>.value(value: DI.get()),
         Provider<CustomerOrientedDepartureViewModel>.value(value: DI.get()),
-        Provider<NonProdViewModel?>.value(value: DI.getOrNull()),
+        Provider<SferaTestingViewModel?>.value(value: DI.getOrNull()),
         Provider<DecisiveGradientViewModel>.value(value: DI.get()),
         Provider<ModalViewModel>.value(value: DI.get<DetailModalViewModel>()),
         Provider<DisturbanceViewModel>.value(value: DI.get()),
