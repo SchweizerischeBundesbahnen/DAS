@@ -8,8 +8,11 @@ import 'package:rxdart/rxdart.dart';
 
 final _log = Logger('LoginViewModel');
 
-class LoginViewModel({required Flavor flavor}) {
-  this : _rxModel = BehaviorSubject<LoginModel>.seeded(LoggedOut(connectToTmsVad: flavor.connectToTmsVad));
+class LoginViewModel({required Flavor flavor, required final bool isSferaMockAvailable}) {
+  this
+    : _rxModel = BehaviorSubject<LoginModel>.seeded(
+        LoggedOut(connectToTmsVad: flavor.connectToTmsVad || !isSferaMockAvailable),
+      );
 
   final BehaviorSubject<LoginModel> _rxModel;
 
@@ -24,6 +27,7 @@ class LoginViewModel({required Flavor flavor}) {
 
   void setConnectToTmsVad(bool update) {
     if (modelValue.connectToTmsVad == update) return;
+    if (!update && !isSferaMockAvailable) return;
 
     DI.resetToUnauthenticatedScope(useTms: update);
     _rxModel.add(modelValue.copyWith(connectToTmsVad: update));

@@ -1,22 +1,29 @@
+import 'package:app/di/app_module.dart';
 import 'package:app/di/scope_handler.dart';
 import 'package:app/di/scope_handler_impl.dart';
 import 'package:app/di/scopes/journey_scope.dart';
 import 'package:app/di/scopes/scopes.dart';
 import 'package:app/flavor.dart';
+import 'package:app/sfera_testing/sfera_testing_module.dart';
 import 'package:auth/component.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/component.dart';
 import 'package:logging/logging.dart';
 
+export 'package:app/di/app_module.dart';
 export 'package:app/di/scopes/scopes.dart';
 
 final _log = Logger('DI');
 
 class const DI._() {
-  static Future<void> init(Flavor flavor) {
+  /// Initializes dependency injection for the given [flavor], registering the
+  /// optional app [modules] and scopes. Completes once all async registrations are ready.
+  static Future<void> init(Flavor flavor, {required List<AppModule> modules}) {
     _log.fine('Initialize dependency injection');
     GetIt.I.registerFlavor(flavor);
+    GetIt.I.registerAppModules(AppModules(modules));
     GetIt.I.registerScopes();
+    DI.get<AppModules>().registerScopes(GetIt.I);
     GetIt.I.registerScopeHandler();
     return GetIt.I.allReady();
   }
@@ -29,14 +36,19 @@ class const DI._() {
 
     getOrNull<DASLogger>()?.useSferaMock = !useTms;
 
+    final sferaTestingModule = module<SferaTestingModule>();
     if (useTms) {
-      if (scopeHandler.isTop<SferaMockScope>()) await scopeHandler.pop<SferaMockScope>();
+      await sferaTestingModule?.popSferaMockScope(scopeHandler);
       if (!scopeHandler.isTop<TmsScope>()) await scopeHandler.push<TmsScope>();
     } else {
+      if (sferaTestingModule == null) throw UnsupportedError('SFERA mock is not available without SferaTestingModule');
       if (scopeHandler.isTop<TmsScope>()) await scopeHandler.pop<TmsScope>();
-      if (!scopeHandler.isTop<SferaMockScope>()) await scopeHandler.push<SferaMockScope>();
+      await sferaTestingModule.pushSferaMockScope(scopeHandler);
     }
   }
+
+  /// Returns the [AppModule] of type [T] or `null` if the flavor entrypoint did not provide it.
+  static T? module<T extends AppModule>() => get<AppModules>().get<T>();
 
   static T? getOrNull<T extends Object>({
     String? instanceName,
@@ -78,6 +90,11 @@ extension DiExtension on GetIt {
     registerSingleton<Flavor>(flavor);
   }
 
+  void registerAppModules(AppModules modules) {
+    _log.fine('Register app modules');
+    registerSingleton<AppModules>(modules);
+  }
+
   void registerAzureAuthenticator() {
     factoryFunc() {
       _log.fine('Register azure authenticator');
@@ -92,7 +109,6 @@ extension DiExtension on GetIt {
   void registerScopes() {
     _log.fine('Registering scopes');
     registerSingleton<DASBaseScope>(DASBaseScope());
-    registerSingleton<SferaMockScope>(SferaMockScope());
     registerSingleton<TmsScope>(TmsScope());
     registerSingleton<AuthenticatedScope>(AuthenticatedScope());
     registerSingleton<JourneyScope>(JourneyScope());

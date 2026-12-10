@@ -1,13 +1,16 @@
 import 'dart:async';
 
-import 'package:app/provider/ru_feature_provider.dart';
 import 'package:customer_oriented_departure/component.dart';
+import 'package:sfera_testing/src/model/koa_state.dart';
+import 'package:sfera_testing/src/repository/sfera_testing_repository.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:sfera/component.dart';
 
-class SferaMockCustomerOrientedDepartureRepositoryImpl({
-  required final SferaRepository _sferaRepo,
-  required final RuFeatureProvider _ruFeatureProvider,
+/// Simulates customer oriented departure (KoA) based on `koa` UX testing events.
+class MockCustomerOrientedDepartureRepositoryImpl({
+  required final SferaRepository _sferaRepository,
+  required final SferaTestingRepository _sferaTestingRepository,
+  required final Future<bool> Function() _isCustomerOrientedDepartureEnabled,
 }) implements CustomerOrientedDepartureRepository {
   this {
     _init();
@@ -51,24 +54,24 @@ class SferaMockCustomerOrientedDepartureRepositoryImpl({
   }
 
   void _init() {
-    final eventSubscription = _sferaRepo.uxTestingEventStream.listen((data) async {
+    final eventSubscription = _sferaTestingRepository.testingEvents.listen((data) async {
       if (data == null || !data.isKoa) return;
 
-      final customerOrientedDepartureEnabled = await _ruFeatureProvider.isRuFeatureEnabled(.customerOrientedDeparture);
+      final customerOrientedDepartureEnabled = await _isCustomerOrientedDepartureEnabled();
       if (customerOrientedDepartureEnabled) {
         _emitStatus(KoaState.from(data.value));
       }
     });
     _subscriptions.add(eventSubscription);
 
-    final sferaStateSubscription = _sferaRepo.stateStream.listen((state) {
+    final sferaStateSubscription = _sferaRepository.stateStream.listen((state) {
       if (state == .disconnected) {
         _emitStatus(.waitHide);
       }
     });
     _subscriptions.add(sferaStateSubscription);
 
-    final journeySubscription = _sferaRepo.journeyStream.listen(_rxJourney.add, onError: _rxJourney.addError);
+    final journeySubscription = _sferaRepository.journeyStream.listen(_rxJourney.add, onError: _rxJourney.addError);
     _subscriptions.add(journeySubscription);
   }
 

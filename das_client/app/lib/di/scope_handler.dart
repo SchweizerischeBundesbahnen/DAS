@@ -19,3 +19,8 @@ abstract interface class ScopeHandler {
   /// Stream emitting when scopes change in the DI container.
   Stream<void> get onScopeChanged;
 }
+
+extension ScopeHandlerConnectionX on ScopeHandler? {
+  /// Whether the app is connected to the SFERA mock (i.e. not to TMS VAD).
+  bool get isConnectedToMock => !(this?.isInStack<TmsScope>() ?? false);
+}

@@ -15,6 +15,7 @@ final _log = Logger('WarnAppViewModel');
 class WarnAppViewModel({
   required final Flavor flavor,
   required final SferaRepository _sferaRepo,
+  required final Stream<void> _warnappEventStream,
   required final WarnappRepository _warnappRepo,
   required final RuFeatureProvider _ruFeatureProvider,
   required final NotificationPriorityQueueViewModel _notificationViewModel,
@@ -27,7 +28,7 @@ class WarnAppViewModel({
 
   final AppCheck _appCheck;
 
-  Stream<WarnappEvent> get warnappEvents => _rxWarnapp.stream;
+  Stream<void> get warnappEvents => _rxWarnapp.stream;
 
   Future<bool> get isWarnappFeatureEnabled => _ruFeatureProvider.isRuFeatureEnabled(.warnapp);
 
@@ -35,7 +36,7 @@ class WarnAppViewModel({
 
   bool get isManeuverModeEnabledValue => _rxManeuverModeEnabled.value;
 
-  final _rxWarnapp = PublishSubject<WarnappEvent>();
+  final _rxWarnapp = PublishSubject<void>();
   final _rxManeuverModeEnabled = BehaviorSubject.seeded(false);
 
   DateTime? _lastWarnappEventTimestamp;
@@ -106,7 +107,7 @@ class WarnAppViewModel({
     _log.info('Warnapp is ${isWarnappFeatEnabled ? 'enabled' : 'disabled'} for active train');
     if (isWarnappFeatEnabled) {
       _warnappAbfahrtSubscription = _warnappRepo.abfahrtEventStream.listen((_) => _handleAbfahrtEvent());
-      _warnappSignalSubscription = _sferaRepo.warnappEventStream.listen((_) {
+      _warnappSignalSubscription = _warnappEventStream.listen((_) {
         _lastWarnappEventTimestamp = DateTime.now();
       });
       _warnappRepo.enable();
@@ -127,7 +128,7 @@ class WarnAppViewModel({
     if (_lastWarnappEventTimestamp != null &&
         now.difference(_lastWarnappEventTimestamp!).inMilliseconds < _warnappWindowMilliseconds) {
       _log.info('Abfahrt detected while warnapp message was within $_warnappWindowMilliseconds ms -> Warning!');
-      _rxWarnapp.add(WarnappEvent());
+      _rxWarnapp.add(null);
     }
   }
 }

@@ -25,6 +25,7 @@ class E2ETestAuthenticatedScope extends AuthenticatedScope {
     getIt.registerAppExpirationViewModel();
     getIt.registerRuFeatureProvider();
     getIt.registerFormationRepository();
+    DI.get<AppModules>().registerForAuthenticatedScope(getIt);
     _registerMockCustomerOrientedDepartureRepository();
     getIt.registerExternalLinksRepository();
     getIt.registerRuIndicationsRepository();

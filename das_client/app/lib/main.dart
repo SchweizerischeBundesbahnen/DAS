@@ -4,24 +4,25 @@ import 'package:app/app.dart';
 import 'package:app/di/di.dart';
 import 'package:app/di/scope_handler.dart';
 import 'package:app/flavor.dart';
+import 'package:app/sfera_testing/sfera_testing_module.dart';
 import 'package:app/util/device_id_info.dart';
 import 'package:app/widgets/global_error_widget.dart';
 import 'package:customer_oriented_departure/component.dart';
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/component.dart';
 import 'package:logging/logging.dart';
+import 'package:material_ui/material_ui.dart';
 
 final logger = Logger('main');
 
-Future<void> start(Flavor flavor) async {
+Future<void> start(Flavor flavor, {List<AppModule> modules = const []}) async {
   await runZonedGuarded(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
       final dasLogger = await _initDASLogging(flavor);
       await _initMessaging(flavor);
-      await _initDependencyInjection(flavor, dasLogger);
+      await _initDependencyInjection(flavor, modules, dasLogger);
       _setupFlutterErrorHandling();
       runDasApp();
     },
@@ -45,8 +46,8 @@ Future<DASLogger?> _initDASLogging(Flavor flavor) async {
   return null;
 }
 
-Future<void> _initDependencyInjection(Flavor flavor, DASLogger? dasLogger) async {
-  await DI.init(flavor); // registers flavor, scopes, and scope handler
+Future<void> _initDependencyInjection(Flavor flavor, List<AppModule> modules, DASLogger? dasLogger) async {
+  await DI.init(flavor, modules: modules);
 
   final scopeHandler = DI.get<ScopeHandler>();
   await scopeHandler.push<DASBaseScope>();
@@ -54,10 +55,11 @@ Future<void> _initDependencyInjection(Flavor flavor, DASLogger? dasLogger) async
     GetIt.I.registerLogger(logger: dasLogger);
   }
 
-  if (flavor.connectToTmsVad) {
+  final sferaTestingModule = DI.module<SferaTestingModule>();
+  if (flavor.connectToTmsVad || sferaTestingModule == null) {
     await scopeHandler.push<TmsScope>();
   } else {
-    await scopeHandler.push<SferaMockScope>();
+    await sferaTestingModule.pushSferaMockScope(scopeHandler);
   }
 }
 

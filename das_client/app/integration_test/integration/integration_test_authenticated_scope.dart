@@ -1,6 +1,7 @@
 // implement the mock for authenticated_scope.dart
 
 import 'package:app/di/di.dart';
+import 'package:app/sfera_testing/sfera_testing_module.dart';
 import 'package:app/pages/journey/journey_screen/view_model/notification_priority_view_model.dart';
 import 'package:app/pages/journey/journey_screen/view_model/sim_train_view_model.dart';
 import 'package:app/pages/journey/view_model/journey_view_model.dart';
@@ -45,6 +46,7 @@ class IntegrationTestAuthenticatedScope extends AuthenticatedScope {
     getIt.registerAppExpirationViewModel();
     _registerMockRuFeaturesProvider();
     _registerMockFormationRepository();
+    DI.get<AppModules>().registerForAuthenticatedScope(getIt);
     _registerMockRuIndicationsRepository();
     _registerMockTrainIdentificationRepository();
     _registerMockCustomerOrientedDepartureRepository();
@@ -96,6 +98,7 @@ class IntegrationTestAuthenticatedScope extends AuthenticatedScope {
       () async => MockWarnAppViewModel(
         flavor: DI.get(),
         sferaRepo: DI.get(),
+        warnappEventStream: await DI.module<SferaTestingModule>()?.warnappEventStream(getIt) ?? const Stream.empty(),
         warnappRepo: DI.get(),
         ruFeatureProvider: DI.get(),
         notificationViewModel: DI.get(),

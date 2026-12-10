@@ -1,3 +1,4 @@
+import 'package:app/di/di.dart';
 import 'package:app/di/scopes/journey_scope.dart';
 import 'package:logging/logging.dart';
 
@@ -13,7 +14,7 @@ class IntegrationTestJourneyScope extends JourneyScope {
     getIt.pushNewScope(scopeName: scopeName);
 
     getIt.registerCustomerOrientedDepartureViewModel();
-    getIt.registerUxTestingViewModel();
+    DI.get<AppModules>().registerForJourneyScope(getIt);
     getIt.registerSferaDelayViewModel();
     getIt.registerJourneyPositionViewModel();
     getIt.registerPlannedTimeDelayViewModel();

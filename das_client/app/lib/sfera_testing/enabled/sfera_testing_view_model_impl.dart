@@ -1,57 +1,56 @@
 import 'dart:async';
 
 import 'package:app/pages/journey/journey_screen/header/view_model/connectivity_view_model.dart';
-import 'package:app/provider/ru_feature_provider.dart';
+import 'package:app/sfera_testing/sfera_testing_view_model.dart';
 import 'package:collection/collection.dart';
 import 'package:formation/component.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:sfera/component.dart';
+import 'package:sfera_testing/component.dart';
 
-class UxTestingViewModel({
+class SferaTestingViewModelImpl({
+  required final SferaTestingRepository _sferaTestingRepo,
   required final SferaRepository _sferaRepo,
-  required final RuFeatureProvider _ruFeatureProvider,
   required final FormationRepository _formationRepository,
-}) {
+}) implements SferaTestingViewModel {
   this {
     _init();
   }
 
   StreamSubscription? _eventSubscription;
-  StreamSubscription? _sferaStateSubscription;
 
-  final _rxUxTestingEvents = BehaviorSubject<UxTestingEvent>();
+  final _rxSferaTestingEvents = PublishSubject<SferaTestingEvent>();
   final _rxConnectivityDisplayStatus = BehaviorSubject<ConnectivityDisplayStatus?>.seeded(null);
 
+  @override
   Stream<ConnectivityDisplayStatus?> get connectivityDisplayStatus => _rxConnectivityDisplayStatus.stream;
 
-  Stream<UxTestingEvent> get uxTestingEvents => _rxUxTestingEvents.stream;
-
-  Future<bool> get isDepartureProcessFeatureEnabled => _ruFeatureProvider.isRuFeatureEnabled(.departureProcess);
+  @override
+  late final Stream<void> warnappEvents = _rxSferaTestingEvents.stream.where((event) => event.isWarn).map((_) {});
 
   void dispose() {
     _eventSubscription?.cancel();
-    _sferaStateSubscription?.cancel();
+    _eventSubscription = null;
+    _rxSferaTestingEvents.close();
+    _rxConnectivityDisplayStatus.close();
   }
 
   void _init() {
-    _eventSubscription = _sferaRepo.uxTestingEventStream.listen((data) async {
+    _eventSubscription = _sferaTestingRepo.testingEvents.listen((data) {
       if (data == null) {
         return;
       } else if (data.isKoa) {
-        // koa events are handled by [SferaMockCustomerOrientedDepartureRepositoryImpl]
+        // koa events are handled by [CustomerOrientedDepartureRepository] of sfera_testing component.
         return;
       } else if (data.isConnectivity) {
-        _handleConnectivityEvent(data);
+        _rxConnectivityDisplayStatus.add(data.toConnectivityDisplayStatus());
       } else if (data.isFormation) {
         _handleFormationEvent();
       }
 
-      _rxUxTestingEvents.add(data);
+      _rxSferaTestingEvents.add(data);
     });
   }
-
-  void _handleConnectivityEvent(UxTestingEvent data) =>
-      _rxConnectivityDisplayStatus.add(data.toConnectivityDisplayStatus());
 
   void _handleFormationEvent() {
     final connectedTrain = _sferaRepo.connectedTrain;
@@ -65,7 +64,7 @@ class UxTestingViewModel({
   }
 }
 
-extension _UxTestingEventX on UxTestingEvent {
+extension _SferaTestingEventX on SferaTestingEvent {
   ConnectivityDisplayStatus? toConnectivityDisplayStatus() {
     var valueToCheck = value;
     if (valueToCheck == 'wifi') valueToCheck = 'connectedWifi';

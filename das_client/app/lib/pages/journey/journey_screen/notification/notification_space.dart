@@ -12,9 +12,9 @@ import 'package:app/pages/journey/journey_screen/notification/widgets/reauthenti
 import 'package:app/pages/journey/journey_screen/notification/widgets/replacement_series_notification.dart';
 import 'package:app/pages/journey/journey_screen/notification/widgets/suspicious_segment_notification.dart';
 import 'package:app/pages/journey/journey_screen/view_model/notification_priority_view_model.dart';
-import 'package:app/pages/journey/journey_screen/view_model/ux_testing_view_model.dart';
 import 'package:app/pages/journey/journey_screen/widgets/warn_function_modal_sheet.dart';
 import 'package:app/pages/journey/view_model/warn_app_view_model.dart';
+import 'package:app/sfera_testing/sfera_testing_view_model.dart';
 import 'package:app/sound/das_sounds.dart';
 import 'package:app/widgets/stream_listener.dart';
 import 'package:flutter/widgets.dart';
@@ -34,11 +34,9 @@ class NotificationSpace extends StatelessWidget {
         _triggerWarnappNotification(context);
       },
       child: StreamListener(
-        stream: context.read<UxTestingViewModel>().uxTestingEvents,
+        stream: context.read<SferaTestingViewModel?>()?.warnappEvents ?? const Stream.empty(),
         onData: (data) {
-          if (data.isWarn) {
-            _triggerWarnappNotification(context);
-          }
+          _triggerWarnappNotification(context);
         },
         child: StreamBuilder(
           stream: notificationPriorityVM.model,

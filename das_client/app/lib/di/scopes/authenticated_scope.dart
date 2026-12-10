@@ -1,7 +1,7 @@
 import 'package:app/di/di.dart';
 import 'package:app/flavor.dart';
 import 'package:app/model/app_info.dart';
-import 'package:app/pages/journey/journey_screen/view_model/mock/sfera_mock_customer_oriented_departure_repository_impl.dart';
+import 'package:app/sfera_testing/sfera_testing_module.dart';
 import 'package:app/pages/journey/journey_screen/view_model/notification_priority_view_model.dart';
 import 'package:app/pages/journey/journey_validation/multi_brake_series_selection_view_model.dart';
 import 'package:app/pages/journey/selection/journey_selection_view_model.dart';
@@ -62,6 +62,7 @@ class AuthenticatedScope extends DIScope {
     getIt.registerAppExpirationViewModel();
     getIt.registerRuFeatureProvider();
     getIt.registerFormationRepository();
+    DI.get<AppModules>().registerForAuthenticatedScope(getIt);
     getIt.registerCustomerOrientedDepartureRepository(inTmsScope: inTmsScope);
     getIt.registerExternalLinksRepository();
     getIt.registerRuIndicationsRepository();
@@ -331,6 +332,7 @@ extension AuthenticatedScopeExtension on GetIt {
       () async => WarnAppViewModel(
         flavor: DI.get(),
         sferaRepo: DI.get(),
+        warnappEventStream: await DI.module<SferaTestingModule>()?.warnappEventStream(this) ?? const Stream.empty(),
         warnappRepo: DI.get(),
         ruFeatureProvider: DI.get(),
         notificationViewModel: DI.get(),
@@ -393,19 +395,10 @@ extension AuthenticatedScopeExtension on GetIt {
         dispose: (repo) => repo.dispose(),
       );
     } else {
-      factoryFunc() async {
-        _log.fine('Register sfera mock customer oriented departure repository');
-        return SferaMockCustomerOrientedDepartureRepositoryImpl(
-          sferaRepo: DI.get(),
-          ruFeatureProvider: DI.get(),
-        );
-      }
-
-      registerSingletonAsync<CustomerOrientedDepartureRepository>(
-        dependsOn: [SferaRepository, RuFeatureProvider],
-        factoryFunc,
-        dispose: (repo) => repo.dispose(),
-      );
+      _log.fine('Register sfera mock customer oriented departure repository');
+      final sferaTestingModule = DI.module<SferaTestingModule>();
+      if (sferaTestingModule == null) throw UnsupportedError('SFERA mock is not available without SferaTestingModule');
+      sferaTestingModule.registerSferaMockCustomerOrientedDepartureRepository(this);
     }
   }
 
