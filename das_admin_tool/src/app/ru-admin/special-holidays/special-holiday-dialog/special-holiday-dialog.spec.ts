@@ -2,13 +2,14 @@ import { TestBed } from '@angular/core/testing';
 import { SBB_OVERLAY_DATA } from '@sbb-esta/lyne-angular/core';
 import { SpecialHoliday } from '~ru-admin/ru-admin.api';
 import { RecentCompaniesService } from '~shared/services/recent-companies.service';
-import { hasError } from '~src/testing/utils';
+import { hasError, provideAuthServiceMock } from '~src/testing/utils';
 import { SpecialHolidayDialog } from './special-holiday-dialog';
 
 function createDialog(data?: SpecialHoliday, recentCompanies: string[] = []): SpecialHolidayDialog {
   const recentCompaniesServiceMock = { get: vi.fn(() => recentCompanies) };
   TestBed.configureTestingModule({
     providers: [
+      provideAuthServiceMock(),
       SpecialHolidayDialog,
       { provide: SBB_OVERLAY_DATA, useValue: data ?? null },
       { provide: RecentCompaniesService, useValue: recentCompaniesServiceMock },

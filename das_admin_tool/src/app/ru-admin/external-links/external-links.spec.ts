@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideAuthServiceMock } from '~src/testing/utils';
 import { ExternalLinkService } from './external-link.service';
 import { ExternalLinks } from './external-links';
 
@@ -13,7 +14,10 @@ describe('ExternalLinks', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ExternalLinks],
-      providers: [{ provide: ExternalLinkService, useValue: mockExternalLinkService }],
+      providers: [
+        provideAuthServiceMock(),
+        { provide: ExternalLinkService, useValue: mockExternalLinkService },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ExternalLinks);

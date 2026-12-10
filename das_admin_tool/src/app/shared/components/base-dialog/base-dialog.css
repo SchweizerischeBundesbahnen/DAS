@@ -4,4 +4,11 @@
   sbb-dialog-content {
     padding-block-start: var(--sbb-spacing-fixed-1x);
   }
+
+  .content {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
 }

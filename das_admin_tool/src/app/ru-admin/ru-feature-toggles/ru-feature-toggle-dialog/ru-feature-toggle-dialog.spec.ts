@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { SBB_OVERLAY_DATA } from '@sbb-esta/lyne-angular/core';
 import { RuFeature } from '~ru-admin/ru-admin.api';
 import { Company, CompanyApi } from '~shared/services/company.api';
-import { hasError } from '~src/testing/utils';
+import { hasError, provideAuthServiceMock } from '~src/testing/utils';
 import { RuFeatureToggleDialog } from './ru-feature-toggle-dialog';
 
 const companies: Company[] = [
@@ -12,7 +12,11 @@ const companies: Company[] = [
 
 function createDialog(data?: RuFeature): RuFeatureToggleDialog {
   TestBed.configureTestingModule({
-    providers: [RuFeatureToggleDialog, { provide: SBB_OVERLAY_DATA, useValue: data ?? null }],
+    providers: [
+      provideAuthServiceMock(),
+      RuFeatureToggleDialog,
+      { provide: SBB_OVERLAY_DATA, useValue: data ?? null },
+    ],
   });
   const companyApi = TestBed.inject(CompanyApi);
   (

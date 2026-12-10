@@ -1,6 +1,14 @@
 import { SelectionModel } from '@angular/cdk/collections';
 import { DatePipe } from '@angular/common';
-import { afterNextRender, Component, effect, inject, signal, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { form } from '@angular/forms/signals';
 import { SbbMiniButton } from '@sbb-esta/lyne-angular/button';
 import { SbbCheckbox } from '@sbb-esta/lyne-angular/checkbox';
@@ -13,6 +21,7 @@ import {
 import { ExternalLink } from '~ru-admin/ru-admin.api';
 import { TableBottomBar } from '~shared/components/table-bottom-bar/table-bottom-bar';
 import { TableSearchHeader } from '~shared/components/table-search-header/table-search-header';
+import { AuthService } from '~shared/services/auth.service';
 import { LanguageCode, LanguageService } from '~shared/services/language.service';
 import { ExternalLinkService } from '../external-link.service';
 
@@ -35,11 +44,22 @@ interface ExternalLinkFilter extends SbbTableFilter {
   styleUrl: './external-links-table.css',
 })
 export class ExternalLinksTable {
+  protected readonly canWrite = inject(AuthService).canWriteExternalLinks;
   private readonly externalLinkService = inject(ExternalLinkService);
   private readonly languageService = inject(LanguageService);
 
   protected dataSource = new SbbTableDataSource<ExternalLink, ExternalLinkFilter>();
-  protected columns = ['select', 'title', 'link', 'lastModifiedAt', 'lastModifiedBy', 'action'];
+  private readonly allColumns = [
+    'select',
+    'title',
+    'link',
+    'lastModifiedAt',
+    'lastModifiedBy',
+    'action',
+  ];
+  protected readonly columns = computed(() =>
+    this.canWrite() ? this.allColumns : this.allColumns.filter((column) => column !== 'select'),
+  );
   protected selection = new SelectionModel<ExternalLink>(true, []);
   protected isDeleting = false;
 

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideAuthServiceMock } from '~src/testing/utils';
 import { RuIndicationService } from './ru-indication.service';
 import { RuIndications } from './ru-indications';
 
@@ -13,7 +14,10 @@ describe('RuIndications', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [RuIndications],
-      providers: [{ provide: RuIndicationService, useValue: mockRuIndicationService }],
+      providers: [
+        provideAuthServiceMock(),
+        { provide: RuIndicationService, useValue: mockRuIndicationService },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RuIndications);

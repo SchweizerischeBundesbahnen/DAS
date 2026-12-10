@@ -12,6 +12,7 @@ import { ConfirmDeleteService } from '~shared/services/confirm-delete.service';
 export class TableBottomBar {
   private readonly confirmDeleteService = inject(ConfirmDeleteService);
 
+  readonly showAdd = input(true);
   readonly showDelete = input(true);
   readonly deleteDisabled = input(true);
   readonly deleting = input(false);

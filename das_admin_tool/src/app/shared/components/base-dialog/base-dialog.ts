@@ -32,6 +32,7 @@ export class BaseDialog {
   readonly stepLabel = input.required<string>();
   readonly data = input<Auditable>();
   readonly saveDisabled = input.required<boolean>();
+  readonly readOnly = input(false);
   readonly dialogClose = input.required();
   readonly isEdit = computed(() => !!this.data());
   readonly steps = viewChildren(SbbStep);
@@ -44,7 +45,7 @@ export class BaseDialog {
   });
   protected readonly isStepDisabled = computed(() => {
     const step = this.stepchange()?.selectedIndex;
-    return step === 0 ? this.saveDisabled() : false;
+    return step === 0 && !this.readOnly() ? this.saveDisabled() : false;
   });
   private readonly stepper = viewChild.required(SbbStepper);
 

@@ -1,6 +1,14 @@
 import { SelectionModel } from '@angular/cdk/collections';
 import { DatePipe } from '@angular/common';
-import { afterNextRender, Component, effect, inject, signal, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { form } from '@angular/forms/signals';
 import { SbbMiniButton } from '@sbb-esta/lyne-angular/button';
 import { SbbCheckboxModule } from '@sbb-esta/lyne-angular/checkbox';
@@ -13,6 +21,7 @@ import {
 import { SCHEDULE_TYPE_LABELS, ScheduleType, SpecialHoliday } from '~ru-admin/ru-admin.api';
 import { TableBottomBar } from '~shared/components/table-bottom-bar/table-bottom-bar';
 import { TableSearchHeader } from '~shared/components/table-search-header/table-search-header';
+import { AuthService } from '~shared/services/auth.service';
 import { CompanyApi } from '~shared/services/company.api';
 import { SpecialHolidayService } from '../special-holiday.service';
 
@@ -34,11 +43,12 @@ interface SpecialHolidayFilter extends SbbTableFilter {
   styleUrl: './special-holidays-table.css',
 })
 export class SpecialHolidaysTable {
+  protected readonly canWrite = inject(AuthService).canWriteSpecialHolidays;
   private readonly specialHolidayService = inject(SpecialHolidayService);
   private readonly companyApi = inject(CompanyApi);
 
   protected dataSource = new SbbTableDataSource<SpecialHoliday, SpecialHolidayFilter>();
-  protected columns = [
+  private readonly allColumns = [
     'select',
     'name',
     'date',
@@ -48,6 +58,9 @@ export class SpecialHolidaysTable {
     'lastModifiedBy',
     'action',
   ];
+  protected readonly columns = computed(() =>
+    this.canWrite() ? this.allColumns : this.allColumns.filter((column) => column !== 'select'),
+  );
   protected selection = new SelectionModel<SpecialHoliday>(true, []);
   protected isDeleting = false;
 

@@ -5,34 +5,40 @@
     <sbb-stepper linear (stepchange)="stepchange.set($event)">
       <sbb-step-label i18n="@@ru_indications_step_content">Titel und Text</sbb-step-label>
       <sbb-step>
-        <sbb-title i18n="@@ru_indications_form_content_title" visualLevel="5"
-          >Titel und Text</sbb-title
-        >
-        <app-category-content-form [dialogData]="dialogData" [form]="ruIndicationForm.content" />
+        <fieldset class="content" [disabled]="!canWrite()">
+          <sbb-title i18n="@@ru_indications_form_content_title" visualLevel="5"
+            >Titel und Text</sbb-title
+          >
+          <app-category-content-form [dialogData]="dialogData" [form]="ruIndicationForm.content" />
+        </fieldset>
       </sbb-step>
 
       <sbb-step-label i18n="@@ru_indications_step_scope">Anwendungsbereich</sbb-step-label>
       <sbb-step>
-        <sbb-title i18n="@@ru_indications_form_company_title" visualLevel="5">EVU</sbb-title>
-        <app-companies-input multiselect [field]="ruIndicationForm.scope.companies" />
+        <fieldset class="content" [disabled]="!canWrite()">
+          <sbb-title i18n="@@ru_indications_form_company_title" visualLevel="5">EVU</sbb-title>
+          <app-companies-input multiselect [field]="ruIndicationForm.scope.companies" />
 
-        <sbb-title i18n="@@ru_indications_form_train_numbers_title" visualLevel="5"
-          >Zugnummer</sbb-title
-        >
-        <app-train-number-input [form]="ruIndicationForm.scope.operationalTrainNumber" />
+          <sbb-title i18n="@@ru_indications_form_train_numbers_title" visualLevel="5"
+            >Zugnummer</sbb-title
+          >
+          <app-train-number-input [form]="ruIndicationForm.scope.operationalTrainNumber" />
 
-        <sbb-title i18n="@@ru_indications_form_location_title" visualLevel="5"
-          >Betriebspunkt</sbb-title
-        >
-        <app-locations-input [field]="ruIndicationForm.scope.tafTapLocationReferences" />
+          <sbb-title i18n="@@ru_indications_form_location_title" visualLevel="5"
+            >Betriebspunkt</sbb-title
+          >
+          <app-locations-input [field]="ruIndicationForm.scope.tafTapLocationReferences" />
+        </fieldset>
       </sbb-step>
 
       <sbb-step-label i18n="@@ru_indications_step_periods">Zeitraum</sbb-step-label>
       <sbb-step>
-        <sbb-title i18n="@@ru_indications_form_periods_title" visualLevel="5"
-          >Zeitraum der Gültigkeit</sbb-title
-        >
-        <app-periods-input [field]="ruIndicationForm.periods" />
+        <fieldset class="content" [disabled]="!canWrite()">
+          <sbb-title i18n="@@ru_indications_form_periods_title" visualLevel="5"
+            >Zeitraum der Gültigkeit</sbb-title
+          >
+          <app-periods-input [field]="ruIndicationForm.periods" />
+        </fieldset>
       </sbb-step>
       @if (isEdit) {
         <sbb-step-label disabled i18n="@@dialog_step_label_audit">Stammdaten</sbb-step-label>
@@ -46,13 +52,19 @@
 <sbb-dialog-actions
   class="sbb-align-group-stretch sbb-orientation-vertical sbb-orientation-horizontal-from-large"
 >
-  <sbb-secondary-button i18n="@@dialog_action_cancel" sbb-dialog-close
-    >Abbrechen</sbb-secondary-button
-  >
+  @if (canWrite()) {
+    <sbb-secondary-button i18n="@@dialog_action_cancel" sbb-dialog-close
+      >Abbrechen</sbb-secondary-button
+    >
+  } @else {
+    <sbb-secondary-button i18n="@@dialog_action_close" sbb-dialog-close
+      >Schliessen</sbb-secondary-button
+    >
+  }
   <sbb-action-group
     class="sbb-align-group-stretch sbb-orientation-vertical sbb-orientation-horizontal-from-large"
   >
-    @if (isEdit) {
+    @if (isEdit && canWrite()) {
       <sbb-transparent-button
         i18n="@@dialog_action_delete"
         iconName="trash-small"
@@ -64,7 +76,7 @@
       <sbb-button i18n="@@dialog_action_next" [disabled]="isStepDisabled()" (click)="next()"
         >Weiter</sbb-button
       >
-    } @else {
+    } @else if (canWrite()) {
       <sbb-button
         i18n="@@dialog_action_save"
         [disabled]="ruIndicationForm().invalid() || !ruIndicationForm().dirty()"
