@@ -60,6 +60,8 @@ dependencies:
   device_info_plus: ^13.3.0
   # https://pub.dev/packages/extra_hittest_area
   extra_hittest_area: ^1.0.0
+  # https://pub.dev/packages/geolocator
+  geolocator: ^14.1.2
   # https://pub.dev/packages/logging
   logging: ^1.3.0
   # https://pub.dev/packages/flutter_svg
