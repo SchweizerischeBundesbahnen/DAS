@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.58.0](https://github.com/SchweizerischeBundesbahnen/DAS/compare/das_client-v0.57.0...das_client-v0.58.0) (2026-12-12)
+
+
+### Features
+
+* exclude non-prod code from prod flavor ([#2636](https://github.com/SchweizerischeBundesbahnen/DAS/issues/2636)) ([#3270](https://github.com/SchweizerischeBundesbahnen/DAS/issues/3270)) ([b190b5f](https://github.com/SchweizerischeBundesbahnen/DAS/commit/b190b5f87a115b6593c11775362da8974bf71875))
+* force location permission when warnapp is enabled ([#3058](https://github.com/SchweizerischeBundesbahnen/DAS/issues/3058)) ([#3262](https://github.com/SchweizerischeBundesbahnen/DAS/issues/3262)) ([fd8fec8](https://github.com/SchweizerischeBundesbahnen/DAS/commit/fd8fec860a54960d466042fc1b459452aae0fceb))
+
+
+### Bug Fixes
+
+* show station properties with empty speeds ([#3224](https://github.com/SchweizerischeBundesbahnen/DAS/issues/3224)) ([#3274](https://github.com/SchweizerischeBundesbahnen/DAS/issues/3274)) ([2b7254d](https://github.com/SchweizerischeBundesbahnen/DAS/commit/2b7254d5774b81d2028b06c042c9dba2b25ba98d))
+
 ## [0.57.0](https://github.com/SchweizerischeBundesbahnen/DAS/compare/das_client-v0.56.1...das_client-v0.57.0) (2026-12-01)
 
 
