@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/SchweizerischeBundesbahnen/DAS/compare/das-admin-tool-v0.8.1...das-admin-tool-v0.9.0) (2026-12-12)
+
+
+### Features
+
+* add feature flag TRAIN_SERIES_N_AVAILABLE ([#2908](https://github.com/SchweizerischeBundesbahnen/DAS/issues/2908)) ([#3247](https://github.com/SchweizerischeBundesbahnen/DAS/issues/3247)) ([b62a634](https://github.com/SchweizerischeBundesbahnen/DAS/commit/b62a6343ba887fe1e5ea111f8dc12a9e3c8ee7c2))
+
 ## [0.8.1](https://github.com/SchweizerischeBundesbahnen/DAS/compare/das-admin-tool-v0.8.0...das-admin-tool-v0.8.1) (2026-11-23)
 
 
