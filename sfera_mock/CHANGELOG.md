@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.24.0](https://github.com/SchweizerischeBundesbahnen/DAS/compare/sfera_mock-v0.23.1...sfera_mock-v0.24.0) (2026-12-12)
+
+
+### Features
+
+* add feature flag TRAIN_SERIES_N_AVAILABLE ([#2908](https://github.com/SchweizerischeBundesbahnen/DAS/issues/2908)) ([#3247](https://github.com/SchweizerischeBundesbahnen/DAS/issues/3247)) ([b62a634](https://github.com/SchweizerischeBundesbahnen/DAS/commit/b62a6343ba887fe1e5ea111f8dc12a9e3c8ee7c2))
+* ignore brakeSeries from last station / bracket station ([#2907](https://github.com/SchweizerischeBundesbahnen/DAS/issues/2907)) ([#3241](https://github.com/SchweizerischeBundesbahnen/DAS/issues/3241)) ([b88b81e](https://github.com/SchweizerischeBundesbahnen/DAS/commit/b88b81ea316b9c4c022ff68c8f348cf3c9db9d67))
+
 ## [0.23.1](https://github.com/SchweizerischeBundesbahnen/DAS/compare/sfera_mock-v0.23.0...sfera_mock-v0.23.1) (2026-11-24)
 
 
