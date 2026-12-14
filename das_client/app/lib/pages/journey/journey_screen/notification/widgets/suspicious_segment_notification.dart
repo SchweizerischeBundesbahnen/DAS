@@ -2,6 +2,7 @@ import 'package:app/i18n/i18n.dart';
 import 'package:app/pages/journey/journey_screen/header/view_model/model/suspicious_segment_model.dart';
 import 'package:app/pages/journey/journey_screen/notification/widgets/animated_notification.dart';
 import 'package:app/pages/journey/journey_screen/header/view_model/suspicious_segment_view_model.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/widgets/notificationbox/notification_box.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -25,7 +26,7 @@ class SuspiciousSegmentNotification extends StatelessWidget {
         return NotificationBox(
           key: suspiciousSegmentNotificationKey,
           style: .warning,
-          titleTextStyle: SBBTextStyles.smallLight,
+          titleTextStyle: context.textStyles.lightStyle.small,
           title: context.l10n.w_suspicious_segment_notification_text,
           customIcon: SBBIcons.circle_exclamation_point_small,
           action: InkWell(

@@ -42,7 +42,10 @@ class SupportPage extends StatelessWidget implements AutoRouteWrapper {
     return SBBHeaderSmall(
       titleText: context.l10n.w_navigation_drawer_support_title,
       actions: const [], // removes SBB logo
-      bottom: UserHeaderBoxPreferredSize(textScaler: MediaQuery.textScalerOf(context)),
+      bottom: UserHeaderBoxPreferredSize(
+        textScaler: MediaQuery.textScalerOf(context),
+        baseStyle: Theme.of(context).sbbBaseStyle,
+      ),
     );
   }
 

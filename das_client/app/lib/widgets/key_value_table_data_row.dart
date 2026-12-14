@@ -1,3 +1,4 @@
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:app/widgets/das_badge_overlay.dart';
 import 'package:app/widgets/das_circle_badge.dart';
@@ -13,10 +14,14 @@ class KeyValueTableDataRow extends StatelessWidget {
     this.labelStyle,
     this.valueStyle,
     this.showChangeIndicator = true,
-  });
+  }) : _isTitle = false;
 
-  KeyValueTableDataRow.title(String label, {Key? key, bool hasChange = false})
-    : this(label, null, key: key, labelStyle: sbbTextStyle.boldStyle, hasChange: hasChange);
+  const KeyValueTableDataRow.title(this.label, {super.key, this.hasChange = false})
+    : value = null,
+      labelStyle = null,
+      valueStyle = null,
+      showChangeIndicator = true,
+      _isTitle = true;
 
   const KeyValueTableDataRow.empty({Key? key}) : this('', null, key: key);
 
@@ -26,6 +31,7 @@ class KeyValueTableDataRow extends StatelessWidget {
   final TextStyle? labelStyle;
   final TextStyle? valueStyle;
   final bool showChangeIndicator;
+  final bool _isTitle;
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +60,7 @@ class KeyValueTableDataRow extends StatelessWidget {
       label,
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
-      style: labelStyle ?? sbbTextStyle.romanStyle,
+      style: labelStyle ?? (_isTitle ? context.textStyles.boldStyle.medium : context.textStyles.romanStyle.medium),
     );
 
     return hasChange && showChangeIndicator && value == null
@@ -71,7 +77,11 @@ class KeyValueTableDataRow extends StatelessWidget {
       maxLines: 2,
       value ?? '',
       overflow: TextOverflow.ellipsis,
-      style: valueStyle ?? (hasChange && showChangeIndicator ? sbbTextStyle.boldStyle : sbbTextStyle.romanStyle),
+      style:
+          valueStyle ??
+          (hasChange && showChangeIndicator
+              ? context.textStyles.boldStyle.medium
+              : context.textStyles.romanStyle.medium),
     );
 
     return DASBadgeOverlay(

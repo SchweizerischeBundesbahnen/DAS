@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:app/pages/journey/journey_screen/widgets/chevron_animation_wrapper.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:app/util/animation.dart';
 import 'package:app/widgets/stickyheader/sticky_header.dart';
@@ -231,7 +232,7 @@ class _DASTableState extends State<DASTable> {
       dataCellStyle: DASTableCellStyle(
         foregroundColor: isDarkTheme ? SBBColors.white : SBBColors.black,
         secondaryForegroundColor: ThemeUtil.getIconSecondaryColor(context),
-        textStyle: sbbTextStyle.romanStyle.large,
+        textStyle: context.textStyles.romanStyle.large,
       ),
       tableBorder: TableBorder(
         horizontalInside: BorderSide(width: 1, color: borderColor),
@@ -246,7 +247,7 @@ class _DASTableState extends State<DASTable> {
   DASTableHeaderThemeData _defaultHeaderThemeData(BuildContext context) {
     final borderColor = ThemeUtil.getColor(context, SBBColors.cloud, SBBColors.iron);
     return DASTableHeaderThemeData(
-      textStyle: sbbTextStyle.lightStyle.small,
+      textStyle: context.textStyles.lightStyle.small,
       border: Border(bottom: BorderSide(width: 2, color: borderColor)),
     );
   }
@@ -280,6 +281,9 @@ class _DASTableState extends State<DASTable> {
                   ? SizedBox.shrink()
                   : DefaultTextStyle(
                       style: textStyle.copyWith(color: foregroundColor),
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: .ellipsis,
                       child: IconTheme.merge(
                         data: IconThemeData(color: foregroundColor),
                         child: column.alignment != null
@@ -537,7 +541,7 @@ class _CellRowState extends State<_CellRow> {
                 color: cellStyle.backgroundColor,
               ),
               padding: _adjustPaddingToBorder(
-                cell.padding ?? column.padding ?? .all(SBBSpacing.xSmall),
+                _limitTopPadding(cell.padding ?? column.padding ?? .all(SBBSpacing.xSmall), row.maxCellTopPadding),
                 effectiveBorder,
               ),
               clipBehavior: cell.clipBehavior,
@@ -576,6 +580,11 @@ class _CellRowState extends State<_CellRow> {
       return (row.style ?? DASTableCellStyle()).copyWith(backgroundColor: chevronAnimationColor);
     }
     return row.style;
+  }
+
+  EdgeInsets _limitTopPadding(EdgeInsets padding, double? maxTopPadding) {
+    if (maxTopPadding == null || padding.top <= maxTopPadding) return padding;
+    return padding.copyWith(top: maxTopPadding);
   }
 
   EdgeInsets? _adjustPaddingToBorder(EdgeInsets? padding, BoxBorder? border) {

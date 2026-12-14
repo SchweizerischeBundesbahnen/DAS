@@ -1,6 +1,7 @@
 import 'package:app/i18n/i18n.dart';
 import 'package:app/pages/journey/brake_load_slip/widgets/brake_load_slip_replace_brake_series_button.dart';
 import 'package:app/theme/das_colors.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:app/widgets/assets.dart';
 import 'package:collection/collection.dart';
@@ -64,26 +65,26 @@ class BrakeLoadSlipHeaderBox extends StatelessWidget {
             formationRunChange.formationRun.trainCategoryCode ?? '',
             formationRunChange.formationRun.brakedWeightPercentage ?? '',
           ),
-          style: sbbTextStyle.boldStyle.medium,
+          style: context.textStyles.boldStyle.medium,
         ),
         Row(
           mainAxisSize: .min,
           children: [
             Text(
               context.l10n.p_brake_load_slip_header_subtitle,
-              style: sbbTextStyle.lightStyle.copyWith(color: subtitleColor),
+              style: context.textStyles.lightStyle.medium.copyWith(color: subtitleColor),
             ),
             Text(
               DateFormat('dd.MM.yyyy').format(formationRunChange.formationRun.inspectionDateTime),
               style: dateChanged
-                  ? sbbTextStyle.boldStyle.copyWith(color: subtitleColor)
-                  : sbbTextStyle.lightStyle.copyWith(color: subtitleColor),
+                  ? context.textStyles.boldStyle.medium.copyWith(color: subtitleColor)
+                  : context.textStyles.lightStyle.medium.copyWith(color: subtitleColor),
             ),
             Text(
               DateFormat(' HH:mm').format(formationRunChange.formationRun.inspectionDateTime),
               style: timeChanged
-                  ? sbbTextStyle.boldStyle.copyWith(color: subtitleColor)
-                  : sbbTextStyle.lightStyle.copyWith(color: subtitleColor),
+                  ? context.textStyles.boldStyle.medium.copyWith(color: subtitleColor)
+                  : context.textStyles.lightStyle.medium.copyWith(color: subtitleColor),
             ),
           ],
         ),
@@ -176,6 +177,7 @@ class BrakeLoadSlipHeaderBox extends StatelessWidget {
       child: Row(
         children: indicators.mapIndexed((index, element) {
           return _specialIndicatorElement(
+            context,
             element,
             isFirst: index == 0,
           );
@@ -184,7 +186,7 @@ class BrakeLoadSlipHeaderBox extends StatelessWidget {
     );
   }
 
-  Widget _specialIndicatorElement(_SpecialIndicator specialIndicator, {bool isFirst = false}) {
+  Widget _specialIndicatorElement(BuildContext context, _SpecialIndicator specialIndicator, {bool isFirst = false}) {
     return Expanded(
       child: Container(
         key: specialIndicator.key,
@@ -196,7 +198,7 @@ class BrakeLoadSlipHeaderBox extends StatelessWidget {
             SvgPicture.asset(specialIndicator.asset),
             Text(
               specialIndicator.text,
-              style: sbbTextStyle.lightStyle.small.copyWith(color: specialIndicator.textColor),
+              style: context.textStyles.lightStyle.small.copyWith(color: specialIndicator.textColor),
             ),
           ],
         ),

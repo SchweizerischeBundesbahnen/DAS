@@ -4,6 +4,7 @@ import 'package:app/pages/journey/journey_screen/view_model/checklist_departure_
 import 'package:app/pages/journey/journey_screen/view_model/customer_oriented_departure_view_model.dart';
 import 'package:app/pages/journey/journey_screen/view_model/model/checklist_departure_process_model.dart';
 import 'package:app/theme/das_colors.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:app/widgets/assets.dart';
 import 'package:material_ui/material_ui.dart';
@@ -91,11 +92,11 @@ class DepartureProcessDialog extends StatelessWidget {
           RichText(
             text: TextSpan(
               text: context.l10n.w_departure_process_next_stop,
-              style: SBBTextStyles.mediumLight.copyWith(color: SBBColors.white),
+              style: context.textStyles.lightStyle.medium.copyWith(color: SBBColors.white),
               children: [
                 TextSpan(
                   text: model.nextStop?.name ?? context.l10n.c_unknown,
-                  style: SBBTextStyles.mediumBold.copyWith(color: SBBColors.white),
+                  style: context.textStyles.boldStyle.medium.copyWith(color: SBBColors.white),
                 ),
               ],
             ),

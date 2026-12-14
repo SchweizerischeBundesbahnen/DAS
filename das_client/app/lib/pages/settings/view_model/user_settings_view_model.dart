@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:app/model/font_size.dart';
 import 'package:app/model/tour_system.dart';
 import 'package:app/pages/settings/view_model/model/user_settings_model.dart';
 import 'package:app/provider/local_key_value_store.dart';
@@ -41,6 +42,8 @@ class UserSettingsViewModel({
   Future<void> updateShowEctsExtendedSpeedSignals(bool value) =>
       _userSettings.set(.showEctsExtendedSpeedSignals, value);
 
+  Future<void> updateFontSize(FontSize fontSize) => _userSettings.set(.fontSize, fontSize.name);
+
   void dispose() {
     _userSettingsSubscription?.cancel();
     _rxModel.close();
@@ -59,6 +62,7 @@ class UserSettingsViewModel({
         showStationSignals: _userSettings.showStationSignals,
         showEctsConventionalSpeedSignals: _userSettings.showEctsConventionalSpeedSignals,
         showEctsExtendedSpeedSignals: _userSettings.showEctsExtendedSpeedSignals,
+        fontSize: _userSettings.fontSize,
       ),
     );
   }

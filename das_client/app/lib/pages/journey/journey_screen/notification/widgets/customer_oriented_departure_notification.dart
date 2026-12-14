@@ -3,6 +3,7 @@ import 'package:app/pages/journey/journey_screen/notification/widgets/animated_n
 import 'package:app/pages/journey/journey_screen/view_model/customer_oriented_departure_view_model.dart';
 import 'package:app/pages/journey/journey_screen/widgets/departure_process_dialog.dart';
 import 'package:app/theme/das_colors.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:app/widgets/assets.dart';
 import 'package:customer_oriented_departure/component.dart';
@@ -107,8 +108,8 @@ class _BaseNotification extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final resolvedTextStyle = ThemeUtil.isDarkMode(context)
-        ? sbbTextStyle.boldStyle.large.copyWith(color: SBBColors.black)
-        : sbbTextStyle.romanStyle.large.copyWith(color: SBBColors.black);
+        ? context.textStyles.boldStyle.large.copyWith(color: SBBColors.black)
+        : context.textStyles.romanStyle.large.copyWith(color: SBBColors.black);
 
     return SBBPromotionBox(
       title: Row(

@@ -85,6 +85,9 @@ class DASTableCellStyle {
   }
 
   /// Provides this style to [child] as [DefaultTextStyle], [IconTheme] and for lookups with [of].
+  ///
+  /// Cells have a fixed width and height, therefore texts are single lined and ellipsized if they overflow.
+  /// Texts can override this by setting [Text.maxLines], [Text.softWrap] and [Text.overflow] themselves.
   Widget apply({required Widget child}) {
     Widget result = child;
     if (foregroundColor != null) {
@@ -93,7 +96,13 @@ class DASTableCellStyle {
         child: result,
       );
     }
-    if (textStyle != null) result = DefaultTextStyle.merge(style: textStyle, child: result);
+    result = DefaultTextStyle.merge(
+      style: textStyle,
+      maxLines: 1,
+      softWrap: false,
+      overflow: .ellipsis,
+      child: result,
+    );
     return _DASTableCellStyleScope(style: this, child: result);
   }
 

@@ -21,6 +21,7 @@ import 'package:app/pages/journey/journey_screen/widgets/table/protection_sectio
 import 'package:app/pages/journey/journey_screen/widgets/table/signal_row.dart';
 import 'package:app/pages/journey/journey_screen/widgets/table/speed_change_row.dart';
 import 'package:app/pages/journey/view_model/journey_settings_view_model.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:app/widgets/accordion/accordion.dart';
 import 'package:app/widgets/table/das_table.dart';
@@ -186,6 +187,7 @@ class ReducedJourneyTable extends StatelessWidget {
             data: rowData as OperationalIndication,
             collapsedState: model.collapsedRows.stateOf(rowData),
             leftPadding: leftOffsetToInformationCell - Accordion.contentPadding,
+            textStyles: context.textStyles,
           );
         case .ruIndication:
           return BasicTextAccordionRow(
@@ -196,6 +198,7 @@ class ReducedJourneyTable extends StatelessWidget {
             config: journeyConfig,
             collapsedState: model.collapsedRows.stateOf(rowData),
             leftPadding: leftOffsetToInformationCell - Accordion.contentPadding,
+            textStyles: context.textStyles,
           );
         case .combinedFootNoteAndTextAnnotations:
           return CombinedFootNoteAndTextAnnotationsRow(
@@ -206,6 +209,7 @@ class ReducedJourneyTable extends StatelessWidget {
             footNoteState: model.collapsedRows.stateOf(rowData.footNote),
             textAnnotationStates: model.collapsedRows.whereContains(rowData.textAnnotations),
             leftPadding: leftOffsetToInformationCell - Accordion.contentPadding,
+            textStyles: context.textStyles,
           );
         default:
           _log.fine('Row type ${rowData.dataType} is not supported in reduced overview');

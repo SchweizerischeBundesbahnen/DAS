@@ -1,3 +1,4 @@
+import 'package:app/model/font_size.dart';
 import 'package:app/pages/settings/settings_page.dart';
 import 'package:app/widgets/company_selection/widgets/select_company_input.dart';
 import 'package:app/widgets/company_selection/widgets/select_company_modal.dart';
@@ -240,6 +241,51 @@ void main() {
     await disconnect(tester);
   });
 
+  testWidgets(
+    'settings_whenFontSizeBigSelected_thenShowsBigTextsAndAdvancesAutomatically|5cu7K02L0ObH99ufWNOW|tests:593',
+    (tester) async {
+      await IntegrationTestApp.start(tester);
+
+      // Navigate to settings page
+      await openDrawer(tester);
+      await tapElement(tester, find.text(l10n.w_navigation_drawer_settings_title));
+
+      final segmentedButtonFinder = find.byKey(SettingsPage.fontSizeSegmentedButtonKey);
+      await tester.ensureVisible(segmentedButtonFinder);
+      expect(tester.widget<SBBSegmentedButton<FontSize>>(segmentedButtonFinder).selected, FontSize.normal);
+
+      // select big font size
+      await tapElement(tester, find.byKey(SettingsPage.fontSizeSegmentKey(.big)));
+      expect(tester.widget<SBBSegmentedButton<FontSize>>(segmentedButtonFinder).selected, FontSize.big);
+
+      // Navigate back to fahrordnung page
+      await openDrawer(tester);
+      await tapElement(tester, find.text(l10n.w_navigation_drawer_journey_title));
+
+      await loadJourney(tester, trainNumber: 'T9');
+
+      // table header uses next bigger text size (small 14 -> medium 16)
+      expect(_fontSizeOf(tester, find.text(l10n.p_journey_table_kilometre_label)), SBBTextStyles.mediumFontSize);
+
+      // chevron positions correctly with unchanged row heights
+      expect(findChevronPositionAtRowWithText('Bern'), findsAny);
+      for (final location in ['B2', 'B3', 'Burgdorf']) {
+        await waitUntilExists(tester, findChevronPositionAtRowWithText(location));
+      }
+
+      await disconnect(tester);
+    },
+  );
+
+  testWidgets('settings_whenFontSizeNotChanged_thenShowsNormalTexts|JwBv8cFSerpjUrjYd5D4|tests:593', (tester) async {
+    await IntegrationTestApp.start(tester);
+    await loadJourney(tester, trainNumber: 'T9');
+
+    expect(_fontSizeOf(tester, find.text(l10n.p_journey_table_kilometre_label)), SBBTextStyles.smallFontSize);
+
+    await disconnect(tester);
+  });
+
   group('T45 nsp signals', () {
     testWidgets(
       'settings_whenStationSignalsToggled_thenHidesButKeepsEtcsStopSigns|VxFGyvH5oEItemAd3evQ|tests:1628,1484',
@@ -384,6 +430,11 @@ Future<void> _toggleSignalSwitch(WidgetTester tester, Key switchKey) async {
 
   await openDrawer(tester);
   await tapElement(tester, find.text(l10n.w_navigation_drawer_journey_title));
+}
+
+double? _fontSizeOf(WidgetTester tester, Finder textFinder) {
+  final richText = tester.widget<RichText>(find.descendant(of: textFinder.first, matching: find.byType(RichText)));
+  return richText.text.style?.fontSize;
 }
 
 Future<void> _confirmSelection(WidgetTester tester) async {

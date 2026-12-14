@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:app/i18n/i18n.dart';
 import 'package:app/pages/support/view_model/preload_view_model.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/util/format.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:preload/component.dart';
@@ -42,7 +43,7 @@ class PreloadStatusDisplay extends StatelessWidget {
                 mainAxisSize: .min,
                 spacing: SBBSpacing.xSmall,
                 children: [
-                  _progressBarRow(snapshot.data),
+                  _progressBarRow(context, snapshot.data),
                   _description(context, snapshot.data),
                 ],
               ),
@@ -68,7 +69,7 @@ class PreloadStatusDisplay extends StatelessWidget {
     );
   }
 
-  Widget _progressBarRow(PreloadDetails? preloadDetails) {
+  Widget _progressBarRow(BuildContext context, PreloadDetails? preloadDetails) {
     Widget? child;
     if (preloadDetails != null) {
       final minWidth = (preloadDetails.totalFilesCount * 0.025).ceil();
@@ -77,6 +78,7 @@ class PreloadStatusDisplay extends StatelessWidget {
         children: [
           if (preloadDetails.downloadedFilesCount > 0)
             _progressSegment(
+              context,
               preloadDetails.downloadedFilesCount,
               downloadedColor,
               minWidth: minWidth,
@@ -84,13 +86,14 @@ class PreloadStatusDisplay extends StatelessWidget {
             ),
           if (preloadDetails.initialFilesCount > 0)
             _progressSegment(
+              context,
               preloadDetails.initialFilesCount,
               initialColor,
               minWidth: minWidth,
               key: PreloadStatusDisplay.initialSegmentKey,
             ),
           if (preloadDetails.errorFilesCount > 0)
-            _progressSegment(preloadDetails.errorFilesCount, errorColor, minWidth: minWidth),
+            _progressSegment(context, preloadDetails.errorFilesCount, errorColor, minWidth: minWidth),
         ],
       );
     }
@@ -107,7 +110,7 @@ class PreloadStatusDisplay extends StatelessWidget {
     );
   }
 
-  Widget _progressSegment(int count, Color color, {required int minWidth, Key? key}) {
+  Widget _progressSegment(BuildContext context, int count, Color color, {required int minWidth, Key? key}) {
     return Expanded(
       key: key,
       flex: max(minWidth, count),
@@ -115,7 +118,7 @@ class PreloadStatusDisplay extends StatelessWidget {
         color: color,
         child: Align(
           alignment: .center,
-          child: Text(count.toString(), style: SBBTextStyles.smallLight.copyWith(color: SBBColors.white)),
+          child: Text(count.toString(), style: context.textStyles.lightStyle.small.copyWith(color: SBBColors.white)),
         ),
       ),
     );
@@ -137,19 +140,19 @@ class PreloadStatusDisplay extends StatelessWidget {
   Widget _legend(BuildContext context) {
     return Column(
       children: [
-        _legendItem(downloadedColor, context.l10n.w_preload_status_downloaded),
-        _legendItem(initialColor, context.l10n.w_preload_status_initial),
-        _legendItem(errorColor, context.l10n.w_preload_status_error),
+        _legendItem(context, downloadedColor, context.l10n.w_preload_status_downloaded),
+        _legendItem(context, initialColor, context.l10n.w_preload_status_initial),
+        _legendItem(context, errorColor, context.l10n.w_preload_status_error),
       ],
     );
   }
 
-  Widget _legendItem(Color color, String label) {
+  Widget _legendItem(BuildContext context, Color color, String label) {
     return Row(
       children: [
         Container(width: 15, height: 15, color: color),
         SizedBox(width: SBBSpacing.xSmall),
-        Text(label, style: SBBTextStyles.smallLight),
+        Text(label, style: context.textStyles.lightStyle.small),
       ],
     );
   }
@@ -157,19 +160,19 @@ class PreloadStatusDisplay extends StatelessWidget {
   Widget _metrics(BuildContext context, PreloadDetails? preloadDetails) {
     return Column(
       children: [
-        _labelValueItem(context.l10n.w_preload_status_metric_jp, preloadDetails?.metrics.jpCount.toString()),
-        _labelValueItem(context.l10n.w_preload_status_metric_sp, preloadDetails?.metrics.spCount.toString()),
-        _labelValueItem(context.l10n.w_preload_status_metric_tc, preloadDetails?.metrics.tcCount.toString()),
+        _labelValueItem(context, context.l10n.w_preload_status_metric_jp, preloadDetails?.metrics.jpCount.toString()),
+        _labelValueItem(context, context.l10n.w_preload_status_metric_sp, preloadDetails?.metrics.spCount.toString()),
+        _labelValueItem(context, context.l10n.w_preload_status_metric_tc, preloadDetails?.metrics.tcCount.toString()),
       ],
     );
   }
 
-  Widget _labelValueItem(String label, String? value) {
+  Widget _labelValueItem(BuildContext context, String label, String? value) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: SBBTextStyles.smallLight),
-        Text(value ?? '-', style: SBBTextStyles.smallLight),
+        Text(label, style: context.textStyles.lightStyle.small),
+        Text(value ?? '-', style: context.textStyles.lightStyle.small),
       ],
     );
   }
@@ -179,10 +182,15 @@ class PreloadStatusDisplay extends StatelessWidget {
       crossAxisAlignment: .start,
       children: [
         _labelValueItem(
+          context,
           context.l10n.w_preload_status_state_text,
           preloadDetails?.status.localizedText(context) ?? '-',
         ),
-        _labelValueItem(context.l10n.w_preload_status_last_update, Format.datetime(preloadDetails?.lastUpdated, '-')),
+        _labelValueItem(
+          context,
+          context.l10n.w_preload_status_last_update,
+          Format.datetime(preloadDetails?.lastUpdated, '-'),
+        ),
       ],
     );
   }

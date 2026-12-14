@@ -1,3 +1,4 @@
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/widgets/das_badge_overlay.dart';
 import 'package:app/widgets/das_circle_badge.dart';
 import 'package:app/widgets/table/das_table_cell.dart';
@@ -11,18 +12,20 @@ class SpeedDisplay extends StatelessWidget {
   static const Key circledSpeedKey = Key('graduatedSpeedCircled');
   static const Key squaredSpeedKey = Key('graduatedSpeedSquared');
 
-  SpeedDisplay({
+  const SpeedDisplay({
     this.hasAdditionalInformation = false,
     this.singleLine = false,
-    TextStyle? textStyle,
+    this.textStyle,
     this.speed,
     this.isNextStop = false,
     super.key,
-  }) : textStyle = textStyle ?? sbbTextStyle.romanStyle.large;
+  });
 
   final bool hasAdditionalInformation;
   final bool singleLine;
-  final TextStyle textStyle;
+
+  /// Defaults to roman large.
+  final TextStyle? textStyle;
   final Speed? speed;
   final bool isNextStop;
 
@@ -35,9 +38,10 @@ class SpeedDisplay extends StatelessWidget {
       badgeOffset: _badgeOffset(speed!),
       badge: DASCircleBadge(color: isNextStop ? SBBColors.sky : null),
       child: switch (speed!) {
-        final SummarizedCurvesSpeed _ => _visualizedSpeeds(speeds: speed!),
+        final SummarizedCurvesSpeed _ => _visualizedSpeeds(context, speeds: speed!),
         final IncomingOutgoingSpeed s => singleLine ? _rowSpeed(context, s) : _columnSpeed(context, s),
-        final GraduatedSpeed _ || final SingleSpeed _ => _visualizedSpeeds(key: incomingSpeedsKey, speeds: speed!),
+        final GraduatedSpeed _ ||
+        final SingleSpeed _ => _visualizedSpeeds(context, key: incomingSpeedsKey, speeds: speed!),
       },
     );
   }
@@ -47,12 +51,12 @@ class SpeedDisplay extends StatelessWidget {
       mainAxisSize: .min,
       crossAxisAlignment: .center,
       children: [
-        _visualizedSpeeds(key: incomingSpeedsKey, speeds: ioSpeed.incoming),
+        _visualizedSpeeds(context, key: incomingSpeedsKey, speeds: ioSpeed.incoming),
         Text(
           ' / ',
-          style: _textStyle,
+          style: _textStyle(context),
         ),
-        _visualizedSpeeds(key: outgoingSpeedsKey, speeds: ioSpeed.outgoing),
+        _visualizedSpeeds(context, key: outgoingSpeedsKey, speeds: ioSpeed.outgoing),
       ],
     );
   }
@@ -61,17 +65,17 @@ class SpeedDisplay extends StatelessWidget {
     return Column(
       mainAxisSize: .min,
       children: [
-        _visualizedSpeeds(key: incomingSpeedsKey, speeds: ioSpeed.incoming),
+        _visualizedSpeeds(context, key: incomingSpeedsKey, speeds: ioSpeed.incoming),
         Padding(
           padding: const .symmetric(vertical: 2.0),
           child: Divider(color: isNextStop ? SBBColors.white : Theme.of(context).colorScheme.onSurface, height: 1.0),
         ),
-        _visualizedSpeeds(key: outgoingSpeedsKey, speeds: ioSpeed.outgoing),
+        _visualizedSpeeds(context, key: outgoingSpeedsKey, speeds: ioSpeed.outgoing),
       ],
     );
   }
 
-  Widget _visualizedSpeeds({required Speed speeds, Key? key}) {
+  Widget _visualizedSpeeds(BuildContext context, {required Speed speeds, Key? key}) {
     final List<SingleSpeed> singleSpeeds = switch (speeds) {
       final SummarizedCurvesSpeed sc => sc.speeds,
       final GraduatedSpeed g => g.speeds,
@@ -85,7 +89,7 @@ class SpeedDisplay extends StatelessWidget {
         children: singleSpeeds
             .map((speed) => _speedText(speed))
             .withDivider(
-              Text('-', style: _textStyle),
+              Text('-', style: _textStyle(context)),
             )
             .toList(),
       );
@@ -93,7 +97,7 @@ class SpeedDisplay extends StatelessWidget {
     return Text(
       key: key,
       singleSpeeds.toJoinedString(),
-      style: _textStyle,
+      style: _textStyle(context),
     );
   }
 
@@ -112,7 +116,7 @@ class SpeedDisplay extends StatelessWidget {
               : null,
           child: Text(
             speed.value,
-            style: _textStyle.copyWith(height: 0),
+            style: _textStyle(context).copyWith(height: 0),
           ),
         );
       },
@@ -125,7 +129,10 @@ class SpeedDisplay extends StatelessWidget {
     final GraduatedSpeed _ || final SingleSpeed _ => const Offset(0, -SBBSpacing.xSmall),
   };
 
-  TextStyle get _textStyle => isNextStop ? textStyle.copyWith(color: SBBColors.white) : textStyle;
+  TextStyle _textStyle(BuildContext context) {
+    final style = textStyle ?? context.textStyles.romanStyle.large;
+    return isNextStop ? style.copyWith(color: SBBColors.white) : style;
+  }
 }
 
 extension _SpeedIterableX on List<SingleSpeed> {

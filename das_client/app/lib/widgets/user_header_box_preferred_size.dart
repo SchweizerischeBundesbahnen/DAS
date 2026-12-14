@@ -8,13 +8,14 @@ import 'package:sbb_design_system_mobile/sbb_design_system_mobile.dart';
 /// [SBBHeaderBoxPreferredSize] showing the currently logged in user.
 /// TODO: refactor with https://github.com/SchweizerischeBundesbahnen/design_system_flutter/issues/755
 class UserHeaderBoxPreferredSize extends StatelessWidget implements PreferredSizeWidget {
-  UserHeaderBoxPreferredSize({required this.textScaler, super.key});
+  UserHeaderBoxPreferredSize({required this.textScaler, required this.baseStyle, super.key});
 
   static const _textPadding = 2.0;
 
-  static final _sizingStyle = SBBHeaderBoxStyle.$default(
-    baseStyle: SBBBaseStyle.$default(brightness: .light, themeContext: .sbb),
-  );
+  /// The base style of the current theme, used to size the header for the current text styles.
+  final SBBBaseStyle baseStyle;
+
+  late final _sizingStyle = SBBHeaderBoxStyle.$default(baseStyle: baseStyle);
 
   final TextScaler textScaler;
 

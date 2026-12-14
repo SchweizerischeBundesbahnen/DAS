@@ -8,6 +8,7 @@ import 'package:app/pages/journey/journey_screen/widgets/table/cells/route_cell_
 import 'package:app/pages/journey/journey_screen/widgets/table/cells/service_point_information_cell_title.dart';
 import 'package:app/pages/journey/journey_screen/widgets/table/cells/time_cell_body.dart';
 import 'package:app/pages/journey/journey_screen/widgets/table/service_point_row.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:app/widgets/table/das_table_cell.dart';
 import 'package:material_ui/material_ui.dart';
@@ -116,7 +117,7 @@ class ReducedServicePointRow extends ServicePointRow {
 
     return Text(
       _routeVariant.localizedName(context),
-      style: sbbTextStyle.romanStyle.medium,
+      style: context.textStyles.romanStyle.medium,
     );
   }
 

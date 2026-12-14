@@ -1,5 +1,6 @@
 import 'package:app/i18n/i18n.dart';
 import 'package:app/theme/das_colors.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:app/widgets/assets.dart';
 import 'package:app/widgets/das_badge_overlay.dart';
@@ -66,7 +67,7 @@ class BrakeLoadSlipSpecialRestrictions extends StatelessWidget {
       context.l10n.p_brake_load_slip_special_restrictions_title,
       maxLines: 3,
       overflow: TextOverflow.ellipsis,
-      style: sbbTextStyle.boldStyle,
+      style: context.textStyles.boldStyle.medium,
     );
 
     return showChangeIndicator && _hasChange()

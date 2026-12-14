@@ -1,4 +1,6 @@
 import 'package:app/i18n/i18n.dart';
+import 'package:app/theme/das_text_styles.dart';
+import 'package:app/theme/das_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sbb_design_system_mobile/sbb_design_system_mobile.dart';
 
@@ -14,7 +16,7 @@ class GlobalErrorWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      theme: SBBTheme.light(themeContext: .safety),
+      theme: DASTheme.light(),
       localizationsDelegates: localizationDelegates,
       supportedLocales: supportedLocales,
       localeResolutionCallback: defaultLocale,
@@ -58,7 +60,7 @@ Future<void> _showErrorDetailsModalSheet(BuildContext context, FlutterErrorDetai
       child: Container(
         padding: .all(SBBSpacing.medium),
         width: double.maxFinite,
-        child: Text(errorDetails, style: sbbTextStyle.lightStyle.small),
+        child: Text(errorDetails, style: context.textStyles.lightStyle.small),
       ),
     ),
   );

@@ -2,6 +2,7 @@ import 'package:app/i18n/i18n.dart';
 import 'package:app/pages/journey/journey_screen/header/view_model/chronograph_view_model.dart';
 import 'package:app/pages/journey/journey_screen/view_model/departure_process_warning_view_model.dart';
 import 'package:app/pages/journey/journey_screen/view_model/model/delay_model.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -72,14 +73,14 @@ class ChronographHeaderBox extends StatelessWidget {
   }
 
   TextStyle _resolvedDelayStyle(DelayModel? model, BuildContext context) => switch (model) {
-    final Stale _ => sbbTextStyle.romanStyle.xLarge.copyWith(
+    final Stale _ => context.textStyles.romanStyle.xLarge.copyWith(
       color: ThemeUtil.getColor(
         context,
         SBBColors.graphite,
         SBBColors.white,
       ),
     ),
-    final Visible _ || final Hidden _ || final PlannedTimeDeviation _ || null => sbbTextStyle.lightStyle.xLarge,
+    final Visible _ || final Hidden _ || final PlannedTimeDeviation _ || null => context.textStyles.lightStyle.xLarge,
   };
 
   Widget _currentTime(BuildContext context) {
@@ -92,7 +93,7 @@ class ChronographHeaderBox extends StatelessWidget {
 
         return Padding(
           padding: const .all(SBBSpacing.xSmall),
-          child: Text(snapshot.requireData, key: currentTimeTextKey, style: sbbTextStyle.boldStyle.xLarge),
+          child: Text(snapshot.requireData, key: currentTimeTextKey, style: context.textStyles.boldStyle.xLarge),
         );
       },
     );
@@ -106,7 +107,7 @@ class ChronographHeaderBox extends StatelessWidget {
         child: Text(
           context.l10n.w_chronograph_no_authorisation_warning,
           maxLines: 2,
-          style: SBBTextStyles.largeBold.copyWith(color: SBBColors.white),
+          style: context.textStyles.boldStyle.large.copyWith(color: SBBColors.white),
           textAlign: .center,
         ),
       ),

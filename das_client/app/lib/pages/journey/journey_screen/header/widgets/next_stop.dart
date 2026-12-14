@@ -1,6 +1,7 @@
 import 'package:app/i18n/i18n.dart';
 import 'package:app/pages/journey/journey_screen/reduced_overview/reduced_overview_modal_sheet.dart';
 import 'package:app/pages/journey/journey_screen/view_model/journey_position_view_model.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:app/widgets/assets.dart';
 import 'package:flutter/widgets.dart';
@@ -46,7 +47,7 @@ class NextStop extends StatelessWidget {
           padding: const .only(left: SBBSpacing.xSmall),
           child: Text(
             displayedStop?.name ?? context.l10n.c_unknown,
-            style: sbbTextStyle.boldStyle.xxLarge,
+            style: context.textStyles.boldStyle.xxLarge,
             overflow: .ellipsis,
           ),
         );

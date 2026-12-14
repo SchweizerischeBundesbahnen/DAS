@@ -1,9 +1,11 @@
 import 'package:app/di/di.dart';
 import 'package:app/i18n/i18n.dart';
+import 'package:app/model/font_size.dart';
 import 'package:app/nav/das_navigation_drawer.dart';
 import 'package:app/pages/settings/view_model/user_settings_view_model.dart';
 import 'package:app/pages/settings/widgets/company_setting.dart';
 import 'package:app/pages/settings/widgets/decisive_gradient_setting.dart';
+import 'package:app/pages/settings/widgets/font_size_setting.dart';
 import 'package:app/pages/settings/widgets/signal_settings.dart';
 import 'package:app/pages/settings/widgets/user_tour_system_selection.dart';
 import 'package:app/widgets/user_header_box_preferred_size.dart';
@@ -18,6 +20,9 @@ class SettingsPage extends StatelessWidget implements AutoRouteWrapper {
   static const Key stationSignalSwitchKey = Key('stationSignalSwitch');
   static const Key ectsConventionalSpeedSignalSwitchKey = Key('ectsConventionalSpeedSignalSwitch');
   static const Key ectsExtendedSpeedSignalSwitchKey = Key('ectsExtendedSpeedSignalSwitch');
+  static const Key fontSizeSegmentedButtonKey = Key('fontSizeSegmentedButton');
+
+  static Key fontSizeSegmentKey(FontSize fontSize) => Key('fontSizeSegment_${fontSize.name}');
 
   const SettingsPage({super.key});
 
@@ -42,7 +47,10 @@ class SettingsPage extends StatelessWidget implements AutoRouteWrapper {
   SBBHeaderSmall _appBar(BuildContext context) => SBBHeaderSmall(
     titleText: context.l10n.p_settings_page_title,
     actions: const [], // removes SBB logo
-    bottom: UserHeaderBoxPreferredSize(textScaler: MediaQuery.textScalerOf(context)),
+    bottom: UserHeaderBoxPreferredSize(
+      textScaler: MediaQuery.textScalerOf(context),
+      baseStyle: Theme.of(context).sbbBaseStyle,
+    ),
   );
 
   Widget _body(BuildContext context) {
@@ -59,6 +67,7 @@ class SettingsPage extends StatelessWidget implements AutoRouteWrapper {
             TourSystemSetting(),
             DecisiveGradientSetting(),
             SignalSettings(),
+            FontSizeSetting(),
           ],
         ),
       ),

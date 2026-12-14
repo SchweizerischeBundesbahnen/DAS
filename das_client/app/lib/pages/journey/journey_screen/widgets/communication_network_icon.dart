@@ -1,3 +1,4 @@
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sbb_design_system_mobile/sbb_design_system_mobile.dart';
@@ -24,7 +25,7 @@ class CommunicationNetworkIcon extends StatelessWidget {
         borderRadius: BorderRadius.circular(SBBSpacing.medium),
       ),
       padding: .symmetric(horizontal: 15.0),
-      child: Text(isGsmP ? 'P' : 'R', style: sbbTextStyle.romanStyle.large),
+      child: Text(isGsmP ? 'P' : 'R', style: context.textStyles.romanStyle.large),
     );
   }
 }

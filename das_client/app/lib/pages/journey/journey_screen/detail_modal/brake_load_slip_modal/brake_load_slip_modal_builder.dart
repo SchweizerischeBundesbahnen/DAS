@@ -3,6 +3,7 @@ import 'package:app/nav/app_router.dart';
 import 'package:app/pages/journey/brake_load_slip/brake_load_slip_view_model.dart';
 import 'package:app/pages/journey/brake_load_slip/widgets/brake_load_slip_special_restrictions.dart';
 import 'package:app/pages/journey/journey_screen/detail_modal/brake_load_slip_modal/brake_load_slip_modal_overview.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:app/widgets/modal_sheet/das_modal_sheet.dart';
 import 'package:auto_route/auto_route.dart';
@@ -22,7 +23,7 @@ class BrakeLoadSlipModalBuilder extends DASModalSheetBuilder {
     return Text(
       key: headerKey,
       context.l10n.w_brake_load_slip_modal_title,
-      style: sbbTextStyle.romanStyle.large,
+      style: context.textStyles.romanStyle.large,
     );
   }
 

@@ -18,6 +18,7 @@ import 'package:app/pages/journey/journey_screen/widgets/table/service_point_row
 import 'package:app/pages/journey/journey_validation/multi_line_speed_cell_body.dart';
 import 'package:app/pages/journey/journey_validation/validation_mode_view_model.dart';
 import 'package:app/theme/das_colors.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:app/widgets/speed_display.dart';
 import 'package:app/widgets/table/das_table_cell.dart';
@@ -34,6 +35,9 @@ import 'package:sfera/component.dart';
 
 class CellRowBuilder<T extends JourneyPoint> extends DASTableRowBuilder<T> {
   static const double rowHeight = 44.0;
+
+  /// Maximum top padding of the cells of rows with [rowHeight] for [FontSize.big].
+  static const double bigFontSizeMaxCellTopPadding = SBBSpacing.xxSmall;
 
   CellRowBuilder({
     required this.metadata,
@@ -100,7 +104,14 @@ class CellRowBuilder<T extends JourneyPoint> extends DASTableRowBuilder<T> {
         ColumnDefinition.gradientDownhill.index: _withStyle(gradientDownhillCell(context), asrStyle),
       },
       markAsDeleted: data.isDeleted,
+      maxCellTopPadding: _maxCellTopPadding(context),
     );
+  }
+
+  /// Reduces the top padding of standard rows for [FontSize.big] to fit the bigger line height into [rowHeight].
+  double? _maxCellTopPadding(BuildContext context) {
+    final isBigFontSize = context.textStyles.fontSize == .big;
+    return isBigFontSize && height == rowHeight ? bigFontSizeMaxCellTopPadding : null;
   }
 
   DASTableCell kilometreCell(BuildContext context) {

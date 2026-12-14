@@ -4,6 +4,7 @@ import 'package:app/pages/journey/journey_screen/widgets/table/combined_foot_not
 import 'package:app/pages/journey/journey_screen/widgets/table/foot_note_accordion.dart';
 import 'package:app/pages/journey/journey_screen/widgets/table/foot_note_row.dart';
 import 'package:app/pages/journey/journey_screen/widgets/table/widget_row_builder.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,6 +19,7 @@ class CombinedFootNoteAndTextAnnotationsRow extends WidgetRowBuilder<CombinedFoo
     required super.data,
     required this.footNoteState,
     required this.textAnnotationStates,
+    required DASTextStyles textStyles,
     super.key,
     super.config,
     this.leftPadding = 0,
@@ -30,6 +32,7 @@ class CombinedFootNoteAndTextAnnotationsRow extends WidgetRowBuilder<CombinedFoo
                      annotation,
                      collapsedState: textAnnotationStates.stateOf(annotation),
                      leftPadding: leftPadding,
+                     textStyles: textStyles,
                      isLastElement: data.textAnnotations.last == annotation && data.footNote == null,
                    ),
                  )
@@ -40,6 +43,7 @@ class CombinedFootNoteAndTextAnnotationsRow extends WidgetRowBuilder<CombinedFoo
                      isExpanded: footNoteState != .collapsed,
                      addTopMargin: false,
                      leftPadding: leftPadding,
+                     textStyles: textStyles,
                    )
                  : 0),
        );

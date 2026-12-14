@@ -1,4 +1,5 @@
 import 'package:app/i18n/i18n.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:app/widgets/das_badge_overlay.dart';
 import 'package:app/widgets/das_circle_badge.dart';
@@ -24,8 +25,8 @@ class BrakeLoadSlipTrainDetailsTable extends StatelessWidget {
       columnSpacing: SBBSpacing.medium,
       horizontalMargin: SBBSpacing.xSmall,
       dividerThickness: 1,
-      headingTextStyle: sbbTextStyle.lightStyle.small,
-      dataTextStyle: sbbTextStyle.romanStyle.small,
+      headingTextStyle: context.textStyles.lightStyle.small,
+      dataTextStyle: context.textStyles.romanStyle.small,
       columns: [
         DataColumn(
           label: Text(''),
@@ -120,7 +121,7 @@ class BrakeLoadSlipTrainDetailsTable extends StatelessWidget {
     return DataRow(
       cells: [
         DataCell(
-          Text(label, style: sbbTextStyle.romanStyle.medium),
+          Text(label, style: context.textStyles.romanStyle.medium),
         ),
         DataCell(
           Align(
@@ -145,7 +146,7 @@ class BrakeLoadSlipTrainDetailsTable extends StatelessWidget {
   }
 
   Widget _wrappedText(String? text, bool hasChange, bool padRight, BuildContext context) {
-    final finalStyle = hasChange ? sbbTextStyle.boldStyle : sbbTextStyle.romanStyle;
+    final finalStyle = hasChange ? context.textStyles.boldStyle.medium : context.textStyles.romanStyle.medium;
     const rightPadding = EdgeInsets.only(right: SBBSpacing.small);
     Widget child = Text(text ?? '', style: finalStyle);
 

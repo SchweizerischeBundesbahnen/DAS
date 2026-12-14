@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:app/brightness/brightness_manager.dart';
 import 'package:app/di/di.dart';
 import 'package:app/i18n/i18n.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/util/app_lifecycle_view_model.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sbb_design_system_mobile/sbb_design_system_mobile.dart';
@@ -59,7 +60,7 @@ class _BrightnessModalSheetState extends State<BrightnessModalSheet> {
       children: [
         Text(
           context.l10n.w_modal_sheet_permission_brightness,
-          style: sbbTextStyle.romanStyle.medium,
+          style: context.textStyles.romanStyle.medium,
         ),
         SBBPrimaryButton(
           labelText: context.l10n.w_modal_sheet_button_grant_permission,

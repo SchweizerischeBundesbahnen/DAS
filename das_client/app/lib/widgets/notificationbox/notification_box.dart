@@ -1,3 +1,4 @@
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sbb_design_system_mobile/sbb_design_system_mobile.dart';
@@ -8,7 +9,7 @@ class NotificationBox extends StatelessWidget {
   const NotificationBox({
     required this.style,
     required this.title,
-    this.titleTextStyle = SBBTextStyles.largeBold,
+    this.titleTextStyle,
     this.action,
     this.text,
     this.customIcon,
@@ -17,6 +18,8 @@ class NotificationBox extends StatelessWidget {
 
   final NotificationBoxStyle style;
   final String title;
+
+  /// Defaults to bold large.
   final TextStyle? titleTextStyle;
   final Widget? action;
   final String? text;
@@ -61,11 +64,11 @@ class NotificationBox extends StatelessWidget {
               customIcon ?? style.icon,
               color: ThemeUtil.getColor(context, style.iconColor, style.iconColorDark),
             ),
-            Expanded(child: Text(title, style: titleTextStyle)),
+            Expanded(child: Text(title, style: titleTextStyle ?? context.textStyles.boldStyle.large)),
             ?action,
           ],
         ),
-        if (text != null) Text(text!, style: sbbTextStyle.lightStyle.medium),
+        if (text != null) Text(text!, style: context.textStyles.lightStyle.medium),
       ],
     );
   }

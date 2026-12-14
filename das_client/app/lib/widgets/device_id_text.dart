@@ -1,3 +1,4 @@
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/util/device_id_info.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -27,8 +28,8 @@ class DeviceIdText extends StatelessWidget {
             mainAxisSize: .min,
             crossAxisAlignment: .start,
             children: [
-              Text('Device Id', style: sbbTextStyle.lightStyle.xSmall.copyWith(color: color)),
-              SelectableText(deviceId, style: sbbTextStyle.boldStyle.small.copyWith(color: color)),
+              Text('Device Id', style: context.textStyles.lightStyle.xSmall.copyWith(color: color)),
+              SelectableText(deviceId, style: context.textStyles.boldStyle.small.copyWith(color: color)),
             ],
           ),
         );

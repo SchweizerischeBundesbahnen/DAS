@@ -2,6 +2,7 @@ import 'package:app/extension/single_speed_extension.dart';
 import 'package:app/pages/journey/journey_screen/view_model/line_speed_view_model.dart';
 import 'package:app/pages/journey/journey_screen/widgets/table/cells/show_speed_behaviour.dart';
 import 'package:app/theme/das_colors.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:app/widgets/table/das_table_cell.dart';
 import 'package:app/widgets/table/das_table_theme.dart';
@@ -46,7 +47,7 @@ class AdvisedSpeedCellBody extends StatelessWidget {
     return Text(
       resolvedSpeed?.value ?? '',
       key: advisedSpeed.isDIST ? advisedSpeedDistKey : nonEmptyKey,
-      style: sbbTextStyle.boldStyle.large.copyWith(color: resolvedTextColor),
+      style: context.textStyles.boldStyle.large.copyWith(color: resolvedTextColor),
     );
   }
 

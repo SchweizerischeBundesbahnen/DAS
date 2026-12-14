@@ -1,6 +1,7 @@
 import 'package:app/extension/arrival_departure_time_extension.dart';
 import 'package:app/pages/journey/journey_screen/view_model/arrival_departure_time_view_model.dart';
 import 'package:app/pages/journey/journey_screen/widgets/table/service_point_row.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:app/widgets/assets.dart';
 import 'package:app/widgets/table/das_table_cell.dart';
@@ -54,8 +55,8 @@ class TimeCellBody extends StatelessWidget {
 
         final isArrivalBold = departureTime.isEmpty && !showOperationalTime;
         final departureStyle = formattedTimes.isDepartureBold
-            ? sbbTextStyle.boldStyle.large
-            : sbbTextStyle.romanStyle.large;
+            ? context.textStyles.boldStyle.large
+            : context.textStyles.romanStyle.large;
 
         final timeTexts = Text.rich(
           key: timeCellKey,
@@ -63,7 +64,7 @@ class TimeCellBody extends StatelessWidget {
             children: [
               TextSpan(
                 text: arrivalTime,
-                style: isArrivalBold ? sbbTextStyle.boldStyle.large : sbbTextStyle.romanStyle.large,
+                style: isArrivalBold ? context.textStyles.boldStyle.large : context.textStyles.romanStyle.large,
               ),
               TextSpan(
                 text: departureTime,

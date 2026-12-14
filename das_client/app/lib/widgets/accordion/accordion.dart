@@ -1,3 +1,4 @@
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/util/device_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sbb_design_system_mobile/sbb_design_system_mobile.dart';
@@ -13,8 +14,14 @@ typedef AccordionToggleCallback = void Function();
 class Accordion extends StatelessWidget {
   static const Key collapsedKey = Key('accordionCollapsed');
   static const Key expandedKey = Key('accordionExpanded');
-  static const double defaultCollapsedHeight = _headerFontSize + 2 * _collapsedVerticalPadding;
-  static const double defaultExpandedHeight = _headerFontSize + 2 * _expandedVerticalPadding + _headerContentSpacing;
+
+  /// Height of a collapsed accordion with the header text style of [textStyles].
+  static double collapsedHeight(DASTextStyles textStyles) =>
+      _headerLineHeight(textStyles) + 2 * _collapsedVerticalPadding;
+
+  /// Height of an expanded accordion without its body with the header text style of [textStyles].
+  static double expandedHeight(DASTextStyles textStyles) =>
+      _headerLineHeight(textStyles) + 2 * _expandedVerticalPadding + _headerContentSpacing;
 
   /// padding added on right and left of content to align with header title
   static const double contentPadding = _contentRowSpacing + _contentIconSize;
@@ -26,11 +33,17 @@ class Accordion extends StatelessWidget {
     return DeviceScreen.width - 2 * _horizontalPadding - iconsPadding - otherSpacing;
   }
 
+  static TextStyle _headerTextStyle(DASTextStyles textStyles) => textStyles.boldStyle.large;
+
+  static double _headerLineHeight(DASTextStyles textStyles) {
+    final style = _headerTextStyle(textStyles);
+    return style.fontSize! * style.height!;
+  }
+
   static const double _contentRowSpacing = SBBSpacing.xSmall;
   static const double _contentIconSize = 20.0;
   static const double _chevronIconSize = 24.0;
   static const double _horizontalPadding = SBBSpacing.xSmall;
-  static const double _headerFontSize = 24.0; // Large Bold
   static const double _expandedVerticalPadding = SBBSpacing.medium;
   static const double _collapsedVerticalPadding = SBBSpacing.xxSmall;
   static const double _headerContentSpacing = SBBSpacing.xSmall;
@@ -90,7 +103,7 @@ class Accordion extends StatelessWidget {
         child: Column(
           crossAxisAlignment: .start,
           children: [
-            _header(),
+            _header(context),
             isExpanded
                 ? Padding(
                     padding: const EdgeInsets.symmetric(
@@ -105,7 +118,7 @@ class Accordion extends StatelessWidget {
     );
   }
 
-  Widget _header() {
+  Widget _header(BuildContext context) {
     return Row(
       spacing: _contentRowSpacing,
       children: [
@@ -113,7 +126,7 @@ class Accordion extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: sbbTextStyle.boldStyle.large,
+            style: _headerTextStyle(context.textStyles),
             maxLines: 1,
             overflow: .ellipsis,
           ),

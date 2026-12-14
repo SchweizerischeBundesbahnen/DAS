@@ -8,6 +8,7 @@ import 'package:app/pages/journey/journey_validation/validation_mode_view_model.
 import 'package:app/pages/login/login_model.dart';
 import 'package:app/pages/login/login_view_model.dart';
 import 'package:app/pages/login/widgets/login_button.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:app/util/device_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -122,11 +123,11 @@ class _LoginDraggableBottomSheetState extends State<LoginDraggableBottomSheet> {
         RichText(
           text: TextSpan(
             text: 'App Flavor: ',
-            style: sbbTextStyle.lightStyle.small.copyWith(color: SBBColors.granite),
+            style: context.textStyles.lightStyle.small.copyWith(color: SBBColors.granite),
             children: [
               TextSpan(
                 text: flavor.displayName,
-                style: sbbTextStyle.boldStyle.small.copyWith(color: SBBColors.granite),
+                style: context.textStyles.boldStyle.small.copyWith(color: SBBColors.granite),
               ),
             ],
           ),
@@ -135,11 +136,11 @@ class _LoginDraggableBottomSheetState extends State<LoginDraggableBottomSheet> {
         RichText(
           text: TextSpan(
             text: 'App Version: ',
-            style: sbbTextStyle.lightStyle.small.copyWith(color: SBBColors.granite),
+            style: context.textStyles.lightStyle.small.copyWith(color: SBBColors.granite),
             children: [
               TextSpan(
                 text: '${_appInfo.version}+${_appInfo.buildNumber}',
-                style: sbbTextStyle.boldStyle.small.copyWith(color: SBBColors.granite),
+                style: context.textStyles.boldStyle.small.copyWith(color: SBBColors.granite),
               ),
             ],
           ),
@@ -175,7 +176,7 @@ class _LoginDraggableBottomSheetState extends State<LoginDraggableBottomSheet> {
             mainAxisSize: .min,
             spacing: SBBSpacing.xSmall,
             children: [
-              Text(context.l10n.p_login_bottom_sheet_title, style: sbbTextStyle.boldStyle.xLarge),
+              Text(context.l10n.p_login_bottom_sheet_title, style: context.textStyles.boldStyle.xLarge),
               Text(context.l10n.p_login_bottom_sheet_subtitle),
             ],
           ),
@@ -187,7 +188,7 @@ class _LoginDraggableBottomSheetState extends State<LoginDraggableBottomSheet> {
                 color: ThemeUtil.getColor(context, SBBColors.error, SBBColors.errorDark),
               ),
               SizedBox(width: SBBSpacing.xSmall),
-              Text(context.l10n.p_login_bottom_sheet_title_failed, style: sbbTextStyle.boldStyle.xLarge),
+              Text(context.l10n.p_login_bottom_sheet_title_failed, style: context.textStyles.boldStyle.xLarge),
             ],
           ),
         };

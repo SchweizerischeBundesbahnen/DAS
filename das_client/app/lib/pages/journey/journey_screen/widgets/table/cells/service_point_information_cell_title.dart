@@ -1,3 +1,4 @@
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/util/animation.dart';
 import 'package:app/widgets/das_badge_overlay.dart';
 import 'package:app/widgets/modification_icon.dart';
@@ -53,8 +54,8 @@ class ServicePointInformationCellTitle extends StatelessWidget {
 
     return DefaultTextStyle.merge(
       style: isStation
-          ? sbbTextStyle.boldStyle.xLarge.copyWith(color: foregroundColor)
-          : sbbTextStyle.lightStyle.xLarge.italic.copyWith(color: foregroundColor),
+          ? context.textStyles.boldStyle.xLarge.copyWith(color: foregroundColor)
+          : context.textStyles.lightStyle.xLarge.italic.copyWith(color: foregroundColor),
       child: AnimatedSwitcher(
         duration: DASAnimation.longDuration,
         child: Row(

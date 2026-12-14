@@ -1,3 +1,4 @@
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:app/widgets/assets.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,7 +41,7 @@ class BrakeSeriesSelectionButton extends StatelessWidget {
             child: Center(
               child: Text(
                 label,
-                style: sbbTextStyle.boldStyle.medium.copyWith(color: labelColor),
+                style: context.textStyles.boldStyle.medium.copyWith(color: labelColor),
               ),
             ),
           ),

@@ -3,6 +3,7 @@ import 'package:app/i18n/i18n.dart';
 import 'package:app/launcher/launcher.dart';
 import 'package:app/nav/app_router.dart';
 import 'package:app/pages/journey/view_model/journey_navigation_view_model.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:app/widgets/app_version_text.dart';
 import 'package:app/widgets/device_id_text.dart';
@@ -35,7 +36,7 @@ class const DASNavigationDrawer({super.key}) extends StatelessWidget {
                     leading: _inactiveIcon(SBBIcons.switzerland_route_small),
                     title: Text(
                       context.l10n.w_navigation_drawer_tour_system_title,
-                      style: sbbTextStyle.lightStyle.medium,
+                      style: context.textStyles.lightStyle.medium,
                     ),
                     onTap: () => launcher.launchTourSystem(),
                   ),
@@ -76,7 +77,10 @@ class const DASNavigationDrawer({super.key}) extends StatelessWidget {
 
     return ListTile(
       leading: isActiveRoute ? _activeIcon(icon) : _inactiveIcon(icon),
-      title: Text(title, style: isActiveRoute ? sbbTextStyle.boldStyle.medium : sbbTextStyle.lightStyle.medium),
+      title: Text(
+        title,
+        style: isActiveRoute ? context.textStyles.boldStyle.medium : context.textStyles.lightStyle.medium,
+      ),
       onTap: () {
         Navigator.pop(context);
         context.router.replace(route);

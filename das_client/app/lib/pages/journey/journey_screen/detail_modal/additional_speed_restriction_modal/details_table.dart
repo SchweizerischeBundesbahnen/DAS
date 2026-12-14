@@ -1,3 +1,4 @@
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,13 +7,13 @@ import 'package:sbb_design_system_mobile/sbb_design_system_mobile.dart';
 class DetailsTable extends StatelessWidget {
   static const Key detailsTableKey = Key('detailsTable');
 
-  DetailsTable({required this.data, super.key}) : _maxTitleWidth = _calculateMaxTextWidth(data.keys);
+  const DetailsTable({required this.data, super.key});
 
   final Map<String, String?> data;
-  final double _maxTitleWidth;
 
   @override
   Widget build(BuildContext context) {
+    final maxTitleWidth = _calculateMaxTextWidth(data.keys, context.textStyles.boldStyle.medium);
     return Container(
       key: detailsTableKey,
       padding: .symmetric(horizontal: SBBSpacing.medium),
@@ -23,13 +24,22 @@ class DetailsTable extends StatelessWidget {
       child: Column(
         mainAxisSize: .min,
         children: data.entries
-            .mapIndexed((index, row) => _tableRow(context, row.key, row.value, isLastItem: index == data.length - 1))
+            .mapIndexed(
+              (index, row) =>
+                  _tableRow(context, row.key, row.value, maxTitleWidth, isLastItem: index == data.length - 1),
+            )
             .toList(),
       ),
     );
   }
 
-  Widget _tableRow(BuildContext context, String title, String? data, {bool isLastItem = false}) {
+  Widget _tableRow(
+    BuildContext context,
+    String title,
+    String? data,
+    double maxTitleWidth, {
+    bool isLastItem = false,
+  }) {
     final borderColor = ThemeUtil.getColor(context, SBBColors.cloud, SBBColors.granite);
     final borderSide = BorderSide(color: borderColor);
     final bottomBorder = isLastItem ? BorderSide.none : borderSide;
@@ -39,7 +49,7 @@ class DetailsTable extends StatelessWidget {
         crossAxisAlignment: .stretch,
         children: [
           Container(
-            width: _maxTitleWidth + cellPadding * 2,
+            width: maxTitleWidth + cellPadding * 2,
             padding: .all(cellPadding),
             decoration: BoxDecoration(
               border: Border(bottom: bottomBorder),
@@ -47,7 +57,7 @@ class DetailsTable extends StatelessWidget {
             child: Text(
               title,
               maxLines: 1,
-              style: sbbTextStyle.boldStyle.medium,
+              style: context.textStyles.boldStyle.medium,
             ),
           ),
           Expanded(
@@ -56,7 +66,7 @@ class DetailsTable extends StatelessWidget {
               decoration: BoxDecoration(
                 border: Border(bottom: bottomBorder, left: borderSide),
               ),
-              child: Text(data ?? '-', style: sbbTextStyle.romanStyle.medium),
+              child: Text(data ?? '-', style: context.textStyles.romanStyle.medium),
             ),
           ),
         ],
@@ -64,10 +74,10 @@ class DetailsTable extends StatelessWidget {
     );
   }
 
-  static double _calculateMaxTextWidth(Iterable<String> texts) {
+  static double _calculateMaxTextWidth(Iterable<String> texts, TextStyle style) {
     double maxWidth = 0.0;
     for (final text in texts) {
-      final textSpan = TextSpan(text: text, style: sbbTextStyle.boldStyle.medium);
+      final textSpan = TextSpan(text: text, style: style);
       final textPainter = TextPainter(text: textSpan, maxLines: 1, textDirection: TextDirection.ltr);
       textPainter.layout();
       maxWidth = maxWidth < textPainter.width ? textPainter.width : maxWidth;

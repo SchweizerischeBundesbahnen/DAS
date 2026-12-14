@@ -1,3 +1,4 @@
+import 'package:app/model/font_size.dart';
 import 'package:app/model/tour_system.dart';
 import 'package:collection/collection.dart';
 
@@ -8,6 +9,7 @@ class const UserSettingsModel({
   final bool showStationSignals = true,
   final bool showEctsConventionalSpeedSignals = true,
   final bool showEctsExtendedSpeedSignals = true,
+  final FontSize fontSize = .normal,
 }) {
   @override
   bool operator ==(Object other) =>
@@ -19,7 +21,8 @@ class const UserSettingsModel({
           showDecisiveGradient == other.showDecisiveGradient &&
           showStationSignals == other.showStationSignals &&
           showEctsConventionalSpeedSignals == other.showEctsConventionalSpeedSignals &&
-          showEctsExtendedSpeedSignals == other.showEctsExtendedSpeedSignals;
+          showEctsExtendedSpeedSignals == other.showEctsExtendedSpeedSignals &&
+          fontSize == other.fontSize;
 
   @override
   int get hashCode =>
@@ -28,5 +31,6 @@ class const UserSettingsModel({
       showDecisiveGradient.hashCode ^
       showStationSignals.hashCode ^
       showEctsConventionalSpeedSignals.hashCode ^
-      showEctsExtendedSpeedSignals.hashCode;
+      showEctsExtendedSpeedSignals.hashCode ^
+      fontSize.hashCode;
 }

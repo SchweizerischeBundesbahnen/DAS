@@ -2,6 +2,7 @@ import 'package:app/i18n/i18n.dart';
 import 'package:app/pages/journey/journey_screen/header/view_model/model/short_term_change_model.dart';
 import 'package:app/pages/journey/journey_screen/header/view_model/short_term_change_view_model.dart';
 import 'package:app/pages/journey/journey_screen/header/widgets/main_header_box.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:app/util/text_util.dart';
 import 'package:app/widgets/assets.dart';
@@ -54,14 +55,17 @@ class ShortTermChangeHeaderBoxFlap extends StatelessWidget {
             spacing: SBBSpacing.xSmall,
             children: [
               _warnIcon(),
-              Text.rich(
-                key: model is SingleShortTermChange ? singleShortTermChangeKey : multipleShortTermChangeKey,
-                TextUtil.parseHtmlTextWithMarkdownLinks(
-                  model.toLocalizedDisplayString(context),
-                  sbbTextStyle.small.copyWith(color: SBBColors.white),
+              Expanded(
+                child: Text.rich(
+                  key: model is SingleShortTermChange ? singleShortTermChangeKey : multipleShortTermChangeKey,
+                  TextUtil.parseHtmlTextWithMarkdownLinks(
+                    model.toLocalizedDisplayString(context),
+                    context.textStyles.lightStyle.small.copyWith(color: SBBColors.white),
+                  ),
+                  maxLines: 1,
+                  overflow: .ellipsis,
                 ),
               ),
-              Spacer(),
               ?model.trailingIcon(),
             ],
           ),

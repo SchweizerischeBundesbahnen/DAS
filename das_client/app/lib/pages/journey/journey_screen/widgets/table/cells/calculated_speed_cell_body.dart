@@ -1,5 +1,6 @@
 import 'package:app/pages/journey/journey_screen/view_model/calculated_speed_view_model.dart';
 import 'package:app/pages/journey/journey_screen/widgets/table/cells/show_speed_behaviour.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/widgets/table/das_table_cell.dart';
 import 'package:app/widgets/table/row/das_row_controller.dart';
 import 'package:app/widgets/table/row/das_row_controller_wrapper.dart';
@@ -58,7 +59,9 @@ class CalculatedSpeedCellBody extends StatelessWidget {
         return Text(
           key: nonEmptyKey,
           speed.value == '0' ? zeroSpeedContent : speed.value,
-          style: sbbTextStyle.romanStyle.large.copyWith(color: isSpeedReducedDueToLineSpeed ? reducedColor : color),
+          style: context.textStyles.romanStyle.large.copyWith(
+            color: isSpeedReducedDueToLineSpeed ? reducedColor : color,
+          ),
         );
       },
     );

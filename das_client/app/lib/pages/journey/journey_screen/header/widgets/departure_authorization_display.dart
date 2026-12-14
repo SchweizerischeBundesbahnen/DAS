@@ -1,9 +1,9 @@
 import 'package:app/i18n/i18n.dart';
 import 'package:app/pages/journey/journey_screen/header/view_model/departure_authorization_view_model.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/util/text_util.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:sbb_design_system_mobile/sbb_design_system_mobile.dart';
 
 class DepartureAuthorizationDisplay extends StatelessWidget {
   static const departureAuthorizationTextKey = Key('departureAuthorizationDisplayText');
@@ -19,7 +19,7 @@ class DepartureAuthorizationDisplay extends StatelessWidget {
       builder: (context, snapshot) {
         final departureAuthText = snapshot.data?.departureAuthText;
         if (departureAuthText == null) return SizedBox.shrink();
-        final style = sbbTextStyle.romanStyle.large;
+        final style = context.textStyles.romanStyle.large;
 
         final parsedDepartureAuthText = TextUtil.parseHtmlTextWithMarkdownLinks(departureAuthText, style);
 
@@ -31,7 +31,7 @@ class DepartureAuthorizationDisplay extends StatelessWidget {
 
         return Text.rich(
           key: departureAuthorizationTextKey,
-          _replaceAsteriskWithStyle(parsedAuthTextWithPrefix, sbbTextStyle.boldStyle.xxLarge),
+          _replaceAsteriskWithStyle(parsedAuthTextWithPrefix, context.textStyles.boldStyle.xxLarge),
         );
       },
     );

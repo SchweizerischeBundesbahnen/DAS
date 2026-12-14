@@ -2,6 +2,7 @@ import 'package:app/di/di.dart';
 import 'package:app/i18n/i18n.dart';
 import 'package:app/nav/das_navigation_drawer.dart';
 import 'package:app/pages/links/links_view_model.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:external_links/component.dart';
 import 'package:material_ui/material_ui.dart';
@@ -65,7 +66,7 @@ class LinksPage extends StatelessWidget implements AutoRouteWrapper {
         spacing: SBBSpacing.xSmall,
         children: links.map((link) {
           return SBBListItemBoxed(
-            title: Text(link.title.localized, style: SBBTextStyles.mediumLight),
+            title: Text(link.title.localized, style: context.textStyles.lightStyle.medium),
             trailingIconButton: SBBTertiaryButtonSmall(
               onPressed: () => _openLink(context, link),
               iconData: SBBIcons.link_external_medium,

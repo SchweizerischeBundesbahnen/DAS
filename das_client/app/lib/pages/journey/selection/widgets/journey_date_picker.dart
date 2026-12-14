@@ -1,4 +1,5 @@
 import 'package:app/i18n/i18n.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:app/util/format.dart';
 import 'package:clock/clock.dart';
@@ -33,10 +34,10 @@ class JourneyDatePicker extends StatelessWidget {
 
   Widget _dateItem(BuildContext context, DateTime d) {
     final isSelected = d == selectedDate;
-    final unselectedTextStyle = SBBTextStyles.xLargeLight.romanStyle.copyWith(
+    final unselectedTextStyle = context.textStyles.lightStyle.xLarge.romanStyle.copyWith(
       color: ThemeUtil.getColor(context, SBBColors.storm, SBBColors.graphite),
     );
-    final selectedTextStyle = SBBTextStyles.xLargeLight.romanStyle.copyWith(
+    final selectedTextStyle = context.textStyles.lightStyle.xLarge.romanStyle.copyWith(
       color: ThemeUtil.getColor(context, SBBColors.black, SBBColors.white),
     );
     return GestureDetector(

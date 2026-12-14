@@ -17,6 +17,7 @@ import 'package:app/pages/journey/journey_screen/widgets/table/cells/time_cell_b
 import 'package:app/pages/journey/journey_screen/widgets/table/cells/track_equipment_cell_body.dart';
 import 'package:app/pages/journey/journey_validation/validation_mode_view_model.dart';
 import 'package:app/theme/das_colors.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:app/util/animation.dart';
 import 'package:app/util/text_util.dart';
@@ -127,7 +128,7 @@ class ServicePointRow extends CellRowBuilder<ServicePoint> {
                    child: Text(
                      context.l10n.w_service_point_row_background_label,
                      key: ValueKey(dragReached),
-                     style: sbbTextStyle.romanStyle.large.copyWith(color: SBBColors.white),
+                     style: context.textStyles.romanStyle.large.copyWith(color: SBBColors.white),
                    ),
                  ),
                ),
@@ -367,7 +368,7 @@ class ServicePointRow extends CellRowBuilder<ServicePoint> {
                 Text.rich(
                   TextUtil.parseHtmlTextWithMarkdownLinks(
                     property.text!,
-                    sbbTextStyle.romanStyle.medium,
+                    context.textStyles.romanStyle.medium,
                   ),
                   overflow: .ellipsis,
                 ),

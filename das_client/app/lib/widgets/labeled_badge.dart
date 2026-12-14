@@ -1,3 +1,4 @@
+import 'package:app/theme/das_text_styles.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sbb_design_system_mobile/sbb_design_system_mobile.dart';
 
@@ -45,7 +46,7 @@ class LabeledBadge extends StatelessWidget {
       child: Center(
         child: Text(
           label ?? '',
-          style: sbbTextStyle.boldStyle.xSmall.copyWith(
+          style: context.textStyles.boldStyle.xSmall.copyWith(
             color: SBBColors.white,
             fontWeight: .w700,
           ),

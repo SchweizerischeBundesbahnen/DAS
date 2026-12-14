@@ -1,6 +1,7 @@
 import 'package:app/pages/journey/journey_screen/view_model/collapsible_rows_view_model.dart';
 import 'package:app/pages/journey/journey_screen/widgets/table/basic_text_accordion.dart';
 import 'package:app/pages/journey/journey_screen/widgets/table/widget_row_builder.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:core_data/component.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +13,7 @@ class BasicTextAccordionRow extends WidgetRowBuilder<JourneyAnnotation> {
     required super.metadata,
     required super.data,
     required this.collapsedState,
+    required DASTextStyles textStyles,
     this.leftPadding = 0,
     super.key,
     super.config,
@@ -21,6 +23,7 @@ class BasicTextAccordionRow extends WidgetRowBuilder<JourneyAnnotation> {
            data,
            collapsedState: collapsedState,
            leftPadding: leftPadding,
+           textStyles: textStyles,
          ),
        );
 

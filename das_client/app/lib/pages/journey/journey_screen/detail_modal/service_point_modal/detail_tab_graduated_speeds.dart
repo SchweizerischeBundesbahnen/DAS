@@ -1,5 +1,6 @@
 import 'package:app/i18n/i18n.dart';
 import 'package:app/pages/journey/journey_screen/detail_modal/service_point_modal/service_point_modal_view_model.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/widgets/speed_display.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -32,7 +33,7 @@ class DetailTabGraduatedSpeeds extends StatelessWidget {
           children: [
             Text(
               '${context.l10n.w_service_point_modal_graduated_speed_brake_series_title}: ${brakeSeries.trainSeries.name}',
-              style: sbbTextStyle.boldStyle.small,
+              style: context.textStyles.boldStyle.small,
             ),
             Expanded(child: _buildSpeedInfoList(context, relevantSpeeds)),
           ],
@@ -45,7 +46,7 @@ class DetailTabGraduatedSpeeds extends StatelessWidget {
     return Center(
       child: Text(
         context.l10n.w_service_point_modal_graduated_speed_no_information,
-        style: sbbTextStyle.romanStyle.medium,
+        style: context.textStyles.romanStyle.medium,
       ),
     );
   }
@@ -72,10 +73,10 @@ class DetailTabGraduatedSpeeds extends StatelessWidget {
               SpeedDisplay(
                 speed: speed.speed,
                 singleLine: true,
-                textStyle: sbbTextStyle.boldStyle.medium,
+                textStyle: context.textStyles.boldStyle.medium,
               ),
               const SizedBox(height: 10),
-              Text(speed.text!, style: sbbTextStyle.romanStyle.medium),
+              Text(speed.text!, style: context.textStyles.romanStyle.medium),
             ],
           ),
         );

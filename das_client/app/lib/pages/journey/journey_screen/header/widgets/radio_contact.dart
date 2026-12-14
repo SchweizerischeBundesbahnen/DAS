@@ -1,5 +1,5 @@
+import 'package:app/theme/das_text_styles.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:sbb_design_system_mobile/sbb_design_system_mobile.dart';
 
 class RadioContactChannels extends StatelessWidget {
   static const Key radioContactChannelsKey = Key('radioContactChannels');
@@ -16,7 +16,7 @@ class RadioContactChannels extends StatelessWidget {
       ? Text(
           key: radioContactChannelsKey,
           mainContactIdentifiers!,
-          style: sbbTextStyle.romanStyle.xLarge,
+          style: context.textStyles.romanStyle.xLarge,
           overflow: .ellipsis,
         )
       : SizedBox.shrink();

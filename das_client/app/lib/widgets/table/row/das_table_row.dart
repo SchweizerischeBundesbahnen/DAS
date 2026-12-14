@@ -42,9 +42,13 @@ class DASTableCellRow extends DASTableRow {
     super.stickyLevel,
     super.identifier,
     this.markAsDeleted = false,
+    this.maxCellTopPadding,
   });
 
   final Map<int, DASTableCell> cells;
+
+  /// Limits the top padding of all cells of this row, e.g. to fit bigger texts into the fixed [height].
+  final double? maxCellTopPadding;
 
   /// The style of the cells of this row.
   ///

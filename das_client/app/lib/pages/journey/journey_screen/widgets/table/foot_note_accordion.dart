@@ -1,6 +1,7 @@
 import 'package:app/pages/journey/journey_screen/journey_overview.dart';
 import 'package:app/pages/journey/journey_screen/view_model/collapsible_rows_view_model.dart';
 import 'package:app/theme/das_colors.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:app/util/text_util.dart';
 import 'package:app/widgets/accordion/accordion.dart';
@@ -38,7 +39,7 @@ class FootNoteAccordion extends StatelessWidget {
     return Accordion(
       key: ObjectKey(data.hashCode),
       title: title,
-      body: contentText(data),
+      body: contentText(data, context.textStyles),
       isExpanded: isExpanded,
       toggleCallback: () => context.read<CollapsibleRowsViewModel>().toggleRow(data),
       icon: SBBIcons.form_small,
@@ -53,10 +54,10 @@ class FootNoteAccordion extends StatelessWidget {
     );
   }
 
-  Text contentText(BaseFootNote data) => _contentText(data);
+  Text contentText(BaseFootNote data, DASTextStyles textStyles) => _contentText(data, textStyles);
 
-  static Text _contentText(BaseFootNote data) {
-    return Text.rich(TextUtil.parseHtmlTextWithMarkdownLinks(data.footNote.text, sbbTextStyle.romanStyle.large));
+  static Text _contentText(BaseFootNote data, DASTextStyles textStyles) {
+    return Text.rich(TextUtil.parseHtmlTextWithMarkdownLinks(data.footNote.text, textStyles.romanStyle.large));
   }
 
   static double calculateHeight({
@@ -64,16 +65,17 @@ class FootNoteAccordion extends StatelessWidget {
     required bool isExpanded,
     required bool addTopMargin,
     required double leftPadding,
+    required DASTextStyles textStyles,
   }) {
     final margin = _verticalMargin * (addTopMargin ? 2 : 1);
     if (!isExpanded) {
-      return Accordion.defaultCollapsedHeight + margin;
+      return Accordion.collapsedHeight(textStyles) + margin;
     }
 
-    final content = _contentText(data);
+    final content = _contentText(data, textStyles);
     final tp = TextPainter(text: content.textSpan, textDirection: TextDirection.ltr)
       ..layout(maxWidth: _accordionContentWidth(leftPadding: leftPadding));
-    return Accordion.defaultExpandedHeight + tp.height + margin;
+    return Accordion.expandedHeight(textStyles) + tp.height + margin;
   }
 
   static double _accordionContentWidth({required double leftPadding}) =>

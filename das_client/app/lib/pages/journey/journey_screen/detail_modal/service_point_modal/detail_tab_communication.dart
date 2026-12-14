@@ -6,6 +6,7 @@ import 'package:app/pages/journey/journey_screen/detail_modal/service_point_moda
 import 'package:app/pages/journey/journey_screen/detail_modal/service_point_modal/service_point_modal_view_model.dart';
 import 'package:app/pages/journey/journey_screen/view_model/personal_notes_view_model.dart';
 import 'package:app/pages/journey/journey_screen/widgets/communication_network_icon.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:app/util/text_util.dart';
 import 'package:material_ui/material_ui.dart';
@@ -63,7 +64,7 @@ class DetailTabCommunication extends StatelessWidget {
           physics: NeverScrollableScrollPhysics(),
           itemCount: contacts.length,
           separatorBuilder: (_, _) => SBBDivider(),
-          itemBuilder: (context, index) => _contactItem(contacts.elementAt(index)),
+          itemBuilder: (context, index) => _contactItem(context, contacts.elementAt(index)),
         );
       },
     );
@@ -71,21 +72,21 @@ class DetailTabCommunication extends StatelessWidget {
     return Column(
       crossAxisAlignment: .start,
       children: [
-        _listHeader(text: context.l10n.w_service_point_modal_communication_radio_channel),
+        _listHeader(context, text: context.l10n.w_service_point_modal_communication_radio_channel),
         content,
       ],
     );
   }
 
-  Widget _contactItem(Contact contact) {
+  Widget _contactItem(BuildContext context, Contact contact) {
     return Padding(
       padding: const .symmetric(horizontal: SBBSpacing.medium, vertical: 10.0),
       child: Column(
         crossAxisAlignment: .start,
         spacing: 4.0,
         children: [
-          if (contact.contactRole != null) Text(contact.contactRole!, style: sbbTextStyle.romanStyle.medium),
-          Text(contact.contactIdentifier, style: sbbTextStyle.boldStyle.medium),
+          if (contact.contactRole != null) Text(contact.contactRole!, style: context.textStyles.romanStyle.medium),
+          Text(contact.contactIdentifier, style: context.textStyles.boldStyle.medium),
         ],
       ),
     );
@@ -103,7 +104,7 @@ class DetailTabCommunication extends StatelessWidget {
         return Column(
           crossAxisAlignment: .start,
           children: [
-            _listHeader(text: context.l10n.w_service_point_modal_communication_network),
+            _listHeader(context, text: context.l10n.w_service_point_modal_communication_network),
             Padding(
               padding: const .symmetric(horizontal: SBBSpacing.medium),
               child: CommunicationNetworkIcon(networkType: snapshot.data!),
@@ -126,11 +127,11 @@ class DetailTabCommunication extends StatelessWidget {
           key: departureAuthorizationKey,
           crossAxisAlignment: .start,
           children: [
-            _listHeader(text: context.l10n.w_service_point_modal_departure_authorization),
+            _listHeader(context, text: context.l10n.w_service_point_modal_departure_authorization),
             Padding(
               padding: const .symmetric(horizontal: SBBSpacing.medium),
               child: Text.rich(
-                TextUtil.parseHtmlTextWithMarkdownLinks(departureAuthText, sbbTextStyle.romanStyle.medium),
+                TextUtil.parseHtmlTextWithMarkdownLinks(departureAuthText, context.textStyles.romanStyle.medium),
               ),
             ),
           ],
@@ -150,7 +151,7 @@ class DetailTabCommunication extends StatelessWidget {
         return Column(
           crossAxisAlignment: .start,
           children: [
-            _listHeader(text: context.l10n.w_service_point_modal_links),
+            _listHeader(context, text: context.l10n.w_service_point_modal_links),
             SBBTertiaryButton(
               onPressed: () => DI.get<Launcher>().launchServicePointPortal(servicePoint),
               iconData: SBBIcons.link_external_small,
@@ -173,7 +174,7 @@ class DetailTabCommunication extends StatelessWidget {
           spacing: SBBSpacing.xSmall,
           crossAxisAlignment: .start,
           children: [
-            _listHeader(text: context.l10n.w_service_point_modal_personal_note),
+            _listHeader(context, text: context.l10n.w_service_point_modal_personal_note),
             if (viewModel.servicePointHasMultipleNotes) _hiddenNoteInformation(context),
             if (personalNote != null) _personalNoteText(context, personalNote),
             _personalNoteButton(context, personalNote),
@@ -195,7 +196,7 @@ class DetailTabCommunication extends StatelessWidget {
         Expanded(
           child: Text(
             context.l10n.w_service_point_modal_personal_hidden_note_information,
-            style: sbbTextStyle.small.lightStyle.copyWith(color: secondaryColor),
+            style: context.textStyles.lightStyle.small.copyWith(color: secondaryColor),
           ),
         ),
       ],
@@ -240,8 +241,8 @@ class DetailTabCommunication extends StatelessWidget {
     );
   }
 
-  Widget _listHeader({required String text}) => Padding(
+  Widget _listHeader(BuildContext context, {required String text}) => Padding(
     padding: const .only(top: SBBSpacing.small, bottom: SBBSpacing.xSmall),
-    child: Text(text, style: sbbTextStyle.romanStyle.small),
+    child: Text(text, style: context.textStyles.romanStyle.small),
   );
 }

@@ -1,5 +1,6 @@
 import 'package:app/pages/journey/journey_screen/journey_overview.dart';
 import 'package:app/pages/journey/journey_screen/widgets/table/loading_table.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:app/widgets/extended_header_container.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,7 +51,7 @@ class JourneySkeleton extends StatelessWidget {
                           alignment: Alignment.centerLeft,
                           child: Text(
                             BoneMock.words(2),
-                            style: sbbTextStyle.romanStyle.xLarge,
+                            style: context.textStyles.romanStyle.xLarge,
                           ),
                         ),
                       ),
@@ -71,7 +72,7 @@ class JourneySkeleton extends StatelessWidget {
                               const Icon(SBBIcons.telephone_gsm_small),
                               Text(
                                 BoneMock.chars(6),
-                                style: sbbTextStyle.romanStyle.medium,
+                                style: context.textStyles.romanStyle.medium,
                               ),
                             ],
                           ),
@@ -138,12 +139,12 @@ class JourneySkeleton extends StatelessWidget {
                           children: [
                             Text(
                               BoneMock.words(3),
-                              style: sbbTextStyle.romanStyle.large,
+                              style: context.textStyles.romanStyle.large,
                             ),
                             const Spacer(),
                             Text(
                               BoneMock.words(2),
-                              style: sbbTextStyle.romanStyle.large,
+                              style: context.textStyles.romanStyle.large,
                             ),
                           ],
                         ),
@@ -167,7 +168,7 @@ class JourneySkeleton extends StatelessWidget {
                           padding: const EdgeInsets.all(SBBSpacing.xSmall),
                           child: Text(
                             BoneMock.chars(8),
-                            style: sbbTextStyle.boldStyle.xLarge,
+                            style: context.textStyles.boldStyle.xLarge,
                           ),
                         ),
                       ),
@@ -182,7 +183,7 @@ class JourneySkeleton extends StatelessWidget {
                           padding: const EdgeInsets.all(SBBSpacing.xSmall),
                           child: Text(
                             BoneMock.chars(4),
-                            style: sbbTextStyle.lightStyle.xLarge,
+                            style: context.textStyles.lightStyle.xLarge,
                           ),
                         ),
                       ),

@@ -1,6 +1,7 @@
 import 'package:app/i18n/i18n.dart';
 import 'package:app/pages/journey/journey_screen/notification/widgets/animated_notification.dart';
 import 'package:app/pages/journey/journey_screen/view_model/departure_dispatch_notification_view_model.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -43,7 +44,7 @@ class DepartureDispatchNotification extends StatelessWidget {
             Icon(SBBIcons.clock_small, color: resolvedForegroundColor),
             Text(
               type.toLocalized(context),
-              style: sbbTextStyle.boldStyle.large.copyWith(color: resolvedForegroundColor),
+              style: context.textStyles.boldStyle.large.copyWith(color: resolvedForegroundColor),
             ),
           ],
         ),

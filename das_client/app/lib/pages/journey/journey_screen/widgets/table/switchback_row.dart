@@ -1,6 +1,7 @@
 import 'package:app/i18n/i18n.dart';
 import 'package:app/pages/journey/journey_screen/view_model/switchback_annotation.dart';
 import 'package:app/pages/journey/journey_screen/widgets/table/widget_row_builder.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:app/widgets/assets.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,7 +51,7 @@ class SwitchbackRow extends WidgetRowBuilder<SwitchbackAnnotation> {
             SizedBox(width: informationPadding - _routeColumnWidth - routePadding + SBBSpacing.xSmall),
             Text(
               context.l10n.w_switchback_row_title,
-              style: SBBTextStyles.largeBold,
+              style: context.textStyles.boldStyle.large,
             ),
           ],
         ),

@@ -1,6 +1,7 @@
 import 'package:app/di/di.dart';
 import 'package:app/i18n/i18n.dart';
 import 'package:app/provider/local_key_value_store.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/widgets/company_selection/widgets/select_company_input.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sbb_design_system_mobile/sbb_design_system_mobile.dart';
@@ -79,9 +80,9 @@ class _RuFeatureStatusDisplayState extends State<RuFeatureStatusDisplay> {
         return Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(key.displayText(context), style: SBBTextStyles.smallLight),
+            Text(key.displayText(context), style: context.textStyles.lightStyle.small),
             isEnabled == null
-                ? Text('-', style: SBBTextStyles.smallLight)
+                ? Text('-', style: context.textStyles.lightStyle.small)
                 : Icon(
                     isEnabled ? Icons.check_circle : Icons.cancel,
                     color: isEnabled ? SBBColors.green : SBBColors.red,

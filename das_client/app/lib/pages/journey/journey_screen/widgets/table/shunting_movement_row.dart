@@ -1,5 +1,6 @@
 import 'package:app/i18n/i18n.dart';
 import 'package:app/pages/journey/journey_screen/widgets/table/widget_row_builder.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sbb_design_system_mobile/sbb_design_system_mobile.dart';
@@ -22,7 +23,7 @@ class ShuntingMovementRow extends WidgetRowBuilder<ShuntingMovement> {
       key: data.isStart ? shuntingMovementStartKey : shuntingMovementEndKey,
       color: ThemeUtil.getColor(context, SBBColors.milk, SBBColors.black),
       padding: const EdgeInsets.all(SBBSpacing.medium).copyWith(left: SBBSpacing.large),
-      child: Text(_labelText(context), style: sbbTextStyle.boldStyle.medium),
+      child: Text(_labelText(context), style: context.textStyles.boldStyle.medium),
     );
   }
 

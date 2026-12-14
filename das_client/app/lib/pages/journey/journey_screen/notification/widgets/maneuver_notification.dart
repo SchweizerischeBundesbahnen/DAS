@@ -1,6 +1,7 @@
 import 'package:app/i18n/i18n.dart';
 import 'package:app/pages/journey/journey_screen/notification/widgets/animated_notification.dart';
 import 'package:app/pages/journey/view_model/warn_app_view_model.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/widgets/das_icons.dart';
 import 'package:app/widgets/notificationbox/notification_box.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,7 +27,7 @@ class ManeuverNotification extends StatelessWidget {
         action: Row(
           children: [
             _openWaraButton(viewModel),
-            Text(context.l10n.w_maneuver_notification_maneuver, style: sbbTextStyle.lightStyle.medium),
+            Text(context.l10n.w_maneuver_notification_maneuver, style: context.textStyles.lightStyle.medium),
             const SizedBox(width: SBBSpacing.xSmall),
             SBBSwitch(
               key: maneuverNotificationSwitchKey,

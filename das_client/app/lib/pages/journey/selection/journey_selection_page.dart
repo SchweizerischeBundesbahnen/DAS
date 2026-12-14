@@ -13,6 +13,7 @@ import 'package:app/pages/journey/selection/widgets/logout_button.dart';
 import 'package:app/pages/journey/view_model/app_expiration_view_model.dart';
 import 'package:app/pages/journey/view_model/model/app_expiration_model.dart';
 import 'package:app/pages/journey/widgets/das_journey_scaffold.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:app/util/app_lifecycle_view_model.dart';
 import 'package:app/util/format.dart';
@@ -208,8 +209,8 @@ class _ContentState extends State<_Content> {
       child: Column(
         spacing: SBBSpacing.medium,
         children: [
-          Text(context.l10n.p_train_selection_no_match_title, style: SBBTextStyles.mediumLight),
-          Text(context.l10n.p_train_selection_no_match_subtitle, style: SBBTextStyles.smallLight),
+          Text(context.l10n.p_train_selection_no_match_title, style: context.textStyles.lightStyle.medium),
+          Text(context.l10n.p_train_selection_no_match_subtitle, style: context.textStyles.lightStyle.small),
         ],
       ),
     );
@@ -224,7 +225,7 @@ class _ContentState extends State<_Content> {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: SBBSpacing.medium),
-          child: Text(context.l10n.p_train_selection_company_matches_title, style: SBBTextStyles.smallLight),
+          child: Text(context.l10n.p_train_selection_company_matches_title, style: context.textStyles.lightStyle.small),
         ),
         SBBRadioGroup(
           groupValue: model.selectedCompanyMatch,
@@ -247,7 +248,7 @@ class _ContentState extends State<_Content> {
 
   Widget _companyMatchesListItem(BuildContext context, SelectingCompanyMatch model, CompanyMatch companyMatch) {
     final isDateBold = DateUtils.isSameDay(model.startDate, companyMatch.startDate);
-    final dateTextStyle = isDateBold ? SBBTextStyles.smallBold : SBBTextStyles.smallLight;
+    final dateTextStyle = isDateBold ? context.textStyles.boldStyle.small : context.textStyles.lightStyle.small;
     final subtitleColor = ThemeUtil.getColor(context, SBBColors.granite, SBBColors.graphite);
 
     final viewModel = context.read<JourneySelectionViewModel>();
@@ -262,7 +263,7 @@ class _ContentState extends State<_Content> {
             children: [
               Text(
                 '${model.trainNumber}, $companyName',
-                style: SBBTextStyles.mediumLight,
+                style: context.textStyles.lightStyle.medium,
               ),
               Text(
                 Format.date(companyMatch.startDate),

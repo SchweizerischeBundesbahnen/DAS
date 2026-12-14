@@ -1,7 +1,7 @@
 import 'package:app/di/di.dart';
 import 'package:app/di/scope_handler.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:flutter/widgets.dart';
-import 'package:sbb_design_system_mobile/sbb_design_system_mobile.dart';
 
 class MqttBrokerText extends StatelessWidget {
   static const mockText = 'Mock';
@@ -19,8 +19,8 @@ class MqttBrokerText extends StatelessWidget {
       mainAxisSize: .min,
       crossAxisAlignment: .start,
       children: [
-        Text('MQTT Broker', style: sbbTextStyle.lightStyle.xSmall.copyWith(color: color)),
-        Text(connectedToMock ? mockText : tmsVadText, style: sbbTextStyle.boldStyle.small.copyWith(color: color)),
+        Text('MQTT Broker', style: context.textStyles.lightStyle.xSmall.copyWith(color: color)),
+        Text(connectedToMock ? mockText : tmsVadText, style: context.textStyles.boldStyle.small.copyWith(color: color)),
       ],
     );
   }

@@ -3,6 +3,7 @@ import 'package:app/i18n/i18n.dart';
 import 'package:app/pages/journey/journey_screen/widgets/brake_series_selection_button.dart';
 import 'package:app/pages/journey/journey_validation/multi_brake_series_selection_model.dart';
 import 'package:app/pages/journey/journey_validation/multi_brake_series_selection_view_model.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/util/animation.dart';
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
@@ -100,7 +101,7 @@ class _MultiBrakeSeriesSelectionState extends State<MultiBrakeSeriesSelection> {
         padding: const .symmetric(vertical: SBBSpacing.medium),
         child: Text(
           trainSeries.name,
-          style: sbbTextStyle.boldStyle.medium,
+          style: context.textStyles.boldStyle.medium,
         ),
       ),
       Padding(

@@ -1,3 +1,4 @@
+import 'package:app/model/font_size.dart';
 import 'package:app/model/tour_system.dart';
 import 'package:collection/collection.dart';
 import 'package:rxdart/rxdart.dart';
@@ -8,32 +9,36 @@ class LocalKeyValueStore() {
     _init();
   }
 
-  late SharedPreferences _prefs;
+  SharedPreferences? _prefs;
   final _rxModel = BehaviorSubject<LocalKeyValueStoreKeys?>.seeded(null);
 
   Stream<LocalKeyValueStoreKeys?> get model => _rxModel.stream;
 
   void _init() async {
     _prefs = await SharedPreferences.getInstance();
+    // notify listeners that read before the preferences were loaded
+    if (!_rxModel.isClosed) _rxModel.add(null);
   }
 
+  /// Returns [defaultValue] if no value is stored or the preferences are not loaded yet.
   T get<T>(LocalKeyValueStoreKeys key, T defaultValue) {
-    return _prefs.get(key.name) as T? ?? defaultValue;
+    return _prefs?.get(key.name) as T? ?? defaultValue;
   }
 
   Future<void> set<T>(LocalKeyValueStoreKeys key, T value) async {
+    final prefs = _prefs ?? await SharedPreferences.getInstance();
     if (value == null) {
-      await _prefs.remove(key.name);
+      await prefs.remove(key.name);
     } else if (value is bool) {
-      await _prefs.setBool(key.name, value);
+      await prefs.setBool(key.name, value);
     } else if (value is int) {
-      await _prefs.setInt(key.name, value);
+      await prefs.setInt(key.name, value);
     } else if (value is double) {
-      await _prefs.setDouble(key.name, value);
+      await prefs.setDouble(key.name, value);
     } else if (value is String) {
-      await _prefs.setString(key.name, value);
+      await prefs.setString(key.name, value);
     } else if (value is List<String>) {
-      await _prefs.setStringList(key.name, value);
+      await prefs.setStringList(key.name, value);
     } else {
       throw ArgumentError('Unsupported type for user setting: ${value.runtimeType}');
     }
@@ -64,6 +69,11 @@ class LocalKeyValueStore() {
     return dateString != null ? DateTime.tryParse(dateString) : null;
   }
 
+  FontSize get fontSize {
+    final fontSizeName = get<String?>(.fontSize, null);
+    return FontSize.values.firstWhereOrNull((it) => it.name == fontSizeName) ?? .normal;
+  }
+
   void dispose() {
     _rxModel.close();
   }
@@ -79,4 +89,5 @@ enum LocalKeyValueStoreKeys {
   lastUsedCompanyCode,
   lastSettingsRequestSuccessful,
   lastSuccessfulSettingsTimestamp,
+  fontSize,
 }

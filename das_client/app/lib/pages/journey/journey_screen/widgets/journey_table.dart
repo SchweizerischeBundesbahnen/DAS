@@ -54,6 +54,7 @@ import 'package:app/pages/journey/view_model/decisive_gradient_view_model.dart';
 import 'package:app/pages/journey/view_model/journey_settings_view_model.dart';
 import 'package:app/pages/journey/view_model/model/journey_settings.dart';
 import 'package:app/provider/local_key_value_store.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/das_colors.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:app/widgets/accordion/accordion.dart';
@@ -335,6 +336,7 @@ class JourneyTable extends StatelessWidget {
             addTopMargin: !attachAnnotationToPrevious,
             rowIndex: index,
             leftPadding: leftOffsetToInformationCell - Accordion.contentPadding,
+            textStyles: context.textStyles,
           );
         case .ruIndication || .operationalIndication || .personalNote:
           return BasicTextAccordionRow(
@@ -344,6 +346,7 @@ class JourneyTable extends StatelessWidget {
             collapsedState: collapsedRows.stateOf(rowData),
             rowIndex: index,
             leftPadding: leftOffsetToInformationCell - Accordion.contentPadding,
+            textStyles: context.textStyles,
           );
         case .combinedFootNoteAndTextAnnotations:
           return CombinedFootNoteAndTextAnnotationsRow(
@@ -353,6 +356,7 @@ class JourneyTable extends StatelessWidget {
             footNoteState: collapsedRows.stateOf(rowData.footNote),
             textAnnotationStates: collapsedRows.whereContains(rowData.textAnnotations),
             leftPadding: leftOffsetToInformationCell - Accordion.contentPadding,
+            textStyles: context.textStyles,
           );
         case .communicationNetworkChannel:
           return CommunicationNetworkChangeRow(
@@ -501,7 +505,7 @@ class JourneyTable extends StatelessWidget {
             ? _brakedWeightHeaderNotification(context, currentBrakeSeries)
             : Text(
                 currentBrakeSeries?.name ?? '??',
-                style: sbbTextStyle.lightStyle.small,
+                style: context.textStyles.lightStyle.small,
               );
       },
     );
@@ -535,7 +539,7 @@ class JourneyTable extends StatelessWidget {
               children: [
                 Text(
                   currentBrakeSeries?.name ?? '??',
-                  style: sbbTextStyle.boldStyle.small,
+                  style: context.textStyles.boldStyle.small,
                 ),
                 SvgPicture.asset(
                   AppAssets.iconSignExclamationPoint,
@@ -612,7 +616,7 @@ class JourneyTable extends StatelessWidget {
       ),
       DASTableColumn(
         id: ColumnDefinition.brakedWeightSpeed.index,
-        child: _multiBrakeSeriesHeader(multiBrakeSeriesVM),
+        child: _multiBrakeSeriesHeader(context, multiBrakeSeriesVM),
         padding: EdgeInsets.zero,
         width: 62.0 * max(multiBrakeSeriesVM.brakeSeriesModelValue.selectedBrakeSeries.length, 1),
         onTap: () => _onMultiBrakeSeriesTap(context),
@@ -635,9 +639,9 @@ class JourneyTable extends StatelessWidget {
     if (selectedBrakeSeries != null) viewModel.updateBrakeSeries(selectedBrakeSeries);
   }
 
-  Widget? _multiBrakeSeriesHeader(MultiBrakeSeriesSelectionViewModel multiBrakeSeriesVM) {
+  Widget? _multiBrakeSeriesHeader(BuildContext context, MultiBrakeSeriesSelectionViewModel multiBrakeSeriesVM) {
     final selectedBrakeSeries = multiBrakeSeriesVM.brakeSeriesModelValue.selectedBrakeSeries;
-    if (selectedBrakeSeries.isEmpty) return Text('??', style: sbbTextStyle.lightStyle.small);
+    if (selectedBrakeSeries.isEmpty) return Text('??', style: context.textStyles.lightStyle.small);
 
     return Row(
       mainAxisAlignment: .spaceEvenly,
@@ -645,7 +649,7 @@ class JourneyTable extends StatelessWidget {
           .map(
             (it) => ConstrainedBox(
               constraints: BoxConstraints(minWidth: 62.0),
-              child: Center(child: Text(it.name, style: sbbTextStyle.lightStyle.small)),
+              child: Center(child: Text(it.name, style: context.textStyles.lightStyle.small)),
             ),
           )
           .toList(growable: false),
@@ -662,7 +666,7 @@ class JourneyTable extends StatelessWidget {
             vm.acknowledgeModification(modification);
             SBBToast.of(context).show(
               style: SBBToastStyle(
-                titleTextStyle: SBBTextStyles.mediumLight,
+                titleTextStyle: context.textStyles.lightStyle.medium,
                 backgroundColor: DASColors.modificationToastColor,
                 padding: EdgeInsets.symmetric(horizontal: SBBSpacing.xLarge, vertical: SBBSpacing.small),
               ),
@@ -673,7 +677,7 @@ class JourneyTable extends StatelessWidget {
                 },
                 child: Text(
                   context.l10n.w_journey_table_modification_acknowledged_undo,
-                  style: SBBTextStyles.mediumBold,
+                  style: context.textStyles.boldStyle.medium,
                 ),
               ),
               duration: SBBToast.durationLong,

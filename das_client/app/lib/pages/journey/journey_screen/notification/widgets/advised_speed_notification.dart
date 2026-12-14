@@ -5,6 +5,7 @@ import 'package:app/pages/journey/journey_screen/notification/widgets/animated_n
 import 'package:app/pages/journey/journey_screen/view_model/advised_speed_view_model.dart';
 import 'package:app/pages/journey/journey_screen/view_model/model/advised_speed_model.dart';
 import 'package:app/theme/das_colors.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:app/widgets/assets.dart';
 import 'package:collection/collection.dart';
@@ -103,7 +104,7 @@ class AdvisedSpeedNotification extends StatelessWidget {
             ?icon,
             Text(
               '$title${suffix ?? ''}',
-              style: sbbTextStyle.boldStyle.large.copyWith(color: resolvedForegroundColor),
+              style: context.textStyles.boldStyle.large.copyWith(color: resolvedForegroundColor),
             ),
           ],
         ),

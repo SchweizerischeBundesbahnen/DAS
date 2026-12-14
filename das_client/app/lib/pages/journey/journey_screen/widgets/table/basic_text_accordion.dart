@@ -6,6 +6,7 @@ import 'package:app/launcher/launcher.dart';
 import 'package:app/pages/journey/journey_screen/journey_overview.dart';
 import 'package:app/pages/journey/journey_screen/view_model/collapsible_rows_view_model.dart';
 import 'package:app/pages/journey/journey_screen/view_model/personal_note_annotation.dart';
+import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:app/util/text_util.dart';
 import 'package:app/widgets/accordion/accordion.dart';
@@ -23,13 +24,7 @@ class BasicTextAccordion extends StatelessWidget {
 
   static const double _verticalMargin = SBBSpacing.xSmall;
 
-  static const TextStyle _textStyle = TextStyle(
-    fontSize: SBBTextStyles.largeFontSize,
-    height: SBBTextStyles.largeFontHeight,
-    fontStyle: FontStyle.normal,
-    fontWeight: .w400,
-    fontFamily: SBBFontFamily.sbbFontRoman,
-  );
+  static TextStyle _textStyle(DASTextStyles textStyles) => textStyles.romanStyle.large;
 
   const BasicTextAccordion({
     required this.collapsedState,
@@ -56,7 +51,7 @@ class BasicTextAccordion extends StatelessWidget {
       body: _body(context),
       isExpanded: isExpanded,
       toggleCallback: () =>
-          context.read<CollapsibleRowsViewModel>().toggleRow(data, isContentExpandable: _hasTextOverflow),
+          context.read<CollapsibleRowsViewModel>().toggleRow(data, isContentExpandable: _hasTextOverflow(context)),
       icon: data.icon,
       margin: isLastElement ? .only(bottom: _verticalMargin) : .zero,
       additionalPadding: .only(left: leftPadding),
@@ -69,7 +64,7 @@ class BasicTextAccordion extends StatelessWidget {
   }
 
   Widget _body(BuildContext context) {
-    if (collapsedState == .expandedWithCollapsedContent && _hasTextOverflow) {
+    if (collapsedState == .expandedWithCollapsedContent && _hasTextOverflow(context)) {
       final textWithoutLineBreaks = TextUtil.replaceLineBreaks(data.text);
       return Row(
         children: [
@@ -85,16 +80,20 @@ class BasicTextAccordion extends StatelessWidget {
     return Text(
       key: showMoreTextKey,
       context.l10n.c_show_more,
-      style: _textStyle.copyWith(
+      style: _textStyle(context.textStyles).copyWith(
         color: ThemeUtil.getColor(context, SBBColors.granite, SBBColors.graphite),
         decoration: .underline,
       ),
     );
   }
 
-  bool get _hasTextOverflow {
+  bool _hasTextOverflow(BuildContext context) {
     final parsedText = TextUtil.replaceHtmlLineBreaks(data.text);
-    return TextUtil.hasTextOverflow(parsedText, _accordionContentWidth(leftPadding: leftPadding), _textStyle);
+    return TextUtil.hasTextOverflow(
+      parsedText,
+      _accordionContentWidth(leftPadding: leftPadding),
+      _textStyle(context.textStyles),
+    );
   }
 
   Text _contentText(BuildContext context, String text, {int? maxLines}) {
@@ -102,7 +101,7 @@ class BasicTextAccordion extends StatelessWidget {
       key: maxLines == null ? expandedContentKey : collapsedContentKey,
       TextUtil.parseHtmlTextWithMarkdownLinks(
         text,
-        _textStyle,
+        _textStyle(context.textStyles),
         onLinkTap: (url) => _openLink(context, url),
       ),
       maxLines: maxLines,
@@ -121,18 +120,19 @@ class BasicTextAccordion extends StatelessWidget {
     JourneyAnnotation data, {
     required CollapsedState collapsedState,
     required double leftPadding,
+    required DASTextStyles textStyles,
     bool isLastElement = true,
   }) {
     final margin = isLastElement ? _verticalMargin : 0.0;
     if (collapsedState == .collapsed) {
-      return Accordion.defaultCollapsedHeight + margin;
+      return Accordion.collapsedHeight(textStyles) + margin;
     }
 
-    final content = Text.rich(TextUtil.parseHtmlTextWithMarkdownLinks(data.text, _textStyle));
+    final content = Text.rich(TextUtil.parseHtmlTextWithMarkdownLinks(data.text, _textStyle(textStyles)));
     final maxLines = collapsedState == .expandedWithCollapsedContent ? 1 : null;
     final tp = TextPainter(text: content.textSpan, textDirection: .ltr, maxLines: maxLines)
       ..layout(maxWidth: _accordionContentWidth(leftPadding: leftPadding));
-    return Accordion.defaultExpandedHeight + tp.height + margin;
+    return Accordion.expandedHeight(textStyles) + tp.height + margin;
   }
 
   static double _accordionContentWidth({required double leftPadding}) =>
