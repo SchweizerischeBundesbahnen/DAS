@@ -95,7 +95,7 @@ describe('AuthService', () => {
 
   it.each([
     ['ru_indication_writer', 'ruIndications'],
-    ['ru_bank_holiday_writer', 'specialHolidays'],
+    ['ru_special_holiday_writer', 'specialHolidays'],
     ['ru_external_link_writer', 'externalLinks'],
     ['ru_feature_toggle_writer', 'ruFeatures'],
   ])('ru_reader with %s writes only %s', (writerRole, area) => {
@@ -114,7 +114,7 @@ describe('AuthService', () => {
 
   it('writer role without ru_reader grants nothing', () => {
     setup({
-      userData: { roles: ['ru_bank_holiday_writer'], tid: environment.allowedTenantIds[0] },
+      userData: { roles: ['ru_special_holiday_writer'], tid: environment.allowedTenantIds[0] },
     });
 
     expect(authService.canReadRu()).toBe(false);

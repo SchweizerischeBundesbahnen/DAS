@@ -44,7 +44,7 @@ class RuRoleAuthorizationIntegrationTest {
         return Stream.of(
             new Area(API_RU_INDICATIONS, UserRole.RU_INDICATION_WRITER),
             new Area(API_RU_INDICATION_TEMPLATES, UserRole.RU_INDICATION_WRITER),
-            new Area(API_SPECIAL_HOLIDAYS, UserRole.RU_BANK_HOLIDAY_WRITER),
+            new Area(API_SPECIAL_HOLIDAYS, UserRole.RU_SPECIAL_HOLIDAY_WRITER),
             new Area(API_ADMIN_EXTERNAL_LINKS, UserRole.RU_EXTERNAL_LINK_WRITER),
             new Area(API_RU_FEATURES, UserRole.RU_FEATURE_TOGGLE_WRITER));
     }

@@ -14,12 +14,15 @@ public final class UserRole {
     public static final String OBSERVER = "observer";
     public static final String DRIVER = "driver";
     /**
-     * Grants read and write access to all RU areas. Kept for backward compatibility until all organisations assign {@link #RU_READER} and the writer roles.
+     * Grants read and write access to all RU areas.
+     *
+     * @deprecated Kept for backward compatibility until all organisations assign {@link #RU_READER} and the writer roles.
      */
+    @Deprecated
     public static final String RU_ADMIN = "ru_admin";
     public static final String RU_READER = "ru_reader";
     public static final String RU_INDICATION_WRITER = "ru_indication_writer";
-    public static final String RU_BANK_HOLIDAY_WRITER = "ru_bank_holiday_writer";
+    public static final String RU_SPECIAL_HOLIDAY_WRITER = "ru_special_holiday_writer";
     public static final String RU_EXTERNAL_LINK_WRITER = "ru_external_link_writer";
     public static final String RU_FEATURE_TOGGLE_WRITER = "ru_feature_toggle_writer";
     public static final String ADMIN = "admin";

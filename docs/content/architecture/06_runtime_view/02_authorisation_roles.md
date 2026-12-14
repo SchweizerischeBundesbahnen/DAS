@@ -32,29 +32,32 @@ An SBB App user with permission to fetch transport papers.
 ## Roles for DAS-Admin-Tool users
 App roles apply per tenant, not per RU. A role assigned in a tenant applies to all RUs of that tenant.
 
-### RU Reader
+### RU Admin
+de: EVU Admin
+
+An RU administrator maintains the RU areas of the `DAS-Admin-Tool`: Hinweise, Titel und Texte, Spezielle
+Feiertage, Externe Absprünge and DAS Mobile Features. The role is split into one reader role and one
+writer role per area, described in the next two sections.
+
+`ru_admin` is the deprecated predecessor. It reads and writes all RU areas. DAS keeps it for backward
+compatibility until all organisations assign `ru_reader` and the writer roles. It will then be removed.
+
+#### RU Reader
 `ru_reader`
 de: EVU Leser
 
 Reads all RU areas of the `DAS-Admin-Tool`. Every RU writer role requires `ru_reader` in addition.
 Without it, a writer role grants no access.
 
-### RU Writers
+#### RU Writers
 A writer role adds write and delete access to one RU area:
 
-| Role                       | Area (de)                        |
-|----------------------------|----------------------------------|
-| `ru_indication_writer`     | Hinweise, Titel und Texte        |
-| `ru_bank_holiday_writer`   | Feiertage                        |
-| `ru_external_link_writer`  | Externe Absprünge                |
-| `ru_feature_toggle_writer` | DAS Mobile Features              |
-
-### RU Admin
-`ru_admin`
-de: EVU Admin
-
-Reads and writes all RU areas. DAS keeps this role for backward compatibility until all
-organisations assign `ru_reader` and the writer roles. It will then be removed.
+| Role                        | Area (de)                 |
+|-----------------------------|---------------------------|
+| `ru_indication_writer`      | Hinweise, Titel und Texte |
+| `ru_special_holiday_writer` | Spezielle Feiertage       |
+| `ru_external_link_writer`   | Externe Absprünge         |
+| `ru_feature_toggle_writer`  | DAS Mobile Features       |
 
 ### Admin
 `admin`

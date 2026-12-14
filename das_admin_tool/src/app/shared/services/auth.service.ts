@@ -6,13 +6,14 @@ import { environment } from '~src/environments/environment';
 export enum UserRole {
   ADMIN = 'admin',
   /**
-  Kept for backward compatibility until all organisations assign RU_READER and the writer roles.
-  Grants read and write access to all RU areas.
-  */
+   * Grants read and write access to all RU areas.
+   *
+   * @deprecated Kept for backward compatibility until all organisations assign RU_READER and the writer roles.
+   */
   RU_ADMIN = 'ru_admin',
   RU_READER = 'ru_reader',
   RU_INDICATION_WRITER = 'ru_indication_writer',
-  RU_BANK_HOLIDAY_WRITER = 'ru_bank_holiday_writer',
+  RU_SPECIAL_HOLIDAY_WRITER = 'ru_special_holiday_writer',
   RU_EXTERNAL_LINK_WRITER = 'ru_external_link_writer',
   RU_FEATURE_TOGGLE_WRITER = 'ru_feature_toggle_writer',
 }
@@ -49,14 +50,20 @@ export class AuthService {
       && this.hasAnyRole(UserRole.ADMIN)
       && this.userData().tid === environment.adminTenantId,
   );
+  /**
+   * Admins and holders of the deprecated {@link UserRole.RU_ADMIN} role. Goes away with that role.
+   */
   private readonly hasFullRuAccess = computed(
-    () => this.isAllowedTenant() && (this.isAdmin() || this.hasAnyRole(UserRole.RU_ADMIN)),
+    () =>
+      this.isAllowedTenant()
+      // eslint-disable-next-line sonarjs/deprecation -- ru_admin stays supported until all organisations assign the new roles
+      && (this.isAdmin() || this.hasAnyRole(UserRole.RU_ADMIN)),
   );
   public readonly canReadRu = computed(
     () => this.hasFullRuAccess() || (this.isAllowedTenant() && this.hasAnyRole(UserRole.RU_READER)),
   );
   public readonly canWriteRuIndications = this.canWriteRu(UserRole.RU_INDICATION_WRITER);
-  public readonly canWriteSpecialHolidays = this.canWriteRu(UserRole.RU_BANK_HOLIDAY_WRITER);
+  public readonly canWriteSpecialHolidays = this.canWriteRu(UserRole.RU_SPECIAL_HOLIDAY_WRITER);
   public readonly canWriteExternalLinks = this.canWriteRu(UserRole.RU_EXTERNAL_LINK_WRITER);
   public readonly canWriteRuFeatures = this.canWriteRu(UserRole.RU_FEATURE_TOGGLE_WRITER);
   private readonly roles = computed(() =>

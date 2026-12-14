@@ -68,7 +68,7 @@ public class WebSecurityConfig {
                 .requestMatchers(API_RU_INDICATION_TEMPLATES + "/**", API_RU_INDICATIONS + "/**")
                 .access(ruWriter(UserRole.RU_INDICATION_WRITER))
                 .requestMatchers(API_SPECIAL_HOLIDAYS + "/**")
-                .access(ruWriter(UserRole.RU_BANK_HOLIDAY_WRITER))
+                .access(ruWriter(UserRole.RU_SPECIAL_HOLIDAY_WRITER))
                 .requestMatchers(API_ADMIN_EXTERNAL_LINKS + "/**")
                 .access(ruWriter(UserRole.RU_EXTERNAL_LINK_WRITER))
                 .requestMatchers(API_RU_FEATURES + "/**")
