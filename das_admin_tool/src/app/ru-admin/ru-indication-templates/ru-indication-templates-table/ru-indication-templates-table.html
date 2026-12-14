@@ -88,10 +88,7 @@
     <ng-container sbbColumnDef="action">
       <th *sbbHeaderCellDef sbb-header-cell></th>
       <td *sbbCellDef="let ruIndicationTemplate" sbb-cell>
-        <sbb-mini-button
-          [iconName]="canWrite() ? 'pen-small' : 'eye-small'"
-          (click)="edit(ruIndicationTemplate)"
-        />
+        <sbb-mini-button iconName="pen-small" (click)="edit(ruIndicationTemplate)" />
       </td>
     </ng-container>
 

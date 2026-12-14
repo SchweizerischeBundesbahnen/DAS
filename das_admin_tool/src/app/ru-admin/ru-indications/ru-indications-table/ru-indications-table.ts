@@ -78,9 +78,11 @@ export class RuIndicationsTable {
     'action',
   ];
   protected readonly columns = computed(() =>
-    this.canWrite() ? this.allColumns : this.allColumns.filter((column) => column !== 'select'),
+    this.canWrite()
+      ? this.allColumns
+      : this.allColumns.filter((column) => column !== 'select' && column !== 'action'),
   );
-  protected filterColumns = [
+  private readonly allFilterColumns = [
     'empty',
     'empty',
     'empty',
@@ -94,6 +96,9 @@ export class RuIndicationsTable {
     'empty',
     'empty',
   ];
+  protected readonly filterColumns = computed(() =>
+    this.canWrite() ? this.allFilterColumns : this.allFilterColumns.slice(1, -1),
+  );
   protected readonly selection = new SelectionModel<RuIndication>(true, []);
   protected isDeleting = false;
 

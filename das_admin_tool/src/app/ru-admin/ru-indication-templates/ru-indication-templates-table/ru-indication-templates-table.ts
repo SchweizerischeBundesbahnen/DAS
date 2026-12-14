@@ -59,7 +59,9 @@ export class RuIndicationTemplatesTable {
     'action',
   ];
   protected readonly columns = computed(() =>
-    this.canWrite() ? this.allColumns : this.allColumns.filter((column) => column !== 'select'),
+    this.canWrite()
+      ? this.allColumns
+      : this.allColumns.filter((column) => column !== 'select' && column !== 'action'),
   );
   protected selection = new SelectionModel<RuIndicationTemplate>(true, []);
   protected isDeleting = false;

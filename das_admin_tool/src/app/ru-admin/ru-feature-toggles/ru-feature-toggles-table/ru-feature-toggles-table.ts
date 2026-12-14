@@ -1,5 +1,13 @@
 import { DatePipe } from '@angular/common';
-import { afterNextRender, Component, effect, inject, signal, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { form } from '@angular/forms/signals';
 import { SbbButtonModule } from '@sbb-esta/lyne-angular/button';
 import {
@@ -39,7 +47,7 @@ export class RuFeatureTogglesTable {
   private readonly companyApi = inject(CompanyApi);
 
   protected dataSource = new SbbTableDataSource<RuFeature, RuFeatureFilter>();
-  protected columns = [
+  private readonly allColumns = [
     'companyCode',
     'key',
     'enabled',
@@ -47,6 +55,9 @@ export class RuFeatureTogglesTable {
     'lastModifiedBy',
     'action',
   ];
+  protected readonly columns = computed(() =>
+    this.canWrite() ? this.allColumns : this.allColumns.filter((column) => column !== 'action'),
+  );
 
   protected readonly filterModel = signal({
     search: '',

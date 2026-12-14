@@ -77,15 +77,12 @@
     <ng-container sbbColumnDef="action">
       <th *sbbHeaderCellDef sbb-header-cell></th>
       <td *sbbCellDef="let ruFeature" sbb-cell>
-        <sbb-mini-button
-          [iconName]="canWrite() ? 'pen-small' : 'eye-small'"
-          (click)="edit(ruFeature)"
-        />
+        <sbb-mini-button iconName="pen-small" (click)="edit(ruFeature)" />
       </td>
     </ng-container>
 
-    <tr *sbbHeaderRowDef="columns" sbb-header-row></tr>
-    <tr *sbbRowDef="let row; columns: columns" sbb-row></tr>
+    <tr *sbbHeaderRowDef="columns()" sbb-header-row></tr>
+    <tr *sbbRowDef="let row; columns: columns()" sbb-row></tr>
   </table>
 </sbb-table-wrapper>
 

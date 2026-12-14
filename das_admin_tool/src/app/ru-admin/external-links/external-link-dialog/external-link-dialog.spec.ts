@@ -1,16 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { SBB_OVERLAY_DATA } from '@sbb-esta/lyne-angular/core';
 import { ExternalLink } from '~ru-admin/ru-admin.api';
-import { hasError, provideAuthServiceMock } from '~src/testing/utils';
+import { hasError } from '~src/testing/utils';
 import { ExternalLinkDialog } from './external-link-dialog';
 
 function createDialog(data?: ExternalLink): ExternalLinkDialog {
   TestBed.configureTestingModule({
-    providers: [
-      provideAuthServiceMock(),
-      ExternalLinkDialog,
-      { provide: SBB_OVERLAY_DATA, useValue: data ?? null },
-    ],
+    providers: [ExternalLinkDialog, { provide: SBB_OVERLAY_DATA, useValue: data ?? null }],
   });
   return TestBed.inject(ExternalLinkDialog);
 }

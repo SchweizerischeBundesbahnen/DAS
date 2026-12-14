@@ -99,10 +99,7 @@
     <ng-container sbbColumnDef="action">
       <th *sbbHeaderCellDef sbb-header-cell></th>
       <td *sbbCellDef="let holiday" sbb-cell>
-        <sbb-mini-button
-          [iconName]="canWrite() ? 'pen-small' : 'eye-small'"
-          (click)="edit(holiday)"
-        />
+        <sbb-mini-button iconName="pen-small" (click)="edit(holiday)" />
       </td>
     </ng-container>
 
