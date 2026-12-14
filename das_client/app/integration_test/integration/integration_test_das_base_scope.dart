@@ -17,8 +17,6 @@ import '../mocks/mock_battery.dart';
 import '../mocks/mock_brightness_manager.dart';
 import '../mocks/mock_connectivity_manager.dart';
 import '../mocks/mock_geolocator_platform.dart';
-import '../mocks/mock_launcher.dart';
-import '../mocks/mock_local_key_value_store.dart';
 import '../mocks/mock_preload_repository.dart';
 import '../util/test_time_constants.dart';
 
