@@ -43,7 +43,7 @@
     "@eslint/json": "2.1.2",
     "@playwright/test": "1.65.2",
     "@types/ineum": "216.0.4",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@vitest/browser-playwright": "5.1.2",
     "@vitest/coverage-v8": "5.1.2",
     "@vitest/ui": "5.1.2",
