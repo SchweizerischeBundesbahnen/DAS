@@ -25,6 +25,7 @@ class E2ETestAuthenticatedScope extends AuthenticatedScope {
     getIt.registerAppExpirationViewModel();
     getIt.registerRuFeatureProvider();
     getIt.registerFormationRepository();
+    DI.get<AppModules>().registerForAuthenticatedScope(getIt);
     _registerMockCustomerOrientedDepartureRepository();
     getIt.registerExternalLinksRepository();
     getIt.registerRuIndicationsRepository();
@@ -40,6 +41,7 @@ class E2ETestAuthenticatedScope extends AuthenticatedScope {
     getIt.registerJourneySelectionViewModel();
     getIt.registerNotificationPriorityViewModel();
     getIt.registerJourneySettingsViewModel();
+    getIt.registerWarnappLocationPermissionViewModel();
     getIt.registerViewModeViewModel();
     getIt.registerWarnAppViewModel();
     getIt.registerMultiBrakeSeriesSelectionViewModel();

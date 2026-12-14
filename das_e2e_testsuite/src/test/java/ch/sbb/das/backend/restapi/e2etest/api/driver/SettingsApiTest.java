@@ -19,11 +19,11 @@ import ch.sbb.das.backend.restclient.v1.model.TourSystem;
 import io.restassured.response.Response;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.http.HttpStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.TestContextManager;
 import reactor.core.publisher.Mono;
@@ -71,7 +71,7 @@ class SettingsApiTest extends RestAssuredCommand {
             .extract()
             .response();
 
-        assertThat(response.getStatusCode()).as("proofs token and endpoint configuration for other RestAssured based testcases").isEqualTo(HttpStatus.SC_OK);
+        assertThat(response.getStatusCode()).as("proofs token and endpoint configuration for other RestAssured based testcases").isEqualTo(HttpStatus.OK.value());
         final String body = toBodyString(response);
         assertThat(body).as("requesting unknown params is non-intriguing").contains("\"logging\":{\"url\":\"");
         assertOK(response, null /*not implemented yet*/, requestId, SettingsApiTest.ENDPOINT);

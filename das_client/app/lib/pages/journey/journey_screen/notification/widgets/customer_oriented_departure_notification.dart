@@ -1,7 +1,6 @@
 import 'package:app/i18n/i18n.dart';
 import 'package:app/pages/journey/journey_screen/notification/widgets/animated_notification.dart';
 import 'package:app/pages/journey/journey_screen/view_model/customer_oriented_departure_view_model.dart';
-import 'package:app/pages/journey/journey_screen/view_model/ux_testing_view_model.dart';
 import 'package:app/pages/journey/journey_screen/widgets/departure_process_dialog.dart';
 import 'package:app/theme/das_colors.dart';
 import 'package:app/theme/theme_util.dart';
@@ -127,7 +126,7 @@ class _BaseNotification extends StatelessWidget {
   }
 
   Widget _departureProcessButton(BuildContext context) {
-    final viewModel = context.read<UxTestingViewModel>();
+    final viewModel = context.read<CustomerOrientedDepartureViewModel>();
     return FutureBuilder(
       future: viewModel.isDepartureProcessFeatureEnabled,
       builder: (context, snapshot) {

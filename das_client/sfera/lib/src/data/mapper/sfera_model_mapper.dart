@@ -446,8 +446,24 @@ class SferaModelMapper._() {
     List<JourneyPoint> journeyPoints,
     SplayTreeMap<int, Iterable<TrainSeriesSpeed>> lineSpeeds,
   ) {
-    final speeds = journeyPoints.whereType<JourneyPoint>().expand((it) => it.allStaticSpeeds).toList();
-    speeds.addAll(lineSpeeds.values.flattened);
+    final servicePoints = journeyPoints.whereType<ServicePoint>();
+    final lastServicePoint = servicePoints.lastOrNull;
+
+    final mainStation = lastServicePoint?.bracketMainStation;
+    final excludedServicePoints = mainStation != null
+        ? servicePoints.where((it) => it.bracketMainStation == mainStation).toSet()
+        : {?lastServicePoint};
+
+    final relevantJourneyPoints = journeyPoints.where((it) => !excludedServicePoints.contains(it));
+    final speeds = relevantJourneyPoints.expand((it) => it.allStaticSpeeds).toList();
+
+    final int? lineSpeedCutoffOrder = excludedServicePoints.map((it) => it.order).minOrNull;
+    final relevantLineSpeeds = switch (lineSpeedCutoffOrder) {
+      final cutoff? => lineSpeeds.entries.where((entry) => entry.key < cutoff).map((entry) => entry.value),
+      null => lineSpeeds.values,
+    };
+
+    speeds.addAll(relevantLineSpeeds.flattened);
 
     return speeds
         .where((it) => it.brakedWeightPercentage != null)

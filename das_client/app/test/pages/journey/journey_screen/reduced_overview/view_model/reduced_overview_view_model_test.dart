@@ -7,6 +7,7 @@ import 'package:app/pages/journey/journey_screen/view_model/model/journey_positi
 import 'package:app/pages/journey/journey_screen/view_model/sim_train_view_model.dart';
 import 'package:app/pages/journey/view_model/journey_settings_view_model.dart';
 import 'package:app/pages/journey/view_model/journey_view_model.dart';
+import 'package:app/provider/ru_feature_provider.dart';
 import 'package:core_data/component.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
@@ -20,6 +21,7 @@ import 'reduced_overview_view_model_test.mocks.dart';
 @GenerateNiceMocks([
   MockSpec<JourneyViewModel>(),
   MockSpec<AcknowledgedModificationRepository>(),
+  MockSpec<RuFeatureProvider>(),
 ])
 void main() {
   test('model_whenJourneyEmits_thenContainsJourneyMetadata', () {
@@ -217,7 +219,10 @@ void main() {
     when(journeyViewModel.journey).thenAnswer((_) => journeySubject.stream);
 
     final acknowledgedModificationRepository = _setupAcknowledgedModificationRepositoryMock(const {}, ackSubject);
-    final journeySettingsViewModel = JourneySettingsViewModel(journeyViewModel: journeyViewModel);
+    final journeySettingsViewModel = JourneySettingsViewModel(
+      featureProvider: MockRuFeatureProvider(),
+      journeyViewModel: journeyViewModel,
+    );
 
     final routeVariantViewModel = RouteVariantViewModel(journeyViewModel: journeyViewModel);
     final collapsibleRowsViewModel = _setupCollapsibleRowsViewModel(journeyViewModel);
@@ -339,7 +344,12 @@ JourneyFilterViewModel _setupJourneyFilterViewModel(
     journeyViewModel: journeyViewModel,
     acknowledgedModificationRepository:
         acknowledgedModificationRepository ?? _setupAcknowledgedModificationRepositoryMock(),
-    journeySettingsViewModel: journeySettingsViewModel ?? JourneySettingsViewModel(journeyViewModel: journeyViewModel),
+    journeySettingsViewModel:
+        journeySettingsViewModel ??
+        JourneySettingsViewModel(
+          featureProvider: MockRuFeatureProvider(),
+          journeyViewModel: journeyViewModel,
+        ),
   );
 }
 

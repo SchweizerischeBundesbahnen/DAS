@@ -177,8 +177,8 @@ class const SferaLocalRepoImpl({required final SferaLocalDatabaseService _databa
   }
 
   void _mergeSplitSections(Map<String, LocalRegulationSection> localRegulationsSections) {
-    // Local regulations with splits have following pattern: LR_<id>-<part>-<totalParts>_<language>
-    final splitPattern = RegExp(r'^(LR_.+)-(\d+)-(\d+)');
+    // Local regulations with splits have following pattern: LR_<id>-<part>_<language>
+    final splitPattern = RegExp(r'^(LR_.+)-(\d+)');
     final groupedSections = <String, List<({LocalRegulationSection section, int part})>>{};
 
     for (final section in localRegulationsSections.values) {
@@ -190,10 +190,19 @@ class const SferaLocalRepoImpl({required final SferaLocalDatabaseService _databa
       }
     }
 
-    for (final group in groupedSections.values) {
-      if (group.length <= 1) continue;
+    for (final entry in groupedSections.entries) {
+      final baseId = entry.key;
+      final group = entry.value;
 
       group.sort((a, b) => a.part.compareTo(b.part));
+
+      final parts = group.map((item) => item.part).toList();
+      if (_hasGap(parts)) {
+        _log.warning('Gap detected in split local regulation parts for $baseId: $parts');
+      }
+
+      if (group.length <= 1) continue;
+
       final first = group.first.section;
       final combinedContent = group.every((item) => item.section.content == null)
           ? null
@@ -210,6 +219,17 @@ class const SferaLocalRepoImpl({required final SferaLocalDatabaseService _databa
         localRegulationsSections.remove(group[i].section.id);
       }
     }
+  }
+
+  bool _hasGap(List<int> sortedParts) {
+    if (sortedParts.isEmpty) return false;
+    if (sortedParts.first != 1) return true;
+    for (var i = 1; i < sortedParts.length; i++) {
+      if (sortedParts[i] != sortedParts[i - 1] + 1) {
+        return true;
+      }
+    }
+    return false;
   }
 }
 

@@ -78,4 +78,9 @@ external_links --> core_data
 personal_notes --> http_x
 personal_notes --> core_data
 
+component sfera_testing #FFB84D
+app --> sfera_testing
+sfera_testing --> sfera
+sfera_testing --> customer_oriented_departure
+
 @enduml

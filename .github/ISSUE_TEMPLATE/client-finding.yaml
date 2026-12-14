@@ -63,12 +63,12 @@ body:
       label: DAS Version
       description: Welche Version von DAS wurde genutzt?
       options:
+        - 0.57.0
         - 0.56.0
         - 0.55.0
         - 0.52.0
         - 0.50.1
         - 0.50.0
-        - 0.48.0
       default: 0
     validations:
       required: true

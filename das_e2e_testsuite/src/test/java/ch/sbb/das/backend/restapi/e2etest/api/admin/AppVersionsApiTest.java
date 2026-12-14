@@ -11,12 +11,12 @@ import ch.sbb.das.backend.restapi.monitoring.MonitoringConstants;
 import ch.sbb.das.backend.restclient.v1.model.AppVersionResponse;
 import io.restassured.response.Response;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.http.HttpStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.TestContextManager;
 import reactor.core.publisher.Mono;
@@ -89,7 +89,7 @@ class AppVersionsApiTest extends RestAssuredCommand {
             .response();
 
         // TODO check 429 after global error-handler refactoring
-        assertThat(response.getStatusCode()).as("User credentials must have Admin rights").isEqualTo(HttpStatus.SC_FORBIDDEN);
+        assertThat(response.getStatusCode()).as("User credentials must have Admin rights").isEqualTo(HttpStatus.FORBIDDEN.value());
         final String body = toBodyString(response);
         assertThat(body).as("no 'helpful' hints desired for hackers").contains("Access not allowed: forbidden");
         assertThat(response.getHeader(MonitoringConstants.HEADER_REQUEST_ID)).as("body block not reached").isNull();

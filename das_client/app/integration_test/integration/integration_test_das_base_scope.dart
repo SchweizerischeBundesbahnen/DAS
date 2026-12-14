@@ -7,6 +7,7 @@ import 'package:app_links_x/component.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:battery_plus/battery_plus.dart';
 import 'package:connectivity_x/component.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:logging/logging.dart';
 import 'package:preload/component.dart';
 import 'package:screen_brightness/screen_brightness.dart';
@@ -17,6 +18,7 @@ import '../mocks/mock_app_links_manager.dart';
 import '../mocks/mock_battery.dart';
 import '../mocks/mock_brightness_manager.dart';
 import '../mocks/mock_connectivity_manager.dart';
+import '../mocks/mock_geolocator_platform.dart';
 import '../mocks/mock_launcher.dart';
 import '../mocks/mock_local_key_value_store.dart';
 import '../mocks/mock_preload_repository.dart';
@@ -38,6 +40,7 @@ class IntegrationTestDASBaseScope extends DASBaseScope {
     _registerIntegrationTestAudioPlayer();
     getIt.registerSounds();
     _registerMockBattery();
+    _registerMockGeolocatorPlatform();
     _registerMockMotionDataService();
     getIt.registerWarnapp();
     _registerTestTimeConstants();
@@ -61,6 +64,10 @@ class IntegrationTestDASBaseScope extends DASBaseScope {
 
   void _registerMockBattery() {
     getIt.registerSingleton<Battery>(MockBattery());
+  }
+
+  void _registerMockGeolocatorPlatform() {
+    getIt.registerSingleton<GeolocatorPlatform>(MockGeolocatorPlatform());
   }
 
   void _registerMockBrightnessManager() {

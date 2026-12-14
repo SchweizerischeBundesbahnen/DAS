@@ -44,8 +44,6 @@ class _JourneyTrainNumberInputState extends State<JourneyTrainNumberInput> {
   }
 
   Widget _buildTrainNumberInput(BuildContext context, {Function(String)? onChanged, Function(String)? onSubmitted}) {
-    final connectedToMock = DI.getOrNull<ScopeHandler>()?.isInStack<SferaMockScope>() ?? true;
-
     return Padding(
       padding: widget.isModalVersion ? .zero : _inputPadding,
       child: SBBTextInput(
@@ -57,7 +55,7 @@ class _JourneyTrainNumberInputState extends State<JourneyTrainNumberInput> {
         enabled: onChanged != null,
         onChanged: onChanged,
         controller: _controller,
-        keyboardType: connectedToMock ? .text : .number,
+        keyboardType: DI.getOrNull<ScopeHandler>().isConnectedToMock ? .text : .number,
         onSubmitted: onSubmitted,
       ),
     );
