@@ -3,9 +3,11 @@
     <sbb-compact-paginator [pageSize]="PAGE_SIZE" />
   </div>
   <div class="right">
-    <sbb-secondary-button iconName="plus-small" (click)="addClicked.emit()">{{
-      addLabel()
-    }}</sbb-secondary-button>
+    @if (showAdd()) {
+      <sbb-secondary-button iconName="plus-small" (click)="addClicked.emit()">{{
+        addLabel()
+      }}</sbb-secondary-button>
+    }
     @if (showDelete()) {
       <sbb-transparent-button
         iconName="trash-small"

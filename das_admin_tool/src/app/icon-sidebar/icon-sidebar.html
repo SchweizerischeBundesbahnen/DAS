@@ -1,7 +1,7 @@
 <sbb-icon-sidebar-container>
   @if (authService.isAuthenticated()) {
     <sbb-icon-sidebar color="white">
-      @if (authService.isRuAdmin()) {
+      @if (authService.canReadRu()) {
         <sbb-icon-sidebar-link
           i18n-sbb-tooltip="@@sidebar_link_admin_evu_tooltip"
           iconName="platform-small"

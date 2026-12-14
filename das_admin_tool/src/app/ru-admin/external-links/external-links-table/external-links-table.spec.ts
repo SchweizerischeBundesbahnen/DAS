@@ -2,6 +2,7 @@ import { HttpResourceRef } from '@angular/common/http';
 import { LOCALE_ID } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ExternalLink, ExternalLinkApiResponse } from '~ru-admin/ru-admin.api';
+import { provideAuthServiceMock } from '~src/testing/utils';
 import { ExternalLinkService } from '../external-link.service';
 import { ExternalLinksTable } from './external-links-table';
 
@@ -37,6 +38,7 @@ describe('ExternalLinksTable', () => {
     await TestBed.configureTestingModule({
       imports: [ExternalLinksTable],
       providers: [
+        provideAuthServiceMock(),
         { provide: ExternalLinkService, useValue: mockExternalLinkService },
         { provide: LOCALE_ID, useValue: 'de-CH' },
       ],

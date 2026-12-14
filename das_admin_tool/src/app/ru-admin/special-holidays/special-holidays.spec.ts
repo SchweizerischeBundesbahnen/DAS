@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideAuthServiceMock } from '~src/testing/utils';
 import { SpecialHolidayService } from './special-holiday.service';
 import { SpecialHolidays } from './special-holidays';
 
@@ -13,7 +14,10 @@ describe('SpecialHolidays', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [SpecialHolidays],
-      providers: [{ provide: SpecialHolidayService, useValue: specialHolidayServiceMock }],
+      providers: [
+        provideAuthServiceMock(),
+        { provide: SpecialHolidayService, useValue: specialHolidayServiceMock },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SpecialHolidays);

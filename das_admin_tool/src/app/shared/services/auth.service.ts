@@ -5,7 +5,17 @@ import { environment } from '~src/environments/environment';
 
 export enum UserRole {
   ADMIN = 'admin',
+  /**
+   * Grants read and write access to all RU areas.
+   *
+   * @deprecated Kept for backward compatibility until all organisations assign RU_READER and the writer roles.
+   */
   RU_ADMIN = 'ru_admin',
+  RU_READER = 'ru_reader',
+  RU_INDICATION_WRITER = 'ru_indication_writer',
+  RU_SPECIAL_HOLIDAY_WRITER = 'ru_special_holiday_writer',
+  RU_EXTERNAL_LINK_WRITER = 'ru_external_link_writer',
+  RU_FEATURE_TOGGLE_WRITER = 'ru_feature_toggle_writer',
 }
 
 interface UserData {
@@ -40,9 +50,22 @@ export class AuthService {
       && this.hasAnyRole(UserRole.ADMIN)
       && this.userData().tid === environment.adminTenantId,
   );
-  public readonly isRuAdmin = computed(
-    () => this.isAllowedTenant() && (this.isAdmin() || this.hasAnyRole(UserRole.RU_ADMIN)),
+  /**
+   * Admins and holders of the deprecated {@link UserRole.RU_ADMIN} role. Goes away with that role.
+   */
+  private readonly hasFullRuAccess = computed(
+    () =>
+      this.isAllowedTenant()
+      // eslint-disable-next-line sonarjs/deprecation -- ru_admin stays supported until all organisations assign the new roles
+      && (this.isAdmin() || this.hasAnyRole(UserRole.RU_ADMIN)),
   );
+  public readonly canReadRu = computed(
+    () => this.hasFullRuAccess() || (this.isAllowedTenant() && this.hasAnyRole(UserRole.RU_READER)),
+  );
+  public readonly canWriteRuIndications = this.canWriteRu(UserRole.RU_INDICATION_WRITER);
+  public readonly canWriteSpecialHolidays = this.canWriteRu(UserRole.RU_SPECIAL_HOLIDAY_WRITER);
+  public readonly canWriteExternalLinks = this.canWriteRu(UserRole.RU_EXTERNAL_LINK_WRITER);
+  public readonly canWriteRuFeatures = this.canWriteRu(UserRole.RU_FEATURE_TOGGLE_WRITER);
   private readonly roles = computed(() =>
     (this.userData().roles ?? []).filter((role: string): role is UserRole =>
       Object.values(UserRole).includes(role as UserRole),
@@ -64,6 +87,15 @@ export class AuthService {
 
   public navigateToUnauthorized() {
     return this.router.navigate(['/unauthorized']);
+  }
+
+  /**
+  A writer role only adds write access on top of {@link UserRole.RU_READER}.
+  */
+  private canWriteRu(writerRole: UserRole) {
+    return computed(
+      () => this.hasFullRuAccess() || (this.canReadRu() && this.hasAnyRole(writerRole)),
+    );
   }
 
   private hasAnyRole(...roles: UserRole[]) {

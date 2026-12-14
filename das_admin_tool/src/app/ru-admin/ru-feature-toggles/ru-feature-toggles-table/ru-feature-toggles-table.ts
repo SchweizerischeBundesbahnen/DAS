@@ -1,5 +1,13 @@
 import { DatePipe } from '@angular/common';
-import { afterNextRender, Component, effect, inject, signal, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { form } from '@angular/forms/signals';
 import { SbbButtonModule } from '@sbb-esta/lyne-angular/button';
 import {
@@ -12,6 +20,7 @@ import { SbbToggleCheckModule } from '@sbb-esta/lyne-angular/toggle-check';
 import { RU_FEATURE_KEY_LABELS, RuFeature, RuFeatureKey } from '~ru-admin/ru-admin.api';
 import { TableBottomBar } from '~shared/components/table-bottom-bar/table-bottom-bar';
 import { TableSearchHeader } from '~shared/components/table-search-header/table-search-header';
+import { AuthService } from '~shared/services/auth.service';
 import { CompanyApi } from '~shared/services/company.api';
 import { RuFeatureToggleService } from '../ru-feature-toggle.service';
 
@@ -33,11 +42,12 @@ interface RuFeatureFilter extends SbbTableFilter {
   styleUrl: './ru-feature-toggles-table.css',
 })
 export class RuFeatureTogglesTable {
+  protected readonly canWrite = inject(AuthService).canWriteRuFeatures;
   private readonly ruFeatureToggleService = inject(RuFeatureToggleService);
   private readonly companyApi = inject(CompanyApi);
 
   protected dataSource = new SbbTableDataSource<RuFeature, RuFeatureFilter>();
-  protected columns = [
+  private readonly allColumns = [
     'companyCode',
     'key',
     'enabled',
@@ -45,6 +55,9 @@ export class RuFeatureTogglesTable {
     'lastModifiedBy',
     'action',
   ];
+  protected readonly columns = computed(() =>
+    this.canWrite() ? this.allColumns : this.allColumns.filter((column) => column !== 'action'),
+  );
 
   protected readonly filterModel = signal({
     search: '',

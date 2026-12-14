@@ -15,16 +15,16 @@ const isAdmin = () => {
   return authService.isAdmin() || authService.navigateToUnauthorized();
 };
 
-const isRuAdmin = () => {
+const canReadRu = () => {
   const authService = inject(AuthService);
   if (!authService.isAuthenticated()) return true;
-  return authService.isRuAdmin() || authService.navigateToUnauthorized();
+  return authService.canReadRu() || authService.navigateToUnauthorized();
 };
 
 export const routes: Routes = [
   {
     path: '',
-    canActivateChild: [autoLoginPartialRoutesGuard, isTenantAllowed, isRuAdmin],
+    canActivateChild: [autoLoginPartialRoutesGuard, isTenantAllowed, canReadRu],
     children: [
       {
         path: '',
@@ -38,7 +38,7 @@ export const routes: Routes = [
       },
       {
         path: 'ru-admin',
-        canActivate: [isRuAdmin],
+        canActivate: [canReadRu],
         loadChildren: () => import('./ru-admin/ru-admin.routes').then((m) => m.routes),
       },
     ],
