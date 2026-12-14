@@ -3,6 +3,7 @@ import 'package:app/brightness/brightness_manager_impl.dart';
 import 'package:app/di/di.dart';
 import 'package:app/flavor.dart';
 import 'package:app/model/app_info.dart';
+import 'package:app/sfera_testing/sfera_testing_module.dart';
 import 'package:app/pages/journey/journey_validation/validation_mode_view_model.dart';
 import 'package:app/pages/login/login_view_model.dart';
 import 'package:app/sound/das_sounds.dart';
@@ -12,6 +13,7 @@ import 'package:app_links_x/component.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:battery_plus/battery_plus.dart';
 import 'package:connectivity_x/component.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/component.dart';
 import 'package:logging/logging.dart';
@@ -38,6 +40,7 @@ class DASBaseScope extends DIScope {
     getIt.registerAudioPlayer();
     getIt.registerSounds();
     getIt.registerBattery();
+    getIt.registerGeolocatorPlatform();
     getIt.registerMotionDataService();
     getIt.registerWarnapp();
     getIt.registerTimeConstants();
@@ -98,9 +101,14 @@ extension BaseScopeExtension on GetIt {
     registerSingleton<DASSounds>(DASSounds());
   }
 
+  void registerGeolocatorPlatform() {
+    _log.fine('Register GeolocatorPlatform');
+    registerSingleton<GeolocatorPlatform>(GeolocatorPlatform.instance);
+  }
+
   void registerMotionDataService() {
     _log.fine('Register MotionDataService');
-    registerSingleton(WarnappComponent.createDeviceMotionDataService());
+    registerSingleton(WarnappComponent.createDeviceMotionDataService(geolocatorPlatform: DI.get()));
   }
 
   void registerWarnapp() {
@@ -120,7 +128,13 @@ extension BaseScopeExtension on GetIt {
 
   void registerLoginViewModel() {
     _log.fine('Register LoginViewModel');
-    registerSingleton<LoginViewModel>(LoginViewModel(flavor: DI.get()), dispose: (vm) => vm.dispose());
+    registerSingleton<LoginViewModel>(
+      LoginViewModel(
+        flavor: DI.get(),
+        isSferaMockAvailable: DI.module<SferaTestingModule>() != null,
+      ),
+      dispose: (vm) => vm.dispose(),
+    );
   }
 
   void registerAppLinksManager() {

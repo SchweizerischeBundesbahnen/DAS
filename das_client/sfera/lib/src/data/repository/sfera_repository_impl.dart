@@ -33,8 +33,6 @@ import 'package:sfera/src/data/dto/sfera_g2b_event_message_dto.dart';
 import 'package:sfera/src/data/dto/sfera_g2b_reply_message_dto.dart';
 import 'package:sfera/src/data/dto/sfera_message_dto.dart';
 import 'package:sfera/src/data/dto/train_characteristics_dto.dart';
-import 'package:sfera/src/data/dto/ux_testing_nse_dto.dart';
-import 'package:sfera/src/data/dto/warn_app_msg_dto.dart';
 import 'package:sfera/src/data/format.dart';
 import 'package:sfera/src/data/local/sfera_local_database_service.dart';
 import 'package:sfera/src/data/local/tables/segment_profile_table.dart';
@@ -81,8 +79,7 @@ class SferaRepoImpl({
 
   final _rxState = BehaviorSubject<SferaRemoteRepositoryInternalState>.seeded(.disconnected);
   final _rxJourney = BehaviorSubject<Journey?>.seeded(null);
-  final _rxUxTestingEvent = BehaviorSubject<UxTestingEvent?>.seeded(null);
-  final _rxWarnappEvent = BehaviorSubject<WarnappEvent?>.seeded(null);
+  final _rxGenericNetworkSpecificEvent = BehaviorSubject<GenericNetworkSpecificEvent?>.seeded(null);
   final _rxDepartureDispatchNotificationEvent = BehaviorSubject<DepartureDispatchNotificationEvent?>.seeded(null);
   final _rxDisturbanceEvent = BehaviorSubject<DisturbanceEvent?>.seeded(null);
 
@@ -99,10 +96,7 @@ class SferaRepoImpl({
   Stream<Journey?> get journeyStream => _rxJourney.stream;
 
   @override
-  Stream<UxTestingEvent?> get uxTestingEventStream => _rxUxTestingEvent.stream;
-
-  @override
-  Stream<WarnappEvent?> get warnappEventStream => _rxWarnappEvent.stream;
+  Stream<GenericNetworkSpecificEvent?> get genericNetworkSpecificEventStream => _rxGenericNetworkSpecificEvent.stream;
 
   @override
   Stream<DisturbanceEvent?> get disturbanceEventStream => _rxDisturbanceEvent.distinct();
@@ -210,8 +204,7 @@ class SferaRepoImpl({
     _mqttService.disconnect();
     _rxJourney.add(null);
     _rxDepartureDispatchNotificationEvent.add(null);
-    _rxUxTestingEvent.add(null);
-    _rxWarnappEvent.add(null);
+    _rxGenericNetworkSpecificEvent.add(null);
     _rxDisturbanceEvent.add(null);
     _rxState.add(.disconnected);
     _hasOfflineData = false;
@@ -222,13 +215,12 @@ class SferaRepoImpl({
     _cancelTasks();
     _rxJourney.close();
     _rxState.close();
-    _rxUxTestingEvent.close();
+    _rxGenericNetworkSpecificEvent.close();
     _rxDepartureDispatchNotificationEvent.close();
     _mqttStreamSubscription?.cancel();
     _mqttStreamSubscription = null;
     _connectivitySubscription?.cancel();
     _connectivitySubscription = null;
-    _rxWarnappEvent.close();
     _rxDisturbanceEvent.close();
     _authenticatorSubscription?.cancel();
     _authenticatorSubscription = null;
@@ -586,38 +578,21 @@ class SferaRepoImpl({
   }
 
   void _onNetworkSpecificEvent(SferaEventMessageHandler _, NetworkSpecificEventDto data) async {
-    if (data is UxTestingNseDto) {
-      if (data.koa != null) {
-        final event = UxTestingEvent(name: data.koa!.name, value: data.koa!.nspValue);
-        _rxUxTestingEvent.add(event);
-      }
-
-      if (data.warn != null) {
-        final event = UxTestingEvent(name: data.warn!.name, value: data.warn!.nspValue);
-        _rxUxTestingEvent.add(event);
-      }
-
-      if (data.connectivity != null) {
-        final event = UxTestingEvent(name: data.connectivity!.name, value: data.connectivity!.nspValue);
-        _rxUxTestingEvent.add(event);
-      }
-
-      if (data.formation != null) {
-        final event = UxTestingEvent(name: data.formation!.name, value: '');
-        _rxUxTestingEvent.add(event);
-      }
-    }
-
-    if (data is WarnAppMsgDto) {
-      _rxWarnappEvent.add(WarnappEvent());
-    }
-
-    if (data is DisturbanceMsgEventDto) {
-      _rxDisturbanceEvent.add(DisturbanceEvent(type: data.disturbanceMsgNsp.disturbanceMsgType.type));
-    }
-
-    if (data is DepartureDispatchNotificationEventDto) {
-      _rxDepartureDispatchNotificationEvent.add(DepartureDispatchNotificationEvent(type: data.message.unwrapped.type));
+    switch (data) {
+      case DisturbanceMsgEventDto():
+        _rxDisturbanceEvent.add(DisturbanceEvent(type: data.disturbanceMsgNsp.disturbanceMsgType.type));
+      case DepartureDispatchNotificationEventDto():
+        _rxDepartureDispatchNotificationEvent.add(
+          DepartureDispatchNotificationEvent(type: data.message.unwrapped.type),
+        );
+      default:
+        final parameters = <String, String>{};
+        for (final parameter in data.parameters) {
+          parameters.putIfAbsent(parameter.name, () => parameter.nspValue);
+        }
+        _rxGenericNetworkSpecificEvent.add(
+          GenericNetworkSpecificEvent(groupName: data.groupName, parameters: parameters),
+        );
     }
   }
 

@@ -3,7 +3,7 @@ publish_to: 'none'
 # The release version (build-name) is managed by release-please: it bumps the line below
 # in the release PR via the generic updater (see ci/release-please-config.json).
 # The build-number is injected at build time via --build-number in the release workflows.
-version: 0.56.1 # x-release-please-version
+version: 0.57.0 # x-release-please-version
 
 environment:
   sdk: ^3.14.0
@@ -35,6 +35,7 @@ dependencies:
   train_identification: 1.0.0
   core_data: 1.0.0
   personal_notes: 1.0.0
+  sfera_testing: 1.0.0
   user_properties: 1.0.0
 
   # https://pub.dev/packages/sbb_design_system_mobile
@@ -60,6 +61,8 @@ dependencies:
   device_info_plus: ^13.3.0
   # https://pub.dev/packages/extra_hittest_area
   extra_hittest_area: ^1.0.0
+  # https://pub.dev/packages/geolocator
+  geolocator: ^14.1.2
   # https://pub.dev/packages/logging
   logging: ^1.3.0
   # https://pub.dev/packages/flutter_svg
@@ -115,6 +118,8 @@ dev_dependencies:
   mockito: ^5.8.1
   # https://pub.dev/packages/fake_async
   fake_async: ^1.3.3
+  # https://pub.dev/packages/path
+  path: ^1.9.1
 
 flutter:
   generate: true

@@ -1,7 +1,6 @@
 export 'authenticated_scope.dart';
 export 'das_base_scope.dart';
 export 'di_scope.dart';
-export 'sfera_mock_scope.dart';
 export 'tms_scope.dart';
 
 // === Scope Stack ===
@@ -15,8 +14,10 @@ export 'tms_scope.dart';
 // ----------------------
 //
 // -----------------------    ---------------------
-// | SferaMockScope      | OR | TmsScope          |
+// | SferaMockScope*     | OR | TmsScope          |
 // -----------------------    ---------------------
+//
+// * non-prod only, registered by EnabledSferaTestingModule (an AppModule)
 //
 // -----------------------
 // | DASBaseScope        |

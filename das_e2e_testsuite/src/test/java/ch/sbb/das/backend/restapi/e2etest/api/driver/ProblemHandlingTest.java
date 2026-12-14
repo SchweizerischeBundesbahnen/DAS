@@ -9,11 +9,11 @@ import ch.sbb.das.backend.restapi.e2etest.helper.ServiceDoc;
 import ch.sbb.das.backend.restclient.v1.model.Problem;
 import io.restassured.response.Response;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.http.HttpStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.context.TestContextManager;
 
 /**
@@ -43,7 +43,7 @@ public class ProblemHandlingTest extends RestAssuredCommand {
             .extract()
             .response();
 
-        assertThat(response.getStatusCode()).as("does not reach DAS-Backend::TenantJWSKeySelector").isEqualTo(HttpStatus.SC_UNAUTHORIZED);
+        assertThat(response.getStatusCode()).as("does not reach DAS-Backend::TenantJWSKeySelector").isEqualTo(HttpStatus.UNAUTHORIZED.value());
         if (isAccessibleWithoutApim()) {
             assertThat(toBodyString(response)).as("SettingsController not reached -> no 'Problem' object").isEmpty();
         } else {
@@ -67,7 +67,7 @@ public class ProblemHandlingTest extends RestAssuredCommand {
         final String body = toBodyString(response);
         if (isAccessibleWithoutApim()) {
             // see TopLevelHandler::handleExceptionInternal
-            assertThat(response.getStatusCode()).as("must match Problem::status").isEqualTo(HttpStatus.SC_NOT_FOUND);
+            assertThat(response.getStatusCode()).as("must match Problem::status").isEqualTo(HttpStatus.NOT_FOUND.value());
             assertThat(body).as("spring.mvc.problemdetails not properly configured").doesNotContain("\"timestamp\":");
             assertThat(body).as("Problem::status").contains("\"status\":404");
             assertThat(body).as("Problem::title").contains("\"title\":\"Not Found\"");
@@ -75,7 +75,7 @@ public class ProblemHandlingTest extends RestAssuredCommand {
             assertThat(body).as("Problem::instance").contains("\"instance\":\"/v1/bad_api\"");
             assertThat(body).as("Problem::type").doesNotContain("\type\"");
         } else {
-            assertThat(response.getStatusCode()).isEqualTo(HttpStatus.SC_FORBIDDEN);
+            assertThat(response.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN.value());
             assertThat(body).isEqualTo("Access not allowed: forbidden");
         }
     }

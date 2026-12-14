@@ -53,8 +53,11 @@ async function navigateToRow(page: Page, row: Locator): Promise<boolean> {
       if (!(await canClick(button))) {
         break;
       }
+      const pageIndex = () =>
+        paginator.evaluate((el: HTMLElement & { pageIndex: number }) => el.pageIndex);
+      const previousPageIndex = await pageIndex();
       await button.click();
-      await page.waitForTimeout(200);
+      await expect.poll(pageIndex).not.toBe(previousPageIndex);
       if (stopOnRowFound && (await row.isVisible())) {
         return true;
       }

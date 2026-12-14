@@ -17,19 +17,16 @@ import io.restassured.parsing.Parser;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 import java.lang.reflect.Method;
+import java.time.Duration;
 import java.util.Optional;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.HttpHeaders;
-import org.apache.http.HttpStatus;
-import org.apache.http.client.params.ClientPNames;
-import org.apache.http.client.params.CookiePolicy;
-import org.apache.http.params.CoreConnectionPNames;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.RegisterExtension;
-import org.springframework.http.HttpStatusCode;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.client.OAuth2AuthorizeRequest;
@@ -60,7 +57,7 @@ public abstract class RestAssuredCommand {
      * Serialize Body
      */
     protected static final JsonMapper MAPPER = ObjectMapperFactory.createMapper(true);
-    private static final int WEBCLIENT_TIMEOUT = 30 * 1000;
+    private static final Duration WEBCLIENT_TIMEOUT = Duration.ofSeconds(30);
 
     @RegisterExtension
     private final TestContextGetterExtension testContextGetter = new TestContextGetterExtension();
@@ -87,7 +84,7 @@ public abstract class RestAssuredCommand {
         try {
             responseEntity = responseAsync.block();
         } catch (WebClientResponseException ex) {
-            if (ex.getStatusCode() == HttpStatusCode.valueOf(HttpStatus.SC_TOO_MANY_REQUESTS)) {
+            if (ex.getStatusCode() == HttpStatus.TOO_MANY_REQUESTS) {
                 // no backend generated headers!
                 // Rate Limit error, meaning the API tells the caller it has sent too many request.
                 // This can usually be solved by waiting a bit, and you might even have a "Retry-after" header in the response telling you how long you have to wait.
@@ -99,7 +96,7 @@ public abstract class RestAssuredCommand {
             }
 
             AssertionsResponse.assertClientException(ex, requestId, null);
-            if (ex.getStatusCode() == HttpStatusCode.valueOf(HttpStatus.SC_NOT_FOUND)) {
+            if (ex.getStatusCode() == HttpStatus.NOT_FOUND) {
                 // must not be a fault always!
                 Assertions.fail("NO_HITS", ex);
             }
@@ -111,7 +108,7 @@ public abstract class RestAssuredCommand {
 
         assertThat(responseEntity).isNotNull();
         assertThat(responseEntity.getHeaders().containsHeader(MonitoringConstants.HEADER_REQUEST_ID)).isTrue();
-        assertThat(responseEntity.getStatusCode().value()).isEqualTo(HttpStatus.SC_OK);
+        assertThat(responseEntity.getStatusCode().value()).isEqualTo(HttpStatus.OK.value());
         // see assertOK();
         AssertionsResponse.assertApplicationJson(responseEntity.getHeaders().getFirst(HttpHeaders.CONTENT_TYPE));
         // see assertCaseInsensitiveHeaders(Response response) {
@@ -145,16 +142,16 @@ public abstract class RestAssuredCommand {
 
         if (isNotFound(response, acceptLanguage, requestId, instance)) {
             Assertions.fail(NO_HITS);
-        } else if (HttpStatus.SC_UNPROCESSABLE_ENTITY == response.getStatusCode()) {
+        } else if (HttpStatus.UNPROCESSABLE_CONTENT.value() == response.getStatusCode()) {
             // should not happen with v2 or v3 anymore
             assertThat(response.header(HttpHeaders.CONTENT_TYPE)).isEqualTo(MEDIA_TYPE_APPLICATION_JSON_PROBLEM);
             AssertionsResponse.assertLanguage(ServiceDoc.HEADER_CONTENT_LANGUAGE_ERROR_DETAIL_DEFAULT, response.getHeader(HttpHeaders.CONTENT_LANGUAGE));
             Assertions.fail("422 " + (response.getBody() == null ? "<NO Body>" : bodyString));
-        } else if (HttpStatus.SC_SERVICE_UNAVAILABLE == response.getStatusCode()) {
+        } else if (HttpStatus.SERVICE_UNAVAILABLE.value() == response.getStatusCode()) {
             // most probably no Backend generated 'Problem'
             log.warn("{} {} for {}", response.getStatusCode(), response.getStatusLine(), bodyString);
             Assertions.fail(response.getStatusCode() + " " + bodyString);
-        } else if (HttpStatus.SC_FORBIDDEN == response.getStatusCode()) {
+        } else if (HttpStatus.FORBIDDEN.value() == response.getStatusCode()) {
             // Apim generated
             log.info("{} {} for {}", response.getStatusCode(), response.getStatusLine(), bodyString);
             if (bodyString == null) {
@@ -166,10 +163,10 @@ public abstract class RestAssuredCommand {
                 assertThat(bodyString).as("spring.mvc.problemdetails not properly configured").doesNotContain("\"timestamp\":");
             }
             Assertions.fail("Developer security fault: unexpected response: " + response.getStatusCode() + " " + bodyString);
-        } else if (HttpStatus.SC_UNAUTHORIZED == response.getStatusCode()) {
+        } else if (HttpStatus.UNAUTHORIZED.value() == response.getStatusCode()) {
             // Apim generated
             Assertions.fail("401 -> SSO Token -> check environment config: " + bodyString);
-        } else if (HttpStatus.SC_OK == response.getStatusCode()) {
+        } else if (HttpStatus.OK.value() == response.getStatusCode()) {
             assertApplicationJson(response);
             if (acceptLanguage != null) {
                 AssertionsResponse.assertLanguage(acceptLanguage, response.getHeader(HttpHeaders.CONTENT_LANGUAGE));
@@ -179,19 +176,19 @@ public abstract class RestAssuredCommand {
             assertThat(bodyString.length()).as("developer-error: OK-body too short").isGreaterThan(2);
         } else if (StringUtils.isBlank(bodyString)) {
             // no Backend generated 'Problem'
-            if (HttpStatus.SC_BAD_REQUEST == response.getStatusCode()) {
-                Assertions.fail(HttpStatus.SC_BAD_REQUEST + ": failed by Service-Contract params checker (code-block not reached), check required API-params/pathParams!");
+            if (HttpStatus.BAD_REQUEST.value() == response.getStatusCode()) {
+                Assertions.fail(HttpStatus.BAD_REQUEST.value() + ": failed by Service-Contract params checker (code-block not reached), check required API-params/pathParams!");
             } else {
                 Assertions.fail(response.getStatusCode() + ": unhandled error (developer error)");
             }
-        } else if (HttpStatus.SC_BAD_REQUEST == response.getStatusCode()) {
+        } else if (HttpStatus.BAD_REQUEST.value() == response.getStatusCode()) {
             // for e.g. <!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">h1 {font-family:Tahoma,Arial,sans-serif;color:white;background-color:#525D76;font-size:22px;} h2 {font-family:Tahoma,Arial,sans-serif;color:white;background-color:#525D76;font-size:16px;} h3 {font-family:Tahoma,Arial,sans-serif;color:white;background-color:#525D76;font-size:14px;} body {font-family:Tahoma,Arial,sans-serif;color:black;background-color:white;} b {font-family:Tahoma,Arial,sans-serif;color:white;background-color:#525D76;} p {font-family:Tahoma,Arial,sans-serif;background:white;color:black;font-size:12px;} a {color:black;} a.name {color:black;} .line {height:1px;background-color:#525D76;border:none;}</style></head><body><h1>HTTP Status 400 – Bad Request</h1></body></html>
             if (bodyString.contains("<html")) {
                 Assertions.fail("WAF may not accept a param value (use EncodingUtils::encode): " + bodyString);
             }
             assertProblemResponse(response, requestId, instance);
             Assertions.fail("400 -> body=" + bodyString);
-        } else if (response.getStatusCode() == HttpStatus.SC_TOO_MANY_REQUESTS) {
+        } else if (response.getStatusCode() == HttpStatus.TOO_MANY_REQUESTS.value()) {
             // 429 non Backend generated 'Problem' (headers, body-string might be anything)
             Assertions.fail("HttpStatus=" + response.getStatusCode() + " " + bodyString);
         } else {
@@ -304,10 +301,8 @@ public abstract class RestAssuredCommand {
 
     private void fiddleThatNastyRestAssuredStuff() {
         HttpClientConfig httpClientConfig = RestAssured.config.getHttpClientConfig()
-            .setParam(ClientPNames.COOKIE_POLICY, CookiePolicy.BROWSER_COMPATIBILITY)
-            .setParam(CoreConnectionPNames.CONNECTION_TIMEOUT, WEBCLIENT_TIMEOUT)
-            .setParam(CoreConnectionPNames.SO_TIMEOUT, WEBCLIENT_TIMEOUT)
-            // mvn prevention of: Invalid use of BasicClientConnManager
+            .connectTimeout(WEBCLIENT_TIMEOUT)
+            .readTimeout(WEBCLIENT_TIMEOUT)
             .reuseHttpClientInstance();
 
         RestAssured.defaultParser = Parser.JSON;
@@ -341,7 +336,7 @@ public abstract class RestAssuredCommand {
             assertThat(responseEntity.getHeaders().get(MonitoringConstants.HEADER_REQUEST_ID).get(0)).contains(requestId);
         }
 
-        if (responseEntity.getStatusCode().value() == HttpStatus.SC_OK) {
+        if (responseEntity.getStatusCode().value() == HttpStatus.OK.value()) {
             if (StringUtils.isNotBlank(acceptLanguage)) {
                 assertThat(responseEntity.getHeaders().get(HttpHeaders.CONTENT_LANGUAGE).get(0)).isEqualTo(acceptLanguage);
             }
@@ -350,7 +345,7 @@ public abstract class RestAssuredCommand {
         } else {
             AssertionsResponse.assertProblemResponse(responseEntity.getBody().toString(), contentType, contentLanguage, requestId, responseRequestId, instance);
 
-            if (responseEntity.getStatusCode().value() == HttpStatus.SC_NOT_FOUND) {
+            if (responseEntity.getStatusCode().value() == HttpStatus.NOT_FOUND.value()) {
                 // must not be a fault always!
                 Assertions.fail(NO_HITS);
             } else {

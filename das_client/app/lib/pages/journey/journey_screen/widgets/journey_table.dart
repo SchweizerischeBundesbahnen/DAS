@@ -62,8 +62,8 @@ import 'package:app/widgets/table/das_table_column.dart';
 import 'package:app/widgets/table/row/das_table_row_builder.dart';
 import 'package:collection/collection.dart';
 import 'package:core_data/component.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sbb_design_system_mobile/sbb_design_system_mobile.dart';
 import 'package:sfera/component.dart';
@@ -572,6 +572,9 @@ class JourneyTable extends StatelessWidget {
 
   Future<void> _onBrakeSeriesTap(BuildContext context, Metadata? metadata, JourneySettings? settings) async {
     final viewModel = context.read<JourneySettingsViewModel>();
+    final availableBrakeSeries = await viewModel.availableBrakeSeries(metadata);
+
+    if (!context.mounted) return;
 
     final selectedBrakeSeries = await showSBBBottomSheet<BrakeSeries>(
       context: context,
@@ -579,7 +582,7 @@ class JourneyTable extends StatelessWidget {
       isScrollControlled: true,
       style: const SBBBottomSheetStyle(constraints: BoxConstraints()),
       body: BrakeSeriesSelection(
-        availableBrakeSeries: metadata?.availableBrakeSeries ?? {},
+        availableBrakeSeries: availableBrakeSeries,
         selectedBrakeSeries: settings?.currentBrakeSeries,
       ),
     );
