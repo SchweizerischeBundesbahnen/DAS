@@ -197,18 +197,18 @@ packages:
     dependency: transitive
     description:
       name: aws_common
-      sha256: "89fcf501bbae7ee7ee1fcf114aeda27c22e33783bffd103d68031c14cc5d7752"
+      sha256: ae25e41bd62d8eb21dfbc5a15080d673c572051458ff795cb498c09dbe6801d8
       url: "https://pub.dev"
     source: hosted
-    version: "0.7.16"
+    version: "0.7.17"
   aws_signature_v4:
     dependency: transitive
     description:
       name: aws_signature_v4
-      sha256: "83d3fd9402f2a4145ec96b972da779d8658f9505cdd52888d6cbcc2551f5ad88"
+      sha256: e1cccdc73d445b582ecc2ad0590c750e25ed198bba7edf46a86e5a74180e2602
       url: "https://pub.dev"
     source: hosted
-    version: "0.6.13"
+    version: "0.6.14"
   battery_plus:
     dependency: transitive
     description:
