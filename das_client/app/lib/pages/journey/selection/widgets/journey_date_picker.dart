@@ -34,10 +34,10 @@ class JourneyDatePicker extends StatelessWidget {
 
   Widget _dateItem(BuildContext context, DateTime d) {
     final isSelected = d == selectedDate;
-    final unselectedTextStyle = context.textStyles.lightStyle.xLarge.romanStyle.copyWith(
+    final unselectedTextStyle = context.textStyles.romanStyle.xLarge.copyWith(
       color: ThemeUtil.getColor(context, SBBColors.storm, SBBColors.graphite),
     );
-    final selectedTextStyle = context.textStyles.lightStyle.xLarge.romanStyle.copyWith(
+    final selectedTextStyle = context.textStyles.romanStyle.xLarge.copyWith(
       color: ThemeUtil.getColor(context, SBBColors.black, SBBColors.white),
     );
     return GestureDetector(

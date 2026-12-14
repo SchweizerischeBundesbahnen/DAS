@@ -15,7 +15,7 @@ void main() {
 
   final staticUsage = RegExp(r'\bsbbTextStyle\b|\bSBBTextStyles\.');
 
-  test('appSources_whenScanned_thenNoStaticSBBTextStylesAreUsed', () {
+  test('sbbTextStyle_whenUsedInAppSources_thenOnlyInAllowedFiles', () {
     // GIVEN
     final dartFiles = Directory('lib')
         .listSync(recursive: true)

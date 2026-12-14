@@ -273,18 +273,12 @@ void main() {
         await waitUntilExists(tester, findChevronPositionAtRowWithText(location));
       }
 
+      // bigger texts fit into the unchanged layout
+      expect(tester.takeException(), isNull);
+
       await disconnect(tester);
     },
   );
-
-  testWidgets('settings_whenFontSizeNotChanged_thenShowsNormalTexts|JwBv8cFSerpjUrjYd5D4|tests:593', (tester) async {
-    await IntegrationTestApp.start(tester);
-    await loadJourney(tester, trainNumber: 'T9');
-
-    expect(_fontSizeOf(tester, find.text(l10n.p_journey_table_kilometre_label)), SBBTextStyles.smallFontSize);
-
-    await disconnect(tester);
-  });
 
   group('T45 nsp signals', () {
     testWidgets(

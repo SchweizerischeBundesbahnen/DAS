@@ -10,7 +10,7 @@ class FontSizeViewModel({required final LocalKeyValueStore _userSettings}) {
     _init();
   }
 
-  final _rxFontSize = BehaviorSubject<FontSize>.seeded(.normal);
+  final _rxFontSize = BehaviorSubject<FontSize>.seeded(_userSettings.fontSize);
 
   StreamSubscription<LocalKeyValueStoreKeys?>? _userSettingsSubscription;
 

@@ -6,7 +6,7 @@ void main() {
   group('normal font size', () {
     const styles = DASTextStyles(fontSize: .normal);
 
-    test('size_whenNormal_thenUsesSameSBBSize', () {
+    test('fontSize_whenNormal_thenUsesSameSBBSize', () {
       // GIVEN / WHEN / THEN
       expect(styles.lightStyle.xxSmall.fontSize, 10.0);
       expect(styles.lightStyle.xSmall.fontSize, 12.0);
@@ -17,7 +17,7 @@ void main() {
       expect(styles.lightStyle.xxLarge.fontSize, 30.0);
     });
 
-    test('style_whenNormal_thenEqualsSBBTextStyle', () {
+    test('textStyle_whenNormal_thenEqualsSBBTextStyle', () {
       // GIVEN / WHEN / THEN
       expect(styles.romanStyle.large, sbbTextStyle.romanStyle.large);
       expect(styles.boldStyle.small, SBBTextStyles.smallBold);
@@ -28,7 +28,7 @@ void main() {
   group('big font size', () {
     const styles = DASTextStyles(fontSize: .big);
 
-    test('size_whenBig_thenUsesNextBiggerSBBSize', () {
+    test('fontSize_whenBig_thenUsesNextBiggerSBBSize', () {
       // GIVEN / WHEN / THEN
       expect(styles.lightStyle.xxSmall.fontSize, 12.0);
       expect(styles.lightStyle.xSmall.fontSize, 14.0);
@@ -43,7 +43,7 @@ void main() {
       expect(styles.boldStyle.xxLarge, SBBTextStyles.xxLargeBold);
     });
 
-    test('lineHeight_whenBig_thenUsesLineHeightOfNextBiggerSBBSize', () {
+    test('height_whenBig_thenUsesLineHeightOfNextBiggerSBBSize', () {
       // GIVEN / WHEN
       final medium = styles.boldStyle.medium;
       final large = styles.boldStyle.large;
@@ -53,7 +53,7 @@ void main() {
       expect(large.fontSize! * large.height!, closeTo(32.0, 0.001));
     });
 
-    test('style_whenBig_thenEqualsNextBiggerSBBTextStyle', () {
+    test('textStyle_whenBig_thenEqualsNextBiggerSBBTextStyle', () {
       // GIVEN / WHEN / THEN
       expect(styles.lightStyle.small, SBBTextStyles.mediumLight);
       expect(styles.boldStyle.large, SBBTextStyles.xLargeBold);

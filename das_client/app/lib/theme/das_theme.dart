@@ -7,9 +7,7 @@ import 'package:sbb_design_system_mobile/sbb_design_system_mobile.dart';
 ///
 /// The SBB components receive a [SBBTextTheme] resolved for the [FontSize] and the app widgets
 /// can access the matching [DASTextStyles] with `context.textStyles`.
-class DASTheme {
-  const DASTheme._();
-
+class const DASTheme._() {
   static const SBBThemeContext _themeContext = .safety;
 
   static ThemeData light({FontSize fontSize = .normal}) => _create(brightness: .light, fontSize: fontSize);

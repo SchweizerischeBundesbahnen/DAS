@@ -32,6 +32,8 @@ class DepartureAuthorizationDisplay extends StatelessWidget {
         return Text.rich(
           key: departureAuthorizationTextKey,
           _replaceAsteriskWithStyle(parsedAuthTextWithPrefix, context.textStyles.boldStyle.xxLarge),
+          maxLines: 1,
+          overflow: .ellipsis,
         );
       },
     );

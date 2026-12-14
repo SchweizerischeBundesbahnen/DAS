@@ -15,12 +15,8 @@ import 'package:sbb_design_system_mobile/sbb_design_system_mobile.dart';
 ///
 /// Always use these styles instead of [sbbTextStyle] or [SBBTextStyles] directly.
 @immutable
-class DASTextStyles {
-  const DASTextStyles({this.fontSize = .normal});
-
+class const DASTextStyles({final FontSize fontSize = .normal}) {
   static const DASTextStyles normal = DASTextStyles();
-
-  final FontSize fontSize;
 
   DASTextStyleFamily get lightStyle => DASTextStyleFamily._(SBBFontFamily.sbbFontLight, fontSize);
 
@@ -108,11 +104,7 @@ enum _SBBTextSize {
 }
 
 /// Provides the [DASTextStyles] of the current [FontSize] in the [ThemeData].
-class DASTextTheme extends ThemeExtension<DASTextTheme> {
-  const DASTextTheme({this.styles = DASTextStyles.normal});
-
-  final DASTextStyles styles;
-
+class const DASTextTheme({final DASTextStyles styles = DASTextStyles.normal}) extends ThemeExtension<DASTextTheme> {
   @override
   DASTextTheme copyWith({DASTextStyles? styles}) => DASTextTheme(styles: styles ?? this.styles);
 

@@ -77,6 +77,20 @@ void main() {
   });
 
   group('FootNoteAccordion', () {
+    test('calculateHeight_whenCollapsedAndNormal_thenUsesNormalHeaderLineHeight', () {
+      // WHEN
+      final height = FootNoteAccordion.calculateHeight(
+        data: footNote,
+        isExpanded: false,
+        addTopMargin: false,
+        leftPadding: 0,
+        textStyles: normal,
+      );
+
+      // THEN
+      expect(height, normalCollapsedHeight);
+    });
+
     test('calculateHeight_whenCollapsedAndBig_thenUsesBigHeaderLineHeight', () {
       // WHEN
       final height = FootNoteAccordion.calculateHeight(

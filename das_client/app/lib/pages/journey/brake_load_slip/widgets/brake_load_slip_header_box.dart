@@ -66,6 +66,8 @@ class BrakeLoadSlipHeaderBox extends StatelessWidget {
             formationRunChange.formationRun.brakedWeightPercentage ?? '',
           ),
           style: context.textStyles.boldStyle.medium,
+          maxLines: 1,
+          overflow: .ellipsis,
         ),
         Row(
           mainAxisSize: .min,
@@ -196,9 +198,13 @@ class BrakeLoadSlipHeaderBox extends StatelessWidget {
           spacing: SBBSpacing.xSmall,
           children: [
             SvgPicture.asset(specialIndicator.asset),
-            Text(
-              specialIndicator.text,
-              style: context.textStyles.lightStyle.small.copyWith(color: specialIndicator.textColor),
+            Flexible(
+              child: Text(
+                specialIndicator.text,
+                style: context.textStyles.lightStyle.small.copyWith(color: specialIndicator.textColor),
+                maxLines: 1,
+                overflow: .ellipsis,
+              ),
             ),
           ],
         ),

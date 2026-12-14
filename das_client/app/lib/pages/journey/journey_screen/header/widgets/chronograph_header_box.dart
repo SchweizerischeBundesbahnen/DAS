@@ -65,6 +65,8 @@ class ChronographHeaderBox extends StatelessWidget {
               key: showPunctuality ? ChronographHeaderBox.punctualityTextKey : null,
               model?.formattedDelay ?? '',
               style: resolvedStyle,
+              maxLines: 1,
+              overflow: .ellipsis,
             ),
           ),
         );
@@ -93,7 +95,13 @@ class ChronographHeaderBox extends StatelessWidget {
 
         return Padding(
           padding: const .all(SBBSpacing.xSmall),
-          child: Text(snapshot.requireData, key: currentTimeTextKey, style: context.textStyles.boldStyle.xLarge),
+          child: Text(
+            snapshot.requireData,
+            key: currentTimeTextKey,
+            style: context.textStyles.boldStyle.xLarge,
+            maxLines: 1,
+            overflow: .ellipsis,
+          ),
         );
       },
     );
@@ -107,6 +115,7 @@ class ChronographHeaderBox extends StatelessWidget {
         child: Text(
           context.l10n.w_chronograph_no_authorisation_warning,
           maxLines: 2,
+          overflow: .ellipsis,
           style: context.textStyles.boldStyle.large.copyWith(color: SBBColors.white),
           textAlign: .center,
         ),

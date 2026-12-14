@@ -121,7 +121,7 @@ class BrakeLoadSlipTrainDetailsTable extends StatelessWidget {
     return DataRow(
       cells: [
         DataCell(
-          Text(label, style: context.textStyles.romanStyle.medium),
+          Text(label, style: context.textStyles.romanStyle.medium, maxLines: 1, overflow: .ellipsis),
         ),
         DataCell(
           Align(
@@ -148,7 +148,7 @@ class BrakeLoadSlipTrainDetailsTable extends StatelessWidget {
   Widget _wrappedText(String? text, bool hasChange, bool padRight, BuildContext context) {
     final finalStyle = hasChange ? context.textStyles.boldStyle.medium : context.textStyles.romanStyle.medium;
     const rightPadding = EdgeInsets.only(right: SBBSpacing.small);
-    Widget child = Text(text ?? '', style: finalStyle);
+    Widget child = Text(text ?? '', style: finalStyle, maxLines: 1, overflow: .ellipsis);
 
     if (hasChange) {
       child = DASBadgeOverlay(
