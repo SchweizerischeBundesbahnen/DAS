@@ -34,7 +34,9 @@ for (const file of files.sort()) {
     }
 
     // Match testcases with body: <testcase name="..." ...>...</testcase>
-    const withBodyRegex = /<testcase\s+([^>]*?)>([\s\S]*?)<\/testcase>/g;
+    // The opening tag must not end in "/", or a preceding self-closing testcase
+    // would swallow the next one as its body.
+    const withBodyRegex = /<testcase\s+([^>]*?)(?<!\/)>([\s\S]*?)<\/testcase>/g;
     while ((match = withBodyRegex.exec(xml)) !== null) {
         const attrs = match[1];
         const body = match[2];
