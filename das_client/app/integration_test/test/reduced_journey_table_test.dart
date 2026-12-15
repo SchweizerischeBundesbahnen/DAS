@@ -131,7 +131,7 @@ void main() {
       await disconnect(tester);
     });
 
-    testWidgets('reducedJourney_whenRouteVariantsPresent_thenDisplaysExpectedViaTexts|243:626|pSBiHPNaiwU3EWwuI8Wo', (
+    testWidgets('reducedJourney_whenRouteVariantsPresent_thenDisplaysExpectedViaTexts|pSBiHPNaiwU3EWwuI8Wo|tests:243,626', (
       tester,
     ) async {
       await IntegrationTestApp.start(tester);
