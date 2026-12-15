@@ -3,5 +3,5 @@
   "das_client": "0.57.0",
   "das_backend": "0.19.2",
   "sfera_mock": "0.23.1",
-  "das_admin_tool": "0.8.1"
+  "das_admin_tool": "0.9.0"
 }
