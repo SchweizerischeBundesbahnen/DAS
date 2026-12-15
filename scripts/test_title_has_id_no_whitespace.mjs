@@ -23,10 +23,9 @@
 import {readFileSync, writeFileSync} from 'node:fs';
 import {relative} from 'node:path';
 import {randomInt} from 'node:crypto';
-import {collectFiles, ID_LENGTH, REPO_ROOT, TARGETS} from './lib/test_targets.mjs';
+import {collectFiles, ID_LENGTH, REPO_ROOT, TARGETS, testIdOf} from './lib/test_targets.mjs';
 
 const ID_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-const ID_SEGMENT_RE = new RegExp(`^[A-Za-z0-9]{${ID_LENGTH}}$`);
 
 // A "|tests:XX" tag: a pipe (optionally padded with spaces) followed by "tests:".
 const TESTS_TAG_RE = /(\s*\|\s*)tests:/;
@@ -35,7 +34,7 @@ const TESTS_TAG_RE = /(\s*\|\s*)tests:/;
 const SEP = '|';
 
 function hasId(title) {
-    return title.split('|').some((part) => ID_SEGMENT_RE.test(part.trim()));
+    return testIdOf(title) !== null;
 }
 
 function normalizeTitle(title) {

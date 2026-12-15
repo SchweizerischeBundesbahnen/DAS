@@ -1,8 +1,8 @@
-// The integration/e2e test sources of each project, shared by the traceability
-// ID scripts: where the tests live, which files count and how a test title is
-// found in them. Keep this the single place that knows these paths, so the
-// title check and the report link lookup can never disagree about which tests
-// exist.
+// The integration/e2e test sources of each project and the shape of their
+// traceability IDs, shared by the ID scripts: where the tests live, which files
+// count, how a test title is found in them and how an ID is recognised. Keep
+// this the single place that knows these things, so the title check and the
+// report link lookup can never disagree about which tests exist.
 
 import {existsSync, readdirSync, statSync} from 'node:fs';
 import {join, resolve} from 'node:path';
@@ -10,6 +10,13 @@ import {join, resolve} from 'node:path';
 export const REPO_ROOT = resolve(import.meta.dirname, '..', '..');
 
 export const ID_LENGTH = 20;
+
+const ID_SEGMENT_RE = new RegExp(`^[A-Za-z0-9]{${ID_LENGTH}}$`);
+
+/** The traceability ID carried by a test title as a pipe-separated segment, or null when it has none. */
+export function testIdOf(title) {
+    return title.split('|').map((part) => part.trim()).find((part) => ID_SEGMENT_RE.test(part)) ?? null;
+}
 
 export const TARGETS = {
     client: {

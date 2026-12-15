@@ -5,8 +5,8 @@
  * Every tagged test ("|tests:" in its name) is reported with its status and a
  * GitHub permalink to the line declaring it.
  */
-import {readdirSync, readFileSync, writeFileSync} from 'fs';
-import {join} from 'path';
+import {readdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {join} from 'node:path';
 import {createTestLinker, getGitSha} from './lib/test_links.mjs';
 
 const SUREFIRE_DIR = process.argv[2] || 'das_backend/target/surefire-reports';

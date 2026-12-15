@@ -116,8 +116,8 @@ To ensure consistency throughout the source code, keep these rules in mind as yo
   running `node scripts/test_title_has_id_no_whitespace.mjs` from the repository root (optionally scoped
   with a `client`, `backend` or `admin` argument) and commit the result; CI fails if any test is
   missing an ID. The JSON test reports built in CI list every tagged test with its `name`, `status`
-  and `link`, a GitHub permalink to the line that declares the test; the extractor fails when an ID
-  cannot be found exactly once in the sources.
+  and `link`, a GitHub permalink to the line that declares the test; the report scripts fail when an
+  ID cannot be found exactly once in the sources.
 * Also see [CODING_STANDARDS](./CODING_STANDARDS.md)
 
 ## <a id="commit"></a> Commit Message Guidelines

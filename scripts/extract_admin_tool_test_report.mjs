@@ -5,7 +5,7 @@
  * Every tagged test ("|tests:" in its name) is reported with its status and a
  * GitHub permalink to the line declaring it.
  */
-import {readFileSync, writeFileSync} from 'fs';
+import {readFileSync, writeFileSync} from 'node:fs';
 import {createTestLinker, getGitSha} from './lib/test_links.mjs';
 
 const INPUT_FILE = process.argv[2] || 'das_admin_tool/e2e/test-results/test-results.json';
