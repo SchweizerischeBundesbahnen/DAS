@@ -131,39 +131,40 @@ void main() {
       await disconnect(tester);
     });
 
-    testWidgets('reducedJourney_whenRouteVariantsPresent_thenDisplaysExpectedViaTexts|pSBiHPNaiwU3EWwuI8Wo|tests:243,626', (
-      tester,
-    ) async {
-      await IntegrationTestApp.start(tester);
+    testWidgets(
+      'reducedJourney_whenRouteVariantsPresent_thenDisplaysExpectedViaTexts|pSBiHPNaiwU3EWwuI8Wo|tests:243,626',
+      (tester) async {
+        await IntegrationTestApp.start(tester);
 
-      await loadJourney(tester, trainNumber: 'T52');
+        await loadJourney(tester, trainNumber: 'T52');
 
-      await openReducedJourneyMenu(tester);
+        await openReducedJourneyMenu(tester);
 
-      expect(
-        find.descendant(
-          of: _findDasTableRowOfReducedJourney('Mattstetten (Abzw)'),
-          matching: find.text(l10n.w_route_variant_nbs_bahn_2000_via_nbs),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: _findDasTableRowOfReducedJourney('Wöschnau SBB'),
-          matching: find.text(l10n.w_route_variant_eppenbergtunnel_via_eppenbergtunnel),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: _findDasTableRowOfReducedJourney('Killwangen-Spreitenbach'),
-          matching: find.text(l10n.w_route_variant_heitersberg_via_brugg_baden),
-        ),
-        findsOneWidget,
-      );
+        expect(
+          find.descendant(
+            of: _findDasTableRowOfReducedJourney('Mattstetten (Abzw)'),
+            matching: find.text(l10n.w_route_variant_nbs_bahn_2000_via_nbs),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: _findDasTableRowOfReducedJourney('Wöschnau SBB'),
+            matching: find.text(l10n.w_route_variant_eppenbergtunnel_via_eppenbergtunnel),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: _findDasTableRowOfReducedJourney('Killwangen-Spreitenbach'),
+            matching: find.text(l10n.w_route_variant_heitersberg_via_brugg_baden),
+          ),
+          findsOneWidget,
+        );
 
-      await disconnect(tester);
-    });
+        await disconnect(tester);
+      },
+    );
 
     testWidgets('reducedJourney_whenFiltersToggled_thenDisplaysExpectedFilteredData|8gtxUlilUnE990rFs6TQ|tests:243', (
       tester,
