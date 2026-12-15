@@ -20,13 +20,11 @@
 //
 // target is one of: client, backend, admin. With no target, all are processed.
 
-import {existsSync, readdirSync, readFileSync, statSync, writeFileSync} from 'node:fs';
-import {join, relative, resolve} from 'node:path';
+import {readFileSync, writeFileSync} from 'node:fs';
+import {relative} from 'node:path';
 import {randomInt} from 'node:crypto';
+import {collectFiles, ID_LENGTH, REPO_ROOT, TARGETS} from './lib/test_targets.mjs';
 
-const REPO_ROOT = resolve(import.meta.dirname, '..');
-
-const ID_LENGTH = 20;
 const ID_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 const ID_SEGMENT_RE = new RegExp(`^[A-Za-z0-9]{${ID_LENGTH}}$`);
 
@@ -35,44 +33,6 @@ const TESTS_TAG_RE = /(\s*\|\s*)tests:/;
 
 // The pipe used to separate the description, ID and tests tag in the normalized form.
 const SEP = '|';
-
-const TARGETS = {
-    client: {
-        label: 'das_client',
-        dir: join(REPO_ROOT, 'das_client', 'app', 'integration_test', 'test'),
-        nameFilter: (name) => name.endsWith('.dart'),
-        // testWidgets('desc') / testWidgets("desc"), possibly wrapped onto the next line.
-        titleRe: /(testWidgets\(\s*)(['"])((?:(?!\2).)*)\2/gs,
-    },
-    backend: {
-        label: 'das_backend',
-        dir: join(REPO_ROOT, 'das_backend', 'src', 'test'),
-        nameFilter: (name) => name.endsWith('IntegrationTest.java') || name.endsWith('ControllerTest.java'),
-        // @DisplayName("desc")
-        titleRe: /(@DisplayName\(\s*)(")((?:(?!\2).)*)\2/g,
-    },
-    admin: {
-        label: 'das_admin_tool',
-        dir: join(REPO_ROOT, 'das_admin_tool', 'e2e', 'tests'),
-        nameFilter: (name) => name.endsWith('.spec.ts'),
-        // test('desc'), including test.only/skip/fixme variants; skips test.describe blocks.
-        titleRe: /(\btest(?:\.(?:only|skip|fixme))?\(\s*)(['"`])((?:(?!\2).)*)\2/gs,
-    },
-};
-
-function collectFiles(dir, nameFilter) {
-    if (!existsSync(dir)) return [];
-    const files = [];
-    for (const name of readdirSync(dir)) {
-        const full = join(dir, name);
-        if (statSync(full).isDirectory()) {
-            files.push(...collectFiles(full, nameFilter));
-        } else if (nameFilter(name)) {
-            files.push(full);
-        }
-    }
-    return files.sort();
-}
 
 function hasId(title) {
     return title.split('|').some((part) => ID_SEGMENT_RE.test(part.trim()));
