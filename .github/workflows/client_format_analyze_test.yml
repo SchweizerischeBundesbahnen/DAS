@@ -12,11 +12,13 @@ on:
   push:
     paths:
       - 'das_client/**'
+      - 'scripts/**'
     branches: [ "main" ]
   pull_request:
     paths:
       - 'das_client/**'
       - '.github/workflows/client_format_analyze_test.yml'
+      - 'scripts/**'
     branches: [ "main" ]
 
 jobs:
