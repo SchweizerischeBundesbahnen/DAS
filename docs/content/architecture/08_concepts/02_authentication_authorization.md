@@ -5,16 +5,12 @@ cascade:
   type: docs
 ---
 
-DAS uses Microsoft Entra ID with OpenID Connect and OAuth 2.0. Users sign in with the account of their own
-organisation. `DAS-Client` and `DAS-Admin-Tool` send the access token with every request to `DAS-Backend`.
+DAS uses a multi-tenant Microsoft Entra ID with OpenID Connect and OAuth 2.0 ([Authentication ADR](../../09_design_decisions/authentication_adr/)).
+Users sign in with the account of their own organisation.
+`DAS-Client` and `DAS-Admin-Tool` send the access token with every request to `DAS-Backend`.
 `DAS-Backend` validates the token and grants access by the tenant and the roles in it.
 
-DAS stores no users and no passwords. Each organisation manages its users and assigns the DAS roles in its own
-tenant.
-
-The decision for multi-tenant Entra ID is recorded in the
-[Authentication ADR](../../09_design_decisions/authentication_adr/). The roles are described in
-[6.2 Authorisation and Roles](../../06_runtime_view/02_authorisation_roles/).
+The roles are described in [6.2 Authorisation and Roles](../../06_runtime_view/02_authorisation_roles/).
 
 ## Sign-in at a glance
 
@@ -39,22 +35,20 @@ applications, so a user of any participating organisation signs in at the shared
 `https://login.microsoftonline.com/common` and Entra ID routes the user to the home tenant.
 
 `DAS-Backend` keeps the participating tenants in the table `tenant`. A tenant has a name, the Entra ID tenant ID,
-the railway undertakings (RUs) that belong to it, and a flag that allows the role `admin`. A token of a tenant
-that is not in this table is rejected.
+the railway undertakings (RUs) that belong to it, and a flag that allows the role `admin`.
 
 ## Applications and flows
 
-| Application                | Flow                                         | Library                                                                 |
-|----------------------------|----------------------------------------------|-------------------------------------------------------------------------|
-| `DAS-Client`               | Authorization code with PKCE                 | [sbb_oidc](https://pub.dev/packages/sbb_oidc), which wraps MSAL         |
-| `DAS-Admin-Tool`           | Authorization code with PKCE, refresh token  | [angular-auth-oidc-client](https://github.com/damienbod/angular-auth-oidc-client) |
-| `DAS-Backend`              | Resource server, validates access tokens     | Spring Security                                                         |
-| `DAS-Backend` as a caller  | Client credentials                           | Spring Security OAuth2 client                                           |
-| Swagger UI of the backend  | Authorization code with PKCE                 | springdoc                                                               |
-| End-to-end tests in CI     | Client credentials                           |                                                                         |
+| Application               | Flow                                        | Library                                                                           |
+|---------------------------|---------------------------------------------|-----------------------------------------------------------------------------------|
+| `DAS-Client`              | Authorization code with PKCE                | [sbb_oidc](https://pub.dev/packages/sbb_oidc), which wraps MSAL                   |
+| `DAS-Admin-Tool`          | Authorization code with PKCE, refresh token | [angular-auth-oidc-client](https://github.com/damienbod/angular-auth-oidc-client) |
+| `DAS-Backend`             | Resource server, validates access tokens    | Spring Security                                                                   |
+| `DAS-Backend` as a caller | Client credentials                          | Spring Security OAuth2 client                                                     |
+| Swagger UI of the backend | Authorization code with PKCE                | springdoc                                                                         |
+| End-to-end tests in CI    | Client credentials                          |                                                                                   |
 
-All user-facing applications request one scope, `api://<DAS API application ID>/.default`. The access token is
-therefore issued for the DAS API and carries the roles that the user holds on it.
+All user-facing applications request one scope, `api://<DAS API application ID>/.default`.
 
 ## Tokens
 
@@ -92,20 +86,19 @@ every request again.
 
 ### Roles per endpoint group
 
-| Endpoints                                              | Required roles                                              |
-|--------------------------------------------------------|-------------------------------------------------------------|
-| Driver API (`/driver/v1/**`)                           | `driver` or `observer`                                      |
-| Transport papers (`/driver/v1/transport-papers/**`)    | `sbb_cargo`, and the user belongs to the SBB tenant         |
-| Read an RU area in the admin API                       | `ru_reader`, `ru_admin` or `admin`                          |
-| Write an RU area in the admin API                      | `ru_reader` together with the writer role of the area, or `ru_admin`, or `admin` |
-| App versions, companies and tenants in the admin API   | `admin`                                                     |
-| Health endpoint and OpenAPI document                   | No token                                                    |
+| Endpoints                                            | Required roles                                                                   |
+|------------------------------------------------------|----------------------------------------------------------------------------------|
+| Driver API (`/driver/v1/**`)                         | `driver` or `observer`                                                           |
+| Transport papers (`/driver/v1/transport-papers/**`)  | `sbb_cargo`, and the user belongs to the SBB tenant                              |
+| Read an RU area in the admin API                     | `ru_reader`, `ru_admin` or `admin`                                               |
+| Write an RU area in the admin API                    | `ru_reader` together with the writer role of the area, or `ru_admin`, or `admin` |
+| App versions, companies and tenants in the admin API | `admin`                                                                          |
+| Health endpoint and OpenAPI document                 | No token                                                                         |
 
-A writer role without `ru_reader` grants nothing. `ru_admin` is deprecated and will be removed once all
-organisations use `ru_reader` and the writer roles.
+`ru_admin` is deprecated and will be removed once all organisations use `ru_reader` and the writer roles.
 
-The role `admin` is meant for the organisation that operates DAS. A tenant carries a flag that allows the role,
-and `DAS-Admin-Tool` shows the admin area only to users of the tenant that operates DAS.
+The role `admin` is meant for the organisation that operates DAS. `DAS-Admin-Tool` shows the admin area only to
+users of that organisation's tenant.
 
 ### Tenant and railway undertaking
 
@@ -143,8 +136,7 @@ tunnel or a dead spot. After that the user signs in again.
 
 ## Limitations
 
-* **No distinction between RUs of one tenant.** The token carries the tenant, not the RU. Every user of a
-  tenant gets access to all RUs of that tenant.
+* **No distinction between RUs of one tenant.** The token carries the tenant, not the RU.
 * **No central user management.** Each organisation manages logins and role assignments in its own tenant.
 * **Drivers who work for several organisations** sign in with the account of the organisation they drive for
   and get the roles and RUs of that tenant.
@@ -153,36 +145,44 @@ tunnel or a dead spot. After that the user signs in again.
 
 ## Onboarding an organisation
 
-An organisation that joins DAS needs its own Entra ID tenant, or accounts in the tenant of another
-participating organisation. The steps for an organisation with its own tenant:
+The steps for an organisation with its own Entra ID tenant:
 
 1. The organisation and the operator of DAS agree on the participation and exchange the tenant ID and the list
    of RUs.
 2. An administrator of the organisation grants consent to the DAS applications. Entra ID then creates them as
    enterprise applications in the tenant of the organisation.
-3. The organisation assigns its users or groups to the DAS roles, on the DAS API application and on the client
-   applications.
+3. The organisation assigns its users or groups to the DAS roles on both applications, see [Tokens](#tokens).
 4. The operator adds the tenant and its RUs to DAS, adds the tenant to the allowed tenants of `DAS-Client` and
    `DAS-Admin-Tool`, and asks the operator of the SFERA broker for an OpenID profile.
 
-From then on the organisation manages its users and role assignments without the operator.
-
 ## Configuration
 
-The settings below connect a deployment to its Entra ID applications. The values are specific to the operator
-and are not part of this repository.
+The settings below connect a deployment to its Entra ID applications.
 
-| Component        | Setting                                          | Purpose                                                    |
-|------------------|--------------------------------------------------|------------------------------------------------------------|
-| `DAS-Backend`    | `AUTH_SERVICE_NAME`                              | Application ID of the DAS API, expected as audience        |
-| `DAS-Backend`    | `AUTH_SWAGGER_CLIENT_ID`                         | Client of the Swagger UI                                   |
-| `DAS-Backend`    | `SFERA_OAUTH_CLIENTID`, `SFERA_OAUTH_SECRET`     | Client that the backend uses for all outgoing calls        |
-| `DAS-Backend`    | `SFERA_OAUTH_SCOPE`, `ATLAS_OAUTH_SCOPE`, `ORCA_OAUTH_SCOPE` | Scope per downstream system                    |
-| `DAS-Backend`    | `ALLOWED_ORIGINS`                                | Origins that may call the API from a browser               |
-| `DAS-Backend`    | Table `tenant`                                   | Participating tenants, their RUs and the admin flag        |
-| `DAS-Admin-Tool` | `AUTH_CLIENT_ID`, `AUTH_SCOPE`                   | Client of the admin tool and scope of the DAS API          |
-| `DAS-Admin-Tool` | `ALLOWED_TENANT_IDS`, `ADMIN_TENANT_ID`          | Tenants that may sign in, and the tenant of the operator   |
-| `DAS-Client`     | `flavor.dart`                                    | Client, scope, trusted tenants and OpenID profile per flavor |
+| Component        | Setting                                                      | Purpose                                                      |
+|------------------|--------------------------------------------------------------|--------------------------------------------------------------|
+| `DAS-Backend`    | `AUTH_SERVICE_NAME`                                          | Application ID of the DAS API, expected as audience          |
+| `DAS-Backend`    | `AUTH_SWAGGER_CLIENT_ID`                                     | Client of the Swagger UI                                     |
+| `DAS-Backend`    | `SFERA_OAUTH_CLIENTID`, `SFERA_OAUTH_SECRET`                 | Client that the backend uses for all outgoing calls          |
+| `DAS-Backend`    | `SFERA_OAUTH_SCOPE`, `ATLAS_OAUTH_SCOPE`, `ORCA_OAUTH_SCOPE` | Scope per downstream system                                  |
+| `DAS-Backend`    | `ALLOWED_ORIGINS`                                            | Origins that may call the API from a browser                 |
+| `DAS-Admin-Tool` | `AUTH_CLIENT_ID`, `AUTH_SCOPE`                               | Client of the admin tool and scope of the DAS API            |
+| `DAS-Admin-Tool` | `ALLOWED_TENANT_IDS`, `ADMIN_TENANT_ID`                      | Tenants that may sign in, and the tenant of the operator     |
+| `DAS-Client`     | `flavor.dart`                                                | Client, scope, trusted tenants and OpenID profile per flavor |
 
 The operational setup of an installation, such as app registrations, group assignments and secrets, is
 documented by its operator and is not part of the public documentation.
+
+## Microsoft Entra ID references
+
+* [Single and multitenant apps](https://learn.microsoft.com/entra/identity-platform/single-and-multi-tenant-apps):
+  what a tenant is and who can sign in to a multi-tenant application.
+* [Convert an app to multitenant](https://learn.microsoft.com/entra/identity-platform/howto-convert-app-to-be-multi-tenant):
+  the shared endpoint `common` and why a multi-tenant application sees one issuer per tenant.
+* [Application and service principal objects](https://learn.microsoft.com/entra/identity-platform/app-objects-and-service-principals):
+  how consent creates an enterprise application in the tenant of each organisation.
+* [App roles](https://learn.microsoft.com/entra/identity-platform/howto-add-app-roles-in-apps):
+  the claim `roles`, and which application's roles end up in the ID token and in the access token.
+* [The `.default` scope](https://learn.microsoft.com/entra/identity-platform/scopes-oidc#the-default-scope)
+* [Validate access tokens](https://learn.microsoft.com/entra/identity-platform/access-tokens#validate-tokens):
+  issuer, signature and signing keys for multi-tenant APIs.
