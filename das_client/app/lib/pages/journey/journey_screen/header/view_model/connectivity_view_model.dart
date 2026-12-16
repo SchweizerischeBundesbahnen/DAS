@@ -26,15 +26,19 @@ class ConnectivityViewModel({required final ConnectivityManager _connectivityMan
   Timer? _timer;
 
   void _init() {
-    _connectivitySubscription = _connectivityManager.isConnected.listen((connected) {
-      if (connected) {
-        _rxModel.add(_connectivityManager.isWifiActiveValue ? .connectedWifi : .connected);
-        _timer?.cancel();
-      } else {
-        _timer?.cancel();
-        _timer = Timer.periodic(timerTickDuration, (_) => _checkConnectivityState());
-      }
-    });
+    _connectivitySubscription =
+        Rx.combineLatest2(
+          _connectivityManager.isConnected,
+          _connectivityManager.isWifiActive,
+          (connected, wifiActive) => (connected: connected, wifiActive: wifiActive),
+        ).listen((state) {
+          if (state.connected) {
+            _rxModel.add(state.wifiActive ? .connectedWifi : .connected);
+            _timer?.cancel();
+          } else if (_timer?.isActive != true) {
+            _timer = Timer.periodic(timerTickDuration, (_) => _checkConnectivityState());
+          }
+        });
   }
 
   void _checkConnectivityState() {

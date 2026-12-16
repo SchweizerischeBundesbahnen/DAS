@@ -74,14 +74,13 @@ void main() {
     expect(preloadStatusTitleFinder, findsOneWidget);
 
     // Check display with no preload details
-    final startButton = find
-        .byWidgetPredicate(
-          (widget) => widget is SBBTertiaryButtonSmall && widget.labelText == l10n.w_preload_status_start_preload,
-        )
-        .first;
+    final button = find.descendant(
+      of: find.byType(PreloadStatusDisplay),
+      matching: find.byType(SBBTertiaryButtonSmall),
+    );
 
     expect(find.descendant(of: find.byType(PreloadStatusDisplay), matching: find.text('-')), findsNWidgets(5));
-    expect(tester.widget<SBBTertiaryButtonSmall>(startButton).onPressed, isNull);
+    expect(tester.widget<SBBTertiaryButtonSmall>(button).onPressed, isNull);
 
     // Check display with idle preload details
     preloadRepository.preloadDetailsSubject.add(preloadDetailsIdle);
@@ -105,7 +104,7 @@ void main() {
       find.byWidgetPredicate((widget) => widget is Container && widget.color == PreloadStatusDisplay.errorColor),
       findsNWidgets(1),
     );
-    expect(tester.widget<SBBTertiaryButtonSmall>(startButton).onPressed, isNotNull);
+    expect(tester.widget<SBBTertiaryButtonSmall>(button).onPressed, isNotNull);
 
     // Check display with running preload details
     preloadRepository.preloadDetailsSubject.add(preloadDetailsRunning);
@@ -126,14 +125,15 @@ void main() {
       find.byWidgetPredicate((widget) => widget is Container && widget.color == PreloadStatusDisplay.errorColor),
       findsNWidgets(2),
     );
-    expect(tester.widget<SBBTertiaryButtonSmall>(startButton).onPressed, isNull);
+    expect(tester.widget<SBBTertiaryButtonSmall>(button).labelText, l10n.w_preload_status_stop_preload);
+    expect(tester.widget<SBBTertiaryButtonSmall>(button).onPressed, isNotNull);
 
     // Check display with missing configuration preload details
     preloadRepository.preloadDetailsSubject.add(preloadDetailsMissingConfiguration);
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.w_preload_status_missing_configuration), findsOneWidget);
-    expect(tester.widget<SBBTertiaryButtonSmall>(startButton).onPressed, isNull);
+    expect(tester.widget<SBBTertiaryButtonSmall>(button).onPressed, isNull);
   });
 
   testWidgets('preload_whenUsingPreloadData_thenReconnectsSuccessfully|nW5bzK5BHRo3TbUA6KWO|tests:90', (tester) async {
