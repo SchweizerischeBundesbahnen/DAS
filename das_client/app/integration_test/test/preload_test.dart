@@ -74,13 +74,18 @@ void main() {
     expect(preloadStatusTitleFinder, findsOneWidget);
 
     // Check display with no preload details
-    final button = find.descendant(
+    final startStopButton = find.descendant(
       of: find.byType(PreloadStatusDisplay),
-      matching: find.byType(SBBTertiaryButtonSmall),
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is SBBTertiaryButtonSmall &&
+            (widget.labelText == l10n.w_preload_status_start_preload ||
+                widget.labelText == l10n.w_preload_status_stop_preload),
+      ),
     );
 
     expect(find.descendant(of: find.byType(PreloadStatusDisplay), matching: find.text('-')), findsNWidgets(5));
-    expect(tester.widget<SBBTertiaryButtonSmall>(button).onPressed, isNull);
+    expect(tester.widget<SBBTertiaryButtonSmall>(startStopButton).onPressed, isNull);
 
     // Check display with idle preload details
     preloadRepository.preloadDetailsSubject.add(preloadDetailsIdle);
@@ -92,19 +97,10 @@ void main() {
 
     expect(find.text('8'), findsOneWidget);
     expect(find.text(l10n.w_preload_status_idle), findsOneWidget);
-    expect(
-      find.byWidgetPredicate((widget) => widget is Container && widget.color == PreloadStatusDisplay.initialColor),
-      findsNWidgets(2),
-    );
-    expect(
-      find.byWidgetPredicate((widget) => widget is Container && widget.color == PreloadStatusDisplay.downloadedColor),
-      findsNWidgets(1),
-    );
-    expect(
-      find.byWidgetPredicate((widget) => widget is Container && widget.color == PreloadStatusDisplay.errorColor),
-      findsNWidgets(1),
-    );
-    expect(tester.widget<SBBTertiaryButtonSmall>(button).onPressed, isNotNull);
+    _expectContainersWithColor(PreloadStatusDisplay.initialColor, count: 2);
+    _expectContainersWithColor(PreloadStatusDisplay.downloadedColor, count: 1);
+    _expectContainersWithColor(PreloadStatusDisplay.errorColor, count: 1);
+    expect(tester.widget<SBBTertiaryButtonSmall>(startStopButton).onPressed, isNotNull);
 
     // Check display with running preload details
     preloadRepository.preloadDetailsSubject.add(preloadDetailsRunning);
@@ -113,27 +109,18 @@ void main() {
     expect(find.text('3'), findsNWidgets(2));
     expect(find.text('2'), findsOneWidget);
     expect(find.text(l10n.w_preload_status_running), findsOneWidget);
-    expect(
-      find.byWidgetPredicate((widget) => widget is Container && widget.color == PreloadStatusDisplay.initialColor),
-      findsNWidgets(2),
-    );
-    expect(
-      find.byWidgetPredicate((widget) => widget is Container && widget.color == PreloadStatusDisplay.downloadedColor),
-      findsNWidgets(2),
-    );
-    expect(
-      find.byWidgetPredicate((widget) => widget is Container && widget.color == PreloadStatusDisplay.errorColor),
-      findsNWidgets(2),
-    );
-    expect(tester.widget<SBBTertiaryButtonSmall>(button).labelText, l10n.w_preload_status_stop_preload);
-    expect(tester.widget<SBBTertiaryButtonSmall>(button).onPressed, isNotNull);
+    _expectContainersWithColor(PreloadStatusDisplay.initialColor, count: 2);
+    _expectContainersWithColor(PreloadStatusDisplay.downloadedColor, count: 2);
+    _expectContainersWithColor(PreloadStatusDisplay.errorColor, count: 2);
+    expect(tester.widget<SBBTertiaryButtonSmall>(startStopButton).labelText, l10n.w_preload_status_stop_preload);
+    expect(tester.widget<SBBTertiaryButtonSmall>(startStopButton).onPressed, isNotNull);
 
     // Check display with missing configuration preload details
     preloadRepository.preloadDetailsSubject.add(preloadDetailsMissingConfiguration);
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.w_preload_status_missing_configuration), findsOneWidget);
-    expect(tester.widget<SBBTertiaryButtonSmall>(button).onPressed, isNull);
+    expect(tester.widget<SBBTertiaryButtonSmall>(startStopButton).onPressed, isNull);
   });
 
   testWidgets('preload_whenUsingPreloadData_thenReconnectsSuccessfully|nW5bzK5BHRo3TbUA6KWO|tests:90', (tester) async {
@@ -176,4 +163,11 @@ void main() {
 
     await disconnect(tester);
   });
+}
+
+void _expectContainersWithColor(Color color, {required int count}) {
+  expect(
+    find.byWidgetPredicate((widget) => widget is Container && widget.color == color),
+    findsNWidgets(count),
+  );
 }
