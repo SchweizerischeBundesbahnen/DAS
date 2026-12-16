@@ -61,7 +61,8 @@ class PreloadRepositoryImpl({
   void updateConfiguration(AwsConfiguration? awsConfiguration) {
     if (awsConfiguration == null) {
       _log.info('Received empty AWS config - disabling preload.');
-      _disablePreload();
+      _s3client = null;
+      _cancelSyncAndResumeTimers();
       return;
     }
     _logConfigurationIsUpdated(awsConfiguration);
@@ -110,6 +111,7 @@ class PreloadRepositoryImpl({
 
     try {
       _log.info('Stopping preload...');
+      _cancelSyncAndResumeTimers();
       _currentStatus = .stopping;
       _s3client?.cancelDownloads();
       preloadZipProcessor.stop();
@@ -130,7 +132,8 @@ class PreloadRepositoryImpl({
     _databaseSubscription?.cancel();
     _connectivitySubscription?.cancel();
     _rxDetails.close();
-    _disablePreload();
+    _s3client = null;
+    _cancelSyncAndResumeTimers();
   }
 
   Future<void> _runPreload() async {
@@ -263,10 +266,11 @@ class PreloadRepositoryImpl({
     _syncTimer = Timer.periodic(syncInterval, (_) => triggerPreload());
   }
 
-  void _disablePreload() {
-    _s3client = null;
+  void _cancelSyncAndResumeTimers() {
     _syncTimer?.cancel();
+    _syncTimer = null;
     _resumeTimer?.cancel();
+    _resumeTimer = null;
   }
 
   void _onRoamingWithoutWifiChanged(bool isRoamingWithoutWifi) {

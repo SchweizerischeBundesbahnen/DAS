@@ -78,7 +78,7 @@ void main() {
   });
 
   test('preloadDetails_whenInitializedWithoutAwsConfiguration_emitsMissingConfiguration', () async {
-    // WHEN
+    // GIVEN / WHEN
     await Future.delayed(const Duration(milliseconds: 1));
 
     // THEN
@@ -87,7 +87,7 @@ void main() {
   });
 
   test('preloadDetails_whenAwsConfigurationUpdated_startsAndCompletesPreload', () async {
-    // WHEN
+    // GIVEN / WHEN
     await Future.delayed(const Duration(milliseconds: 1));
     testee.updateConfiguration(_createAwsConfiguration());
     await Future.delayed(const Duration(milliseconds: 1));
@@ -106,7 +106,7 @@ void main() {
     late FakeAsync testAsync;
 
     fakeAsync((fakeAsync) {
-      // WHEN
+      // GIVEN
       testAsync = fakeAsync;
       mockPreloadZipProcessor = MockPreloadZipProcessor();
       testee = S3ClientOverriddenPreloadRepository(
@@ -180,7 +180,7 @@ void main() {
   });
 
   test('preload_whenTriggered_callsCleanup', () async {
-    // WHEN
+    // GIVEN / WHEN
     await Future.delayed(const Duration(milliseconds: 1));
     testee.updateConfiguration(_createAwsConfiguration());
     await Future.delayed(const Duration(milliseconds: 1));
@@ -191,7 +191,7 @@ void main() {
   });
 
   test('preload_whenTriggered_loadS3FilesProcessAndUpdateStatus', () async {
-    // WHEN
+    // GIVEN
     when(mockDatabaseService.findAll()).thenAnswer(
       (_) => Future.value([
         S3File(name: '2026-02-10T17-35-35Z.zip', eTag: 'initial', size: 100, status: .initial),
@@ -242,7 +242,7 @@ void main() {
   });
 
   test('preload_whenTriggered_prioritizesSegmentFiles', () async {
-    // WHEN
+    // GIVEN
     when(mockDatabaseService.findAll()).thenAnswer(
       (_) => Future.value([
         S3File(name: '2026-02-10T17-35-35Z.zip', eTag: '1', size: 100, status: .initial),
@@ -287,18 +287,18 @@ void main() {
   });
 
   test('stopPreload_whenRunning_cancelsS3DownloadsAndStopsZipProcessor', () async {
-    // WHEN
+    // GIVEN
     final listBucketCompleter = Completer<ListBucketResultDto?>();
     when(mockDatabaseService.findAll()).thenAnswer((_) => Future.value([]));
     when(mockS3Client.listBucket()).thenAnswer((_) => listBucketCompleter.future);
 
-    // ACT
+    // WHEN
     testee.updateConfiguration(_createAwsConfiguration());
     await Future.delayed(const Duration(milliseconds: 1));
 
     final stopFuture = testee.stopPreload();
 
-    // stopPreload should abort active work immediately and then wait for current run.
+    // THEN
     verify(mockS3Client.cancelDownloads()).called(1);
     verify(mockPreloadZipProcessor.stop()).called(1);
 
@@ -307,27 +307,27 @@ void main() {
   });
 
   test('stopPreload_whenNotRunning_doesNothing', () async {
-    // ACT
+    // GIVEN / WHEN
     await testee.stopPreload();
 
-    // VERIFY
+    // THEN
     verifyNever(mockS3Client.cancelDownloads());
     verifyNever(mockPreloadZipProcessor.stop());
   });
 
   test('preload_whenRoamingWithoutWifi_stopsCurrentRun', () async {
-    // WHEN
+    // GIVEN
     final listBucketCompleter = Completer<ListBucketResultDto?>();
     when(mockDatabaseService.findAll()).thenAnswer((_) => Future.value([]));
     when(mockS3Client.listBucket()).thenAnswer((_) => listBucketCompleter.future);
 
-    // ACT
+    // WHEN
     testee.updateConfiguration(_createAwsConfiguration());
     await Future.delayed(const Duration(milliseconds: 1));
     isNetworkRoamingSubject.add(true);
     await Future.delayed(const Duration(milliseconds: 1));
 
-    // VERIFY
+    // THEN
     verify(mockS3Client.cancelDownloads()).called(1);
     verify(mockPreloadZipProcessor.stop()).called(1);
 
@@ -336,12 +336,12 @@ void main() {
   });
 
   test('preload_whenReturningFromRoamingWithoutWifi_restartsAfterDelay', () {
-    // WHEN
     when(mockDatabaseService.findAll()).thenAnswer((_) => Future.value([]));
     when(mockS3Client.listBucket()).thenAnswer((_) async => _createMockListBucketResultDto([]));
     preloadDetailsSubscription.cancel();
 
     fakeAsync((fakeAsync) {
+      // GIVEN
       testee = S3ClientOverriddenPreloadRepository(
         preloadZipProcessor: mockPreloadZipProcessor,
         databaseService: mockDatabaseService,
@@ -351,7 +351,7 @@ void main() {
       );
       preloadDetailsSubscription = testee.preloadDetails.listen(preloadDetailsRegister.add);
 
-      // Enter roaming without Wi-Fi.
+      // WHEN enter roaming without Wi-Fi.
       isNetworkRoamingSubject.add(true);
       fakeAsync.flushMicrotasks();
 
@@ -359,7 +359,7 @@ void main() {
       fakeAsync.flushMicrotasks();
       verifyNever(mockS3Client.listBucket());
 
-      // Return to normal network and verify delayed restart.
+      // THEN return to normal network and verify delayed restart.
       isNetworkRoamingSubject.add(false);
       fakeAsync.flushMicrotasks();
       fakeAsync.elapse(PreloadRepositoryImpl.resumePreloadDelay - const Duration(milliseconds: 1));

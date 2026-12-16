@@ -69,6 +69,7 @@ app_links_x *-- app_links
 
 preload --> settings
 preload --> sfera
+preload --> connectivity_x
 
 ru_indications --> http_x
 
