@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sfera/component.dart';
 
 void main() {
-  test('test animation data calculates offsets correctly when moving forward', () {
+  test('fromJourneyPoints_whenMovingForward_thenOffsetsAreCalculated', () {
     // GIVEN
     final journey = Journey(
       metadata: Metadata(),
@@ -39,7 +39,7 @@ void main() {
     expect(animationData4, isNull);
   });
 
-  test('test animation data calculates offsets correctly when moving backwards', () {
+  test('fromJourneyPoints_whenMovingBackwards_thenOffsetsAreCalculated', () {
     // GIVEN
     final journey = Journey(
       metadata: Metadata(),
@@ -74,7 +74,7 @@ void main() {
     expect(animationData4, isNull);
   });
 
-  test('test animation data calculates offsets correctly when target position is in a collapsed group', () {
+  test('fromJourneyPoints_whenTargetIsInCollapsedGroup_thenOffsetsAreCalculated', () {
     // GIVEN
     final journey = Journey(
       metadata: Metadata(),
@@ -115,7 +115,7 @@ void main() {
     expect(animationData3.endOffset, 0.0);
   });
 
-  test('test animation data calculates offsets correctly when target position is in a expanded group', () {
+  test('fromJourneyPoints_whenTargetIsInExpandedGroup_thenOffsetsAreCalculated', () {
     // GIVEN
     final journey = Journey(
       metadata: Metadata(),
@@ -166,7 +166,7 @@ void main() {
     expect(animationData5.endOffset, 0.0);
   });
 
-  test('test animation data is null when current position is the same as last position', () {
+  test('fromJourneyPoints_whenCurrentPositionEqualsLastPosition_thenAnimationDataIsNull', () {
     // GIVEN
     final journey = Journey(
       metadata: Metadata(),
@@ -195,7 +195,7 @@ void main() {
     expect(animationData4, isNull);
   });
 
-  test('test animation data is null when last position is null', () {
+  test('fromJourneyPoints_whenLastPositionIsNull_thenAnimationDataIsNull', () {
     // GIVEN
     final journey = Journey(
       metadata: Metadata(),

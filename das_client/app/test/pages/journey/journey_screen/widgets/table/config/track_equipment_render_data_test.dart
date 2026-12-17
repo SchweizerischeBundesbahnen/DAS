@@ -13,7 +13,7 @@ import 'package:sfera/src/model/journey/signal.dart';
 import 'package:sfera/src/model/journey/track_equipment_segment.dart';
 
 void main() {
-  test('test CAB signaling start and end', () {
+  test('fromRows_whenCabSignalingStartAndEnd_thenStartAndEndAreMarked', () {
     // GIVEN
     final journey = Journey(
       metadata: Metadata(
@@ -44,7 +44,7 @@ void main() {
     expect(cabSignalingEnd!.isStart, isFalse);
     expect(cabSignalingEnd.isEnd, isTrue);
   });
-  test('test cumulativeHeight calculation', () {
+  test('fromRows_whenSegmentsHaveStart_thenCumulativeHeightIsCalculated', () {
     // GIVEN
     final journey = Journey(
       metadata: Metadata(
@@ -81,7 +81,7 @@ void main() {
     expect(signal, isNotNull);
     expect(signal!.cumulativeHeight, expectedHeight += (CellRowBuilder.rowHeight / 2));
   });
-  test('test cumulativeHeight calculation without start', () {
+  test('fromRows_whenSegmentsHaveNoStart_thenCumulativeHeightIsCalculated', () {
     // GIVEN
     final journey = Journey(
       metadata: Metadata(
@@ -110,7 +110,7 @@ void main() {
     expect(signal, isNotNull);
     expect(signal!.cumulativeHeight, expectedHeight += ServicePointRow.baseRowHeight);
   });
-  test('test cumulativeHeight restarts when track equipment type changes', () {
+  test('fromRows_whenTrackEquipmentTypeChanges_thenCumulativeHeightRestarts', () {
     // GIVEN
     final journey = Journey(
       metadata: Metadata(
@@ -136,7 +136,7 @@ void main() {
     expect(renderData[2]!.cumulativeHeight, 0.0);
     expect(renderData[3]!.cumulativeHeight, CellRowBuilder.rowHeight / 2);
   });
-  test('test trackEquipmentType mapping', () {
+  test('fromRows_whenTrackEquipmentTypeIsMapped_thenTypeIsMappedCorrectly', () {
     // GIVEN
     final journey = Journey(
       metadata: Metadata(
@@ -180,7 +180,7 @@ void main() {
     expect(levelCrossing!.trackEquipmentType, TrackEquipmentType.etcsL1lsSingleTrackNoBlock);
   });
 
-  test('test conventional extended speed border', () {
+  test('fromRows_whenConventionalExtendedSpeedBorder_thenBorderIsSet', () {
     // GIVEN
     final journey = Journey(
       metadata: Metadata(
