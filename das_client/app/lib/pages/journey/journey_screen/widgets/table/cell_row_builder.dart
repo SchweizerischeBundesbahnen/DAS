@@ -122,14 +122,18 @@ class CellRowBuilder<T extends JourneyPoint> extends DASTableRowBuilder<T> {
     final hasShortTermChange = metadata.shortTermChanges.appliesToOrder(data.order).isNotEmpty;
     return DASTableCell(
       padding: hasShortTermChange ? EdgeInsets.all(SBBSpacing.xSmall).copyWith(left: SBBSpacing.small) : null,
-      child: Column(
-        mainAxisAlignment: .end,
-        crossAxisAlignment: .start,
-        mainAxisSize: .min,
-        children: [
-          Text(data.kilometre[0].toStringAsFixed(1)),
-          if (data.kilometre.length > 1) Text(data.kilometre[1].toStringAsFixed(1)),
-        ],
+      child: FittedBox(
+        fit: .scaleDown,
+        alignment: .bottomLeft,
+        child: Column(
+          mainAxisAlignment: .end,
+          crossAxisAlignment: .start,
+          mainAxisSize: .min,
+          children: [
+            Text(data.kilometre[0].toStringAsFixed(1)),
+            if (data.kilometre.length > 1) Text(data.kilometre[1].toStringAsFixed(1)),
+          ],
+        ),
       ),
       alignment: .bottomLeft,
     );

@@ -38,13 +38,15 @@ class SpeedDisplay extends StatelessWidget {
       badgeOffset: _badgeOffset(speed!),
       badge: DASCircleBadge(color: isNextStop ? SBBColors.sky : null),
       child: switch (speed!) {
-        final SummarizedCurvesSpeed _ => _visualizedSpeeds(context, speeds: speed!),
-        final IncomingOutgoingSpeed s => singleLine ? _rowSpeed(context, s) : _columnSpeed(context, s),
+        final SummarizedCurvesSpeed _ => _scaleDown(_visualizedSpeeds(context, speeds: speed!)),
+        final IncomingOutgoingSpeed s => singleLine ? _scaleDown(_rowSpeed(context, s)) : _columnSpeed(context, s),
         final GraduatedSpeed _ ||
-        final SingleSpeed _ => _visualizedSpeeds(context, key: incomingSpeedsKey, speeds: speed!),
+        final SingleSpeed _ => _scaleDown(_visualizedSpeeds(context, key: incomingSpeedsKey, speeds: speed!)),
       },
     );
   }
+
+  Widget _scaleDown(Widget child) => FittedBox(fit: .scaleDown, child: child);
 
   Widget _rowSpeed(BuildContext context, IncomingOutgoingSpeed ioSpeed) {
     return Row(
@@ -61,17 +63,39 @@ class SpeedDisplay extends StatelessWidget {
     );
   }
 
+  /// The [Divider] spans the available width. As [FittedBox] lays out its child unbounded, the available width is
+  /// passed as minimum width and the [Divider] is stretched to the width of the widest speed or the available width.
   Widget _columnSpeed(BuildContext context, IncomingOutgoingSpeed ioSpeed) {
-    return Column(
-      mainAxisSize: .min,
-      children: [
-        _visualizedSpeeds(context, key: incomingSpeedsKey, speeds: ioSpeed.incoming),
-        Padding(
-          padding: const .symmetric(vertical: 2.0),
-          child: Divider(color: isNextStop ? SBBColors.white : Theme.of(context).colorScheme.onSurface, height: 1.0),
-        ),
-        _visualizedSpeeds(context, key: outgoingSpeedsKey, speeds: ioSpeed.outgoing),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final minWidth = constraints.hasBoundedWidth ? constraints.maxWidth : 0.0;
+        return _scaleDown(
+          ConstrainedBox(
+            constraints: BoxConstraints(minWidth: minWidth),
+            child: IntrinsicWidth(
+              child: Column(
+                mainAxisSize: .min,
+                crossAxisAlignment: .stretch,
+                children: [
+                  Center(
+                    child: _visualizedSpeeds(context, key: incomingSpeedsKey, speeds: ioSpeed.incoming),
+                  ),
+                  Padding(
+                    padding: const .symmetric(vertical: 2.0),
+                    child: Divider(
+                      color: isNextStop ? SBBColors.white : Theme.of(context).colorScheme.onSurface,
+                      height: 1.0,
+                    ),
+                  ),
+                  Center(
+                    child: _visualizedSpeeds(context, key: outgoingSpeedsKey, speeds: ioSpeed.outgoing),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 

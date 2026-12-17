@@ -28,11 +28,15 @@ class CommunicationNetworkChangeRow extends CellRowBuilder<CommunicationNetworkC
         padding: const .all(8.0),
         alignment: .centerLeft,
         clipBehavior: .none,
-        child: Text(
-          data.kilometre[0].toStringAsFixed(1),
-          maxLines: 1,
-          softWrap: false,
-          overflow: .ellipsis,
+        // Scales down (e.g. for FontSize.big) if the kilometre would overflow the fixed cell width.
+        child: FittedBox(
+          fit: .scaleDown,
+          alignment: .centerLeft,
+          child: Text(
+            data.kilometre[0].toStringAsFixed(1),
+            maxLines: 1,
+            softWrap: false,
+          ),
         ),
       );
     }

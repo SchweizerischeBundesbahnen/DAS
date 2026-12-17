@@ -7,8 +7,8 @@ import 'package:app/theme/das_colors.dart';
 import 'package:app/theme/das_text_styles.dart';
 import 'package:app/theme/theme_util.dart';
 import 'package:app/widgets/assets.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sbb_design_system_mobile/sbb_design_system_mobile.dart';
 
@@ -34,7 +34,7 @@ Future<void> showDepartureProcessDialog(BuildContext context) {
 class DepartureProcessDialog extends StatelessWidget {
   static const dialogKey = Key('DepartureProcessDialogKey');
 
-  static const _maxWidth = 352.0;
+  static const _maxWidth = 420.0;
 
   const DepartureProcessDialog({super.key});
 

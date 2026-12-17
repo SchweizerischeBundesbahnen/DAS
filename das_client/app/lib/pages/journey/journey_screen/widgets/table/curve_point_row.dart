@@ -5,8 +5,8 @@ import 'package:app/widgets/das_badge_overlay.dart';
 import 'package:app/widgets/modification_icon.dart';
 import 'package:app/widgets/table/das_table_cell.dart';
 import 'package:collection/collection.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sbb_design_system_mobile/sbb_design_system_mobile.dart';
 import 'package:sfera/component.dart';
 
@@ -31,14 +31,19 @@ class CurvePointRow extends CellRowBuilder<CurvePoint> {
   DASTableCell kilometreCell(BuildContext context) {
     if (data.kilometre.isEmpty) {
       return DASTableCell.empty();
-    } else {
-      return DASTableCell(
-        padding: const EdgeInsets.all(8.0),
-        alignment: Alignment.centerLeft,
-        clipBehavior: Clip.none,
-        child: Text(data.kilometre[0].toStringAsFixed(1)),
-      );
     }
+
+    return DASTableCell(
+      padding: const EdgeInsets.all(8.0),
+      alignment: Alignment.centerLeft,
+      clipBehavior: .none,
+      // Scales down (e.g. for FontSize.big) if the kilometre would overflow the fixed cell width.
+      child: FittedBox(
+        fit: .scaleDown,
+        alignment: .centerLeft,
+        child: Text(data.kilometre[0].toStringAsFixed(1)),
+      ),
+    );
   }
 
   @override

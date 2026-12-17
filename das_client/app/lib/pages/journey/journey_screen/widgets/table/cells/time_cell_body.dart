@@ -6,8 +6,8 @@ import 'package:app/theme/theme_util.dart';
 import 'package:app/widgets/assets.dart';
 import 'package:app/widgets/table/das_table_cell.dart';
 import 'package:app/widgets/table/das_table_cell_style.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:sbb_design_system_mobile/sbb_design_system_mobile.dart';
 import 'package:sfera/component.dart';
@@ -86,7 +86,13 @@ class TimeCellBody extends StatelessWidget {
           mainAxisSize: .min,
           spacing: SBBSpacing.xxSmall,
           children: [
-            timeTexts,
+            Flexible(
+              child: FittedBox(
+                fit: .scaleDown,
+                alignment: .topLeft,
+                child: timeTexts,
+              ),
+            ),
             Align(alignment: .topRight, child: _additionalIcon(context)),
           ],
         );
