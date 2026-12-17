@@ -135,7 +135,7 @@ class JourneyTable extends StatelessWidget {
           key: journeyTableScrollController.tableKey,
           scrollController: journeyTableScrollController.scrollController,
           columns: columns,
-          rows: rowBuilders.map((it) => it.build(context)).toList(),
+          rows: rowBuilders,
           bottomMarginAdjustment: _platformDependentBottomMarginAdjustment(rowBuilders),
         ),
       ),

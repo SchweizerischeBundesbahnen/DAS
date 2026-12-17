@@ -6,7 +6,7 @@
 
 import 'package:app/widgets/stickyheader/sticky_widget.dart';
 import 'package:app/widgets/stickyheader/sticky_widget_controller.dart';
-import 'package:app/widgets/table/row/das_table_row.dart';
+import 'package:app/widgets/table/row/das_table_row_builder.dart';
 import 'package:material_ui/material_ui.dart';
 
 typedef StickyWidgetBuilder = Widget Function(BuildContext context, int index);
@@ -17,7 +17,7 @@ class StickyHeader extends StatefulWidget {
   final ScrollController scrollController;
   final StickyWidgetBuilder headerBuilder;
   final StickyWidgetBuilder? footerBuilder;
-  final List<DASTableRow> rows;
+  final List<DASTableRowBuilder> rows;
   final Widget child;
 
   const StickyHeader({
@@ -59,7 +59,7 @@ class StickyHeaderState extends State<StickyHeader> {
     }
   }
 
-  bool _rowsEqual(List<DASTableRow> oldRows, List<DASTableRow> newRows) {
+  bool _rowsEqual(List<DASTableRowBuilder> oldRows, List<DASTableRowBuilder> newRows) {
     if (oldRows.length != newRows.length) return false;
     for (int i = 0; i < oldRows.length; i++) {
       if (oldRows[i].key != newRows[i].key || oldRows[i].height != newRows[i].height) return false;
