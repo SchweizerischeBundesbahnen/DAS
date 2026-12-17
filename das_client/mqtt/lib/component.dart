@@ -1,3 +1,4 @@
+import 'package:connectivity_x/component.dart';
 import 'package:mqtt/src/mqtt_client_connector.dart';
 import 'package:mqtt/src/mqtt_client_oauth_connector.dart';
 import 'package:mqtt/src/mqtt_client_tms_open_id_connector.dart';
@@ -14,6 +15,7 @@ class MqttComponent._() {
   static MqttService createMqttService({
     required String mqttUrl,
     required MqttClientConnector mqttClientConnector,
+    required ConnectivityManager connectivityManager,
     required String deviceId,
     required String prefix,
     required String sferaVersion,
@@ -21,6 +23,7 @@ class MqttComponent._() {
     return MqttServiceImpl(
       mqttUrl: mqttUrl,
       mqttClientConnector: mqttClientConnector,
+      connectivityManager: connectivityManager,
       prefix: prefix,
       deviceId: deviceId,
       sferaVersion: sferaVersion,

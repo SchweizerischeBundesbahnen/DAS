@@ -122,6 +122,7 @@ extension AuthenticatedScopeExtension on GetIt {
       () async => MqttComponent.createMqttService(
         mqttUrl: flavor.mqttUrl,
         mqttClientConnector: DI.get(),
+        connectivityManager: DI.get(),
         prefix: flavor.mqttTopicPrefix,
         deviceId: await DeviceIdInfo.getDeviceId(),
         sferaVersion: flavor.sferaVersion,

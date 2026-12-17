@@ -15,6 +15,7 @@ final _log = Logger('MqttServiceImpl');
 class MqttServiceImpl({
   required final String _mqttUrl,
   required final MqttClientConnector _mqttClientConnector,
+  required final ConnectivityManager _connectivityManager,
   required final String deviceId,
   required final String prefix,
   required final String sferaVersion,
@@ -25,7 +26,6 @@ class MqttServiceImpl({
     _init();
   }
 
-  final _connectivityManager = ConnectivityComponent.connectivityManager();
   StreamSubscription? _connectivitySubscription;
   var _connected = false;
 
