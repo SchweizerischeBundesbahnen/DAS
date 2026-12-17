@@ -7,6 +7,7 @@ class S3ClientOverriddenPreloadRepository extends PreloadRepositoryImpl {
     required super.preloadZipProcessor,
     required super.databaseService,
     required super.sferaLocalRepo,
+    required super.connectivityManager,
     required this._s3Client,
     super.disablePreload = false,
   });

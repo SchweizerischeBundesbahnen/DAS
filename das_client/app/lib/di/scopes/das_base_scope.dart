@@ -136,7 +136,10 @@ extension BaseScopeExtension on GetIt {
 
   void registerConnectivityManager() {
     _log.fine('Register ConnectivityManager');
-    registerSingleton<ConnectivityManager>(ConnectivityComponent.connectivityManager());
+    registerSingleton<ConnectivityManager>(
+      ConnectivityComponent.connectivityManager(),
+      dispose: (manager) => manager.dispose(),
+    );
   }
 
   void registerLoginViewModel() {
@@ -181,6 +184,7 @@ extension BaseScopeExtension on GetIt {
       PreloadComponent.createPreloadRepository(
         sferaLocalRepo: DI.get(),
         disablePreload: DI.get<Flavor>().disablePreload,
+        connectivityManager: DI.get(),
       ),
       dispose: (repo) => repo.dispose(),
     );

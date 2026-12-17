@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:collection/collection.dart';
+import 'package:connectivity_x/component.dart';
 import 'package:logging/logging.dart';
 import 'package:preload/src/aws/s3_client.dart';
 import 'package:preload/src/data/preload_local_database_service.dart';
@@ -18,12 +19,14 @@ final _log = Logger('PreloadRepositoryImpl');
 class PreloadRepositoryImpl({
   required final PreloadZipProcessor preloadZipProcessor,
   required final PreloadLocalDatabaseService databaseService,
+  required final ConnectivityManager connectivityManager,
   required final SferaLocalRepo sferaLocalRepo,
 
   /// added only for development purposes
   required final bool disablePreload,
 }) implements PreloadRepository {
   static const syncInterval = Duration(minutes: 5);
+  static const resumePreloadDelay = Duration(minutes: 2);
   static const segmentPrefix = 'Segment';
 
   this {
@@ -32,9 +35,13 @@ class PreloadRepositoryImpl({
 
   S3Client? _s3client;
   StreamSubscription? _databaseSubscription;
+  StreamSubscription? _connectivitySubscription;
   Timer? _syncTimer;
+  Timer? _resumeTimer;
 
-  bool _isRunning = false;
+  Future<void>? _currentRun;
+  PreloadStatus _currentStatus = .idle;
+  bool _isRoamingWithoutWifi = false;
   final _rxDetails = BehaviorSubject<PreloadDetails>();
 
   @override
@@ -43,13 +50,19 @@ class PreloadRepositoryImpl({
   void _init() {
     _log.info('Initializing PreloadRepositoryImpl...');
     _databaseSubscription = databaseService.watchAll().listen((files) => _emit(files));
+    _connectivitySubscription = Rx.combineLatest2<bool, bool, bool>(
+      connectivityManager.isNetworkRoaming,
+      connectivityManager.isWifiActive,
+      (isNetworkRoaming, isWifiActive) => isNetworkRoaming && !isWifiActive,
+    ).listen(_onRoamingWithoutWifiChanged);
   }
 
   @override
   void updateConfiguration(AwsConfiguration? awsConfiguration) {
     if (awsConfiguration == null) {
       _log.info('Received empty AWS config - disabling preload.');
-      _disablePreload();
+      _s3client = null;
+      _cancelSyncAndResumeTimers();
       return;
     }
     _logConfigurationIsUpdated(awsConfiguration);
@@ -62,7 +75,7 @@ class PreloadRepositoryImpl({
   }
 
   @override
-  void triggerPreload() async {
+  void triggerPreload() {
     if (disablePreload) {
       _log.fine('Preload has been disabled by development flag. Cancelling...');
       return;
@@ -70,35 +83,72 @@ class PreloadRepositoryImpl({
 
     if (_s3client == null) {
       _log.warning('S3 client is not initialized. Cannot perform preload.');
+      _currentStatus = .missingConfiguration;
       return;
     }
 
-    if (_isRunning) {
+    if (_isRoamingWithoutWifi) {
+      _log.info('Roaming without Wi-Fi detected. Skipping new preload request.');
+      return;
+    }
+
+    if (_currentStatus == .running) {
       _log.info('Preload is already running. Skipping new preload request.');
       return;
     }
-    _updateRunning(true);
-    _log.info('Starting preload...');
+
+    _currentRun = _runPreload().whenComplete(() {
+      _currentRun = null;
+      _emit();
+    });
+    _emit();
+  }
+
+  @override
+  Future<void> stopPreload() async {
+    final currentRun = _currentRun;
+    if (currentRun == null) return;
 
     try {
-      await _cleanup();
-      await _listS3BucketAndUpdateLocalDatabase();
-      await _processAllFiles();
+      _log.info('Stopping preload...');
+      _cancelSyncAndResumeTimers();
+      _currentStatus = .stopping;
+      _s3client?.cancelDownloads();
+      preloadZipProcessor.stop();
+      await currentRun;
     } catch (e, s) {
-      _log.severe('Error during preload.', e, s);
+      _log.severe('Error while stopping preload.', e, s);
+    } finally {
+      _currentStatus = .idle;
+      _emit();
     }
-
-    _log.info('Preload completed.');
-    _updateRunning(false);
   }
 
   S3Client createS3Client(AwsConfiguration awsConfiguration) => S3Client(configuration: awsConfiguration);
 
   @override
   void dispose() {
+    stopPreload();
     _databaseSubscription?.cancel();
+    _connectivitySubscription?.cancel();
     _rxDetails.close();
-    _disablePreload();
+    _s3client = null;
+    _cancelSyncAndResumeTimers();
+  }
+
+  Future<void> _runPreload() async {
+    _log.info('Starting preload...');
+    _currentStatus = .running;
+    try {
+      await _cleanup();
+      await _listS3BucketAndUpdateLocalDatabase();
+      await _processAllFiles();
+    } catch (e, s) {
+      _log.severe('Error during preload.', e, s);
+    } finally {
+      _log.info(_currentStatus == .stopping ? 'Preload stopped.' : 'Preload completed.');
+      _currentStatus = .idle;
+    }
   }
 
   Future<void> _cleanup() async {
@@ -168,13 +218,16 @@ class PreloadRepositoryImpl({
     try {
       final preloadDirectory = await preloadZipProcessor.preloadDirectory();
       for (final file in prioritizedFiles) {
+        if (_currentStatus == .stopping) break;
         if (file.status == .initial || file.status == .error) {
           _log.info('Processing file ${file.name} with status ${file.status.name}.');
           try {
             final downloaded = await _s3client!.downloadFile(file.name, saveTo: preloadDirectory);
             await Future.wait(processingFutures);
+            if (_currentStatus == .stopping) break;
             processingFutures.add(_processZip(_ZipToProcess(file: file, zip: downloaded)));
           } catch (e, s) {
+            if (_currentStatus == .stopping) break; // download aborted by stop, keep status to retry later
             _log.severe('Error downloading file ${file.name}.', e, s);
             await databaseService.saveS3File(file.copyWith(status: .error));
           }
@@ -192,20 +245,10 @@ class PreloadRepositoryImpl({
     await databaseService.saveS3File(toProcess.file.copyWith(status: result));
   }
 
-  void _updateRunning(bool isRunning) {
-    _isRunning = isRunning;
-    _emit();
-  }
-
   Future<void> _emit([List<S3File>? files]) async {
     if (_rxDetails.isClosed) return;
     final details = await _gatherDetails(files);
     _rxDetails.add(details);
-  }
-
-  PreloadStatus _status() {
-    if (_s3client == null) return .missingConfiguration;
-    return _isRunning ? .running : .idle;
   }
 
   Future<PreloadDetails> _gatherDetails(List<S3File>? files) async {
@@ -213,14 +256,40 @@ class PreloadRepositoryImpl({
     return PreloadDetails(files: files, status: _status(), metrics: await sferaLocalRepo.getMetrics());
   }
 
+  PreloadStatus _status() {
+    if (_s3client == null) return .missingConfiguration;
+    return _currentStatus;
+  }
+
   void _setTriggerForPeriodicPreload() {
     _syncTimer?.cancel();
     _syncTimer = Timer.periodic(syncInterval, (_) => triggerPreload());
   }
 
-  void _disablePreload() {
-    _s3client = null;
+  void _cancelSyncAndResumeTimers() {
     _syncTimer?.cancel();
+    _syncTimer = null;
+    _resumeTimer?.cancel();
+    _resumeTimer = null;
+  }
+
+  void _onRoamingWithoutWifiChanged(bool isRoamingWithoutWifi) {
+    if (_isRoamingWithoutWifi == isRoamingWithoutWifi) return;
+    _isRoamingWithoutWifi = isRoamingWithoutWifi;
+
+    if (isRoamingWithoutWifi) {
+      _resumeTimer?.cancel();
+      _log.info('Roaming without Wi-Fi detected. Stopping preload...');
+      stopPreload();
+      return;
+    }
+
+    _log.info('Connectivity back to normal. Scheduling preload restart in ${resumePreloadDelay.inMinutes} minutes.');
+    _resumeTimer?.cancel();
+    _resumeTimer = Timer(resumePreloadDelay, () {
+      _log.info('Restart preload delay elapsed. Triggering preload...');
+      triggerPreload();
+    });
   }
 
   void _logConfigurationIsUpdated(AwsConfiguration awsConfiguration) {

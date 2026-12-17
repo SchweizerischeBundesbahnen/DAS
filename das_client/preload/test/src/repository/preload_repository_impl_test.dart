@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:connectivity_x/component.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
@@ -22,6 +23,7 @@ import 's3_client_overridden_preload_repository.dart';
 @GenerateNiceMocks([
   MockSpec<PreloadZipProcessor>(),
   MockSpec<PreloadLocalDatabaseService>(),
+  MockSpec<ConnectivityManager>(),
   MockSpec<S3Client>(),
   MockSpec<SferaLocalRepo>(),
   MockSpec<ListBucketResultDto>(),
@@ -33,38 +35,50 @@ void main() {
   late MockPreloadLocalDatabaseService mockDatabaseService;
   late MockSferaLocalRepo mockSferaLocalRepo;
   late MockS3Client mockS3Client;
+  late MockConnectivityManager mockConnectivityManager;
   late List<PreloadDetails> preloadDetailsRegister;
   late StreamSubscription preloadDetailsSubscription;
   late BehaviorSubject<List<S3File>> databaseSubject;
+  late BehaviorSubject<bool> isNetworkRoamingSubject;
+  late BehaviorSubject<bool> isWifiActiveSubject;
 
   setUp(() {
     mockDatabaseService = MockPreloadLocalDatabaseService();
     mockSferaLocalRepo = MockSferaLocalRepo();
     mockS3Client = MockS3Client();
     mockPreloadZipProcessor = MockPreloadZipProcessor();
+    mockConnectivityManager = MockConnectivityManager();
     preloadDetailsRegister = [];
     databaseSubject = BehaviorSubject.seeded([]);
+    isNetworkRoamingSubject = BehaviorSubject.seeded(false);
+    isWifiActiveSubject = BehaviorSubject.seeded(false);
     when(mockDatabaseService.watchAll()).thenAnswer((_) => databaseSubject.stream);
-    when(mockPreloadZipProcessor.extractToLocalDatabase(any)).thenAnswer((_) => Future.value(.downloaded));
-    when(mockPreloadZipProcessor.preloadDirectory()).thenAnswer((_) => Future.value(Directory('test')));
+    when(mockConnectivityManager.isNetworkRoaming).thenAnswer((_) => isNetworkRoamingSubject.stream);
+    when(mockConnectivityManager.isWifiActive).thenAnswer((_) => isWifiActiveSubject.stream);
+    when(mockPreloadZipProcessor.extractToLocalDatabase(any)).thenAnswer((_) async => .downloaded);
+    when(mockPreloadZipProcessor.preloadDirectory()).thenAnswer((_) async => Directory('test'));
 
     testee = S3ClientOverriddenPreloadRepository(
       preloadZipProcessor: mockPreloadZipProcessor,
       databaseService: mockDatabaseService,
       sferaLocalRepo: mockSferaLocalRepo,
+      connectivityManager: mockConnectivityManager,
       s3Client: mockS3Client,
     );
     preloadDetailsSubscription = testee.preloadDetails.listen(preloadDetailsRegister.add);
   });
 
-  tearDown(() {
+  tearDown(() async {
     preloadDetailsSubscription.cancel();
     preloadDetailsRegister.clear();
+    await isNetworkRoamingSubject.close();
+    await isWifiActiveSubject.close();
+    await testee.stopPreload();
     testee.dispose();
   });
 
   test('preloadDetails_whenInitializedWithoutAwsConfiguration_emitsMissingConfiguration', () async {
-    // WHEN
+    // GIVEN / WHEN
     await Future.delayed(const Duration(milliseconds: 1));
 
     // THEN
@@ -73,11 +87,9 @@ void main() {
   });
 
   test('preloadDetails_whenAwsConfigurationUpdated_startsAndCompletesPreload', () async {
-    // WHEN
+    // GIVEN / WHEN
     await Future.delayed(const Duration(milliseconds: 1));
-    testee.updateConfiguration(
-      AwsConfiguration(bucketUrl: 'https://www.dummy.ch', accessKey: '', accessSecret: '', region: ''),
-    );
+    testee.updateConfiguration(_createAwsConfiguration());
     await Future.delayed(const Duration(milliseconds: 1));
 
     // THEN
@@ -94,26 +106,25 @@ void main() {
     late FakeAsync testAsync;
 
     fakeAsync((fakeAsync) {
-      // WHEN
+      // GIVEN
       testAsync = fakeAsync;
       mockPreloadZipProcessor = MockPreloadZipProcessor();
       testee = S3ClientOverriddenPreloadRepository(
         preloadZipProcessor: mockPreloadZipProcessor,
         databaseService: mockDatabaseService,
         sferaLocalRepo: mockSferaLocalRepo,
+        connectivityManager: mockConnectivityManager,
         s3Client: mockS3Client,
       );
       preloadDetailsSubscription.cancel();
       preloadDetailsSubscription = testee.preloadDetails.listen(preloadDetailsRegister.add);
-      when(mockPreloadZipProcessor.extractToLocalDatabase(any)).thenAnswer((_) => Future.value(.downloaded));
+      when(mockPreloadZipProcessor.extractToLocalDatabase(any)).thenAnswer((_) async => .downloaded);
       when(mockPreloadZipProcessor.cleanup()).thenAnswer((_) async => {});
-      when(mockPreloadZipProcessor.preloadDirectory()).thenAnswer((_) => Future.value(Directory('Test')));
+      when(mockPreloadZipProcessor.preloadDirectory()).thenAnswer((_) async => Directory('Test'));
 
       // WHEN
       fakeAsync.elapse(const Duration(seconds: 1));
-      testee.updateConfiguration(
-        AwsConfiguration(bucketUrl: 'https://www.dummy.ch', accessKey: '', accessSecret: '', region: ''),
-      );
+      testee.updateConfiguration(_createAwsConfiguration());
       fakeAsync.elapse(const Duration(seconds: 1));
 
       // THEN
@@ -154,9 +165,7 @@ void main() {
 
     // WHEN
     await Future.delayed(const Duration(milliseconds: 1));
-    testee.updateConfiguration(
-      AwsConfiguration(bucketUrl: 'https://www.dummy.ch', accessKey: '', accessSecret: '', region: ''),
-    );
+    testee.updateConfiguration(_createAwsConfiguration());
     await Future.delayed(const Duration(milliseconds: 1));
 
     // THEN
@@ -171,11 +180,9 @@ void main() {
   });
 
   test('preload_whenTriggered_callsCleanup', () async {
-    // WHEN
+    // GIVEN / WHEN
     await Future.delayed(const Duration(milliseconds: 1));
-    testee.updateConfiguration(
-      AwsConfiguration(bucketUrl: 'https://www.dummy.ch', accessKey: '', accessSecret: '', region: ''),
-    );
+    testee.updateConfiguration(_createAwsConfiguration());
     await Future.delayed(const Duration(milliseconds: 1));
 
     // THEN
@@ -184,7 +191,7 @@ void main() {
   });
 
   test('preload_whenTriggered_loadS3FilesProcessAndUpdateStatus', () async {
-    // WHEN
+    // GIVEN
     when(mockDatabaseService.findAll()).thenAnswer(
       (_) => Future.value([
         S3File(name: '2026-02-10T17-35-35Z.zip', eTag: 'initial', size: 100, status: .initial),
@@ -197,28 +204,19 @@ void main() {
 
     final zip1 = File('test1.zip');
     final zip2 = File('test2.zip');
-    when(
-      mockS3Client.downloadFile('2026-02-10T17-35-35Z.zip', saveTo: anyNamed('saveTo')),
-    ).thenThrow(Exception('Failed'));
-    when(
-      mockS3Client.downloadFile('2026-02-10T16-35-35Z.zip', saveTo: anyNamed('saveTo')),
-    ).thenAnswer((_) {
-      return Future.value(zip1);
-    });
-    when(
-      mockS3Client.downloadFile('2026-02-10T14-35-35Z.zip', saveTo: anyNamed('saveTo')),
-    ).thenAnswer((_) {
-      return Future.value(zip2);
-    });
+    when(mockS3Client.downloadFile('2026-02-10T17-35-35Z.zip', saveTo: anyNamed('saveTo')))
+        .thenThrow(Exception('Failed'));
+    when(mockS3Client.downloadFile('2026-02-10T16-35-35Z.zip', saveTo: anyNamed('saveTo')))
+        .thenAnswer((_) async => zip1);
+    when(mockS3Client.downloadFile('2026-02-10T14-35-35Z.zip', saveTo: anyNamed('saveTo')))
+        .thenAnswer((_) async => zip2);
 
-    when(mockPreloadZipProcessor.extractToLocalDatabase(zip1)).thenAnswer((_) => Future.value(.corrupted));
-    when(mockPreloadZipProcessor.extractToLocalDatabase(zip2)).thenAnswer((_) => Future.value(.downloaded));
+    when(mockPreloadZipProcessor.extractToLocalDatabase(zip1)).thenAnswer((_) async => .corrupted);
+    when(mockPreloadZipProcessor.extractToLocalDatabase(zip2)).thenAnswer((_) async => .downloaded);
 
     // WHEN
     await Future.delayed(const Duration(milliseconds: 1));
-    testee.updateConfiguration(
-      AwsConfiguration(bucketUrl: 'https://www.dummy.ch', accessKey: '', accessSecret: '', region: ''),
-    );
+    testee.updateConfiguration(_createAwsConfiguration());
     await Future.delayed(const Duration(milliseconds: 1));
 
     // THEN
@@ -244,7 +242,7 @@ void main() {
   });
 
   test('preload_whenTriggered_prioritizesSegmentFiles', () async {
-    // WHEN
+    // GIVEN
     when(mockDatabaseService.findAll()).thenAnswer(
       (_) => Future.value([
         S3File(name: '2026-02-10T17-35-35Z.zip', eTag: '1', size: 100, status: .initial),
@@ -260,29 +258,23 @@ void main() {
     final zipOtherA = File('other_a.zip');
     final zipOtherC = File('other_c.zip');
 
-    when(mockS3Client.downloadFile('Segment_2026-02-10T16-35-35Z.zip', saveTo: anyNamed('saveTo'))).thenAnswer(
-      (_) => Future.value(zipSegmentB),
-    );
-    when(mockS3Client.downloadFile('Segment_2026-02-10T13-35-35Z.zip', saveTo: anyNamed('saveTo'))).thenAnswer(
-      (_) => Future.value(zipSegmentD),
-    );
-    when(mockS3Client.downloadFile('2026-02-10T17-35-35Z.zip', saveTo: anyNamed('saveTo'))).thenAnswer(
-      (_) => Future.value(zipOtherA),
-    );
-    when(mockS3Client.downloadFile('2026-02-10T14-35-35Z.zip', saveTo: anyNamed('saveTo'))).thenAnswer(
-      (_) => Future.value(zipOtherC),
-    );
+    when(mockS3Client.downloadFile('Segment_2026-02-10T16-35-35Z.zip', saveTo: anyNamed('saveTo')))
+        .thenAnswer((_) async => zipSegmentB);
+    when(mockS3Client.downloadFile('Segment_2026-02-10T13-35-35Z.zip', saveTo: anyNamed('saveTo')))
+        .thenAnswer((_) async => zipSegmentD);
+    when(mockS3Client.downloadFile('2026-02-10T17-35-35Z.zip', saveTo: anyNamed('saveTo')))
+        .thenAnswer((_) async => zipOtherA);
+    when(mockS3Client.downloadFile('2026-02-10T14-35-35Z.zip', saveTo: anyNamed('saveTo')))
+        .thenAnswer((_) async => zipOtherC);
 
-    when(mockPreloadZipProcessor.extractToLocalDatabase(zipSegmentB)).thenAnswer((_) => Future.value(.downloaded));
-    when(mockPreloadZipProcessor.extractToLocalDatabase(zipSegmentD)).thenAnswer((_) => Future.value(.downloaded));
-    when(mockPreloadZipProcessor.extractToLocalDatabase(zipOtherA)).thenAnswer((_) => Future.value(.downloaded));
-    when(mockPreloadZipProcessor.extractToLocalDatabase(zipOtherC)).thenAnswer((_) => Future.value(.downloaded));
+    when(mockPreloadZipProcessor.extractToLocalDatabase(zipSegmentB)).thenAnswer((_) async => .downloaded);
+    when(mockPreloadZipProcessor.extractToLocalDatabase(zipSegmentD)).thenAnswer((_) async => .downloaded);
+    when(mockPreloadZipProcessor.extractToLocalDatabase(zipOtherA)).thenAnswer((_) async => .downloaded);
+    when(mockPreloadZipProcessor.extractToLocalDatabase(zipOtherC)).thenAnswer((_) async => .downloaded);
 
     // WHEN
     await Future.delayed(const Duration(milliseconds: 1));
-    testee.updateConfiguration(
-      AwsConfiguration(bucketUrl: 'https://www.dummy.ch', accessKey: '', accessSecret: '', region: ''),
-    );
+    testee.updateConfiguration(_createAwsConfiguration());
     await Future.delayed(const Duration(milliseconds: 1));
 
     // THEN
@@ -293,7 +285,96 @@ void main() {
     expect(captured[2], '2026-02-10T17-35-35Z.zip');
     expect(captured[3], '2026-02-10T14-35-35Z.zip');
   });
+
+  test('stopPreload_whenRunning_cancelsS3DownloadsAndStopsZipProcessor', () async {
+    // GIVEN
+    final listBucketCompleter = Completer<ListBucketResultDto?>();
+    when(mockDatabaseService.findAll()).thenAnswer((_) => Future.value([]));
+    when(mockS3Client.listBucket()).thenAnswer((_) => listBucketCompleter.future);
+
+    // WHEN
+    testee.updateConfiguration(_createAwsConfiguration());
+    await Future.delayed(const Duration(milliseconds: 1));
+
+    final stopFuture = testee.stopPreload();
+
+    // THEN
+    verify(mockS3Client.cancelDownloads()).called(1);
+    verify(mockPreloadZipProcessor.stop()).called(1);
+
+    listBucketCompleter.complete(_createMockListBucketResultDto([]));
+    await stopFuture;
+  });
+
+  test('stopPreload_whenNotRunning_doesNothing', () async {
+    // GIVEN / WHEN
+    await testee.stopPreload();
+
+    // THEN
+    verifyNever(mockS3Client.cancelDownloads());
+    verifyNever(mockPreloadZipProcessor.stop());
+  });
+
+  test('preload_whenRoamingWithoutWifi_stopsCurrentRun', () async {
+    // GIVEN
+    final listBucketCompleter = Completer<ListBucketResultDto?>();
+    when(mockDatabaseService.findAll()).thenAnswer((_) => Future.value([]));
+    when(mockS3Client.listBucket()).thenAnswer((_) => listBucketCompleter.future);
+
+    // WHEN
+    testee.updateConfiguration(_createAwsConfiguration());
+    await Future.delayed(const Duration(milliseconds: 1));
+    isNetworkRoamingSubject.add(true);
+    await Future.delayed(const Duration(milliseconds: 1));
+
+    // THEN
+    verify(mockS3Client.cancelDownloads()).called(1);
+    verify(mockPreloadZipProcessor.stop()).called(1);
+
+    listBucketCompleter.complete(_createMockListBucketResultDto([]));
+    await Future.delayed(const Duration(milliseconds: 1));
+  });
+
+  test('preload_whenReturningFromRoamingWithoutWifi_restartsAfterDelay', () {
+    when(mockDatabaseService.findAll()).thenAnswer((_) => Future.value([]));
+    when(mockS3Client.listBucket()).thenAnswer((_) async => _createMockListBucketResultDto([]));
+    preloadDetailsSubscription.cancel();
+
+    fakeAsync((fakeAsync) {
+      // GIVEN
+      testee = S3ClientOverriddenPreloadRepository(
+        preloadZipProcessor: mockPreloadZipProcessor,
+        databaseService: mockDatabaseService,
+        sferaLocalRepo: mockSferaLocalRepo,
+        connectivityManager: mockConnectivityManager,
+        s3Client: mockS3Client,
+      );
+      preloadDetailsSubscription = testee.preloadDetails.listen(preloadDetailsRegister.add);
+
+      // WHEN enter roaming without Wi-Fi.
+      isNetworkRoamingSubject.add(true);
+      fakeAsync.flushMicrotasks();
+
+      testee.updateConfiguration(_createAwsConfiguration());
+      fakeAsync.flushMicrotasks();
+      verifyNever(mockS3Client.listBucket());
+
+      // THEN return to normal network and verify delayed restart.
+      isNetworkRoamingSubject.add(false);
+      fakeAsync.flushMicrotasks();
+      fakeAsync.elapse(PreloadRepositoryImpl.resumePreloadDelay - const Duration(milliseconds: 1));
+      fakeAsync.flushMicrotasks();
+      verifyNever(mockS3Client.listBucket());
+
+      fakeAsync.elapse(const Duration(milliseconds: 1));
+      fakeAsync.flushMicrotasks();
+      verify(mockS3Client.listBucket()).called(1);
+    });
+  });
 }
+
+AwsConfiguration _createAwsConfiguration() =>
+    AwsConfiguration(bucketUrl: 'https://www.dummy.ch', accessKey: '', accessSecret: '', region: '');
 
 MockContentsDto _createMockContentsDto({required String name, required String etag, required int size}) {
   final mock = MockContentsDto();

@@ -15,6 +15,7 @@ final _log = Logger('MqttServiceImpl');
 class MqttServiceImpl({
   required final String _mqttUrl,
   required final MqttClientConnector _mqttClientConnector,
+  required final ConnectivityManager _connectivityManager,
   required final String deviceId,
   required final String prefix,
   required final String sferaVersion,
@@ -25,7 +26,6 @@ class MqttServiceImpl({
     _init();
   }
 
-  final _connectivityManager = ConnectivityComponent.connectivityManager();
   StreamSubscription? _connectivitySubscription;
   var _connected = false;
 
@@ -46,7 +46,7 @@ class MqttServiceImpl({
     _client.keepAlivePeriod = _keepAlivePeriodSeconds;
     _logClientChanges();
 
-    _connectivitySubscription = _connectivityManager.onConnectivityChanged.distinct().listen((connected) {
+    _connectivitySubscription = _connectivityManager.isConnected.listen((connected) {
       if (_connected && connected) {
         _log.info('Reconnecting to MQTT broker due to connectivity change');
         _client.doAutoReconnect(force: true);
