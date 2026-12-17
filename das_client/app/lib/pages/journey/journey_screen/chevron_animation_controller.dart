@@ -9,7 +9,9 @@ class ChevronAnimationController with ChangeNotifier {
     : animationController = AnimationController(
         duration: DI.get<TimeConstants>().chevronAnimationDuration,
         vsync: tickerProvider,
-      );
+      ) {
+    animationController.addListener(notifyListeners);
+  }
 
   final AnimationController animationController;
   Animation<double>? animation;
@@ -22,8 +24,7 @@ class ChevronAnimationController with ChangeNotifier {
       currentPosition = chevronPosition.currentPosition;
       lastPosition = chevronPosition.lastPosition;
 
-      animation = Tween<double>(begin: 0.0, end: 1.0).animate(animationController)
-        ..addListener(() => notifyListeners());
+      animation = animationController;
       animationController.reset();
       animationController.forward();
     }
@@ -31,6 +32,7 @@ class ChevronAnimationController with ChangeNotifier {
 
   @override
   void dispose() {
+    animationController.removeListener(notifyListeners);
     animationController.dispose();
     super.dispose();
   }

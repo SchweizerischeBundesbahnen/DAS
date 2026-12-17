@@ -29,24 +29,9 @@ void main() {
     );
 
     // WHEN
-    final cabSignalingStart = TrackEquipmentRenderData.from(
-      rows: journey.journeyPoints,
-      metadata: journey.metadata,
-      index: 0,
-      currentBrakeSeries: null,
-    );
-    final signal = TrackEquipmentRenderData.from(
-      rows: journey.journeyPoints,
-      metadata: journey.metadata,
-      index: 1,
-      currentBrakeSeries: null,
-    );
-    final cabSignalingEnd = TrackEquipmentRenderData.from(
-      rows: journey.journeyPoints,
-      metadata: journey.metadata,
-      index: 2,
-      currentBrakeSeries: null,
-    );
+    final cabSignalingStart = _renderData(journey)[0];
+    final signal = _renderData(journey)[1];
+    final cabSignalingEnd = _renderData(journey)[2];
 
     // THEN
     expect(cabSignalingStart, isNotNull);
@@ -77,36 +62,11 @@ void main() {
     );
 
     // WHEN
-    final curvePoint = TrackEquipmentRenderData.from(
-      rows: journey.journeyPoints,
-      metadata: journey.metadata,
-      index: 0,
-      currentBrakeSeries: null,
-    );
-    final cabSignalingStart = TrackEquipmentRenderData.from(
-      rows: journey.journeyPoints,
-      metadata: journey.metadata,
-      index: 1,
-      currentBrakeSeries: null,
-    );
-    final servicePoint = TrackEquipmentRenderData.from(
-      rows: journey.journeyPoints,
-      metadata: journey.metadata,
-      index: 2,
-      currentBrakeSeries: null,
-    );
-    final cabSignalingEnd = TrackEquipmentRenderData.from(
-      rows: journey.journeyPoints,
-      metadata: journey.metadata,
-      index: 3,
-      currentBrakeSeries: null,
-    );
-    final signal = TrackEquipmentRenderData.from(
-      rows: journey.journeyPoints,
-      metadata: journey.metadata,
-      index: 4,
-      currentBrakeSeries: null,
-    );
+    final curvePoint = _renderData(journey)[0];
+    final cabSignalingStart = _renderData(journey)[1];
+    final servicePoint = _renderData(journey)[2];
+    final cabSignalingEnd = _renderData(journey)[3];
+    final signal = _renderData(journey)[4];
 
     // THEN
     var expectedHeight = 0.0;
@@ -137,24 +97,9 @@ void main() {
     );
 
     // WHEN
-    final curvePoint = TrackEquipmentRenderData.from(
-      rows: journey.journeyPoints,
-      metadata: journey.metadata,
-      index: 0,
-      currentBrakeSeries: null,
-    );
-    final servicePoint = TrackEquipmentRenderData.from(
-      rows: journey.journeyPoints,
-      metadata: journey.metadata,
-      index: 1,
-      currentBrakeSeries: null,
-    );
-    final signal = TrackEquipmentRenderData.from(
-      rows: journey.journeyPoints,
-      metadata: journey.metadata,
-      index: 2,
-      currentBrakeSeries: null,
-    );
+    final curvePoint = _renderData(journey)[0];
+    final servicePoint = _renderData(journey)[1];
+    final signal = _renderData(journey)[2];
 
     // THEN
     var expectedHeight = 0.0;
@@ -164,6 +109,32 @@ void main() {
     expect(servicePoint!.cumulativeHeight, expectedHeight += (CellRowBuilder.rowHeight / 2));
     expect(signal, isNotNull);
     expect(signal!.cumulativeHeight, expectedHeight += ServicePointRow.baseRowHeight);
+  });
+  test('test cumulativeHeight restarts when track equipment type changes', () {
+    // GIVEN
+    final journey = Journey(
+      metadata: Metadata(
+        nonStandardTrackEquipmentSegments: [
+          _trackEquipmentSegment(.etcsL1lsSingleTrackNoBlock, 50, 250),
+          _trackEquipmentSegment(.etcsL1ls2TracksWithSingleTrackEquipment, 251, 450),
+        ],
+      ),
+      data: [
+        Signal(order: 100, kilometre: []),
+        Signal(order: 200, kilometre: []),
+        Signal(order: 300, kilometre: []),
+        Signal(order: 400, kilometre: []),
+      ],
+    );
+
+    // WHEN
+    final renderData = _renderData(journey);
+
+    // THEN
+    expect(renderData[0]!.cumulativeHeight, 0.0);
+    expect(renderData[1]!.cumulativeHeight, CellRowBuilder.rowHeight / 2);
+    expect(renderData[2]!.cumulativeHeight, 0.0);
+    expect(renderData[3]!.cumulativeHeight, CellRowBuilder.rowHeight / 2);
   });
   test('test trackEquipmentType mapping', () {
     // GIVEN
@@ -188,42 +159,12 @@ void main() {
     );
 
     // WHEN
-    final curvePoint = TrackEquipmentRenderData.from(
-      rows: journey.journeyPoints,
-      metadata: journey.metadata,
-      index: 0,
-      currentBrakeSeries: null,
-    );
-    final cabSignaling = TrackEquipmentRenderData.from(
-      rows: journey.journeyPoints,
-      metadata: journey.metadata,
-      index: 1,
-      currentBrakeSeries: null,
-    );
-    final servicePoint = TrackEquipmentRenderData.from(
-      rows: journey.journeyPoints,
-      metadata: journey.metadata,
-      index: 2,
-      currentBrakeSeries: null,
-    );
-    final signal = TrackEquipmentRenderData.from(
-      rows: journey.journeyPoints,
-      metadata: journey.metadata,
-      index: 3,
-      currentBrakeSeries: null,
-    );
-    final connectionTrack = TrackEquipmentRenderData.from(
-      rows: journey.journeyPoints,
-      metadata: journey.metadata,
-      index: 4,
-      currentBrakeSeries: null,
-    );
-    final levelCrossing = TrackEquipmentRenderData.from(
-      rows: journey.journeyPoints,
-      metadata: journey.metadata,
-      index: 5,
-      currentBrakeSeries: null,
-    );
+    final curvePoint = _renderData(journey)[0];
+    final cabSignaling = _renderData(journey)[1];
+    final servicePoint = _renderData(journey)[2];
+    final signal = _renderData(journey)[3];
+    final connectionTrack = _renderData(journey)[4];
+    final levelCrossing = _renderData(journey)[5];
 
     // THEN
     expect(curvePoint, isNull);
@@ -262,42 +203,12 @@ void main() {
     );
 
     // WHEN
-    final curvePoint = TrackEquipmentRenderData.from(
-      rows: journey.journeyPoints,
-      metadata: journey.metadata,
-      index: 0,
-      currentBrakeSeries: null,
-    );
-    final cabSignaling = TrackEquipmentRenderData.from(
-      rows: journey.journeyPoints,
-      metadata: journey.metadata,
-      index: 1,
-      currentBrakeSeries: null,
-    );
-    final servicePoint = TrackEquipmentRenderData.from(
-      rows: journey.journeyPoints,
-      metadata: journey.metadata,
-      index: 2,
-      currentBrakeSeries: null,
-    );
-    final signal = TrackEquipmentRenderData.from(
-      rows: journey.journeyPoints,
-      metadata: journey.metadata,
-      index: 3,
-      currentBrakeSeries: null,
-    );
-    final connectionTrack = TrackEquipmentRenderData.from(
-      rows: journey.journeyPoints,
-      metadata: journey.metadata,
-      index: 4,
-      currentBrakeSeries: null,
-    );
-    final servicePoint2 = TrackEquipmentRenderData.from(
-      rows: journey.journeyPoints,
-      metadata: journey.metadata,
-      index: 5,
-      currentBrakeSeries: null,
-    );
+    final curvePoint = _renderData(journey)[0];
+    final cabSignaling = _renderData(journey)[1];
+    final servicePoint = _renderData(journey)[2];
+    final signal = _renderData(journey)[3];
+    final connectionTrack = _renderData(journey)[4];
+    final servicePoint2 = _renderData(journey)[5];
 
     // THEN
     expect(curvePoint, isNull);
@@ -323,3 +234,8 @@ NonStandardTrackEquipmentSegment _trackEquipmentSegment(TrackEquipmentType type,
     endOrder: endOrder,
   );
 }
+
+List<TrackEquipmentRenderData?> _renderData(Journey journey) => TrackEquipmentRenderData.fromRows(
+  rows: journey.journeyPoints,
+  metadata: journey.metadata,
+);

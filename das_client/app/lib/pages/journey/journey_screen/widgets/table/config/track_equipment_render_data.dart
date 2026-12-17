@@ -12,34 +12,67 @@ class const TrackEquipmentRenderData({
   final bool isConventionalExtendedSpeedBorder = false,
   final TrackEquipmentType? trackEquipmentType,
 }) {
-  static TrackEquipmentRenderData? from({
+  /// Calculates the [TrackEquipmentRenderData] for all given [rows] in a single pass.
+  ///
+  /// The returned list has the same length as [rows]. An entry is `null` if the row at that index is not part of a
+  /// [NonStandardTrackEquipmentSegment].
+  static List<TrackEquipmentRenderData?> fromRows({
     required List<BaseData> rows,
     required Metadata metadata,
-    required int index,
     BrakeSeries? currentBrakeSeries,
   }) {
-    final data = rows[index];
-    final nonStandardTrackEquipmentSegments = metadata.nonStandardTrackEquipmentSegments;
-    final matchingSegment = nonStandardTrackEquipmentSegments.appliesToOrder(data.order).firstOrNull;
-    if (matchingSegment == null) return null;
+    final allSegments = metadata.nonStandardTrackEquipmentSegments;
+    final segments = [for (final row in rows) allSegments.appliesToOrder(row.order).firstOrNull];
 
-    return TrackEquipmentRenderData(
-      trackEquipmentType: matchingSegment.type,
-      cumulativeHeight: _calculateTrackEquipmentCumulativeHeight(
-        rows,
-        metadata,
-        matchingSegment,
-        index,
-        currentBrakeSeries,
-      ),
-      isConventionalExtendedSpeedBorder: _isConventionalExtendedSpeedBorder(rows, metadata, index),
-      isStart: _isStart(data, matchingSegment, rows),
-      isEnd: _isEnd(data, matchingSegment, rows),
-    );
+    // first and last row of each segment, calculated lazily once per segment
+    final segmentBounds = <NonStandardTrackEquipmentSegment, ({BaseData first, BaseData last})>{};
+    ({BaseData first, BaseData last}) boundsOf(NonStandardTrackEquipmentSegment segment) =>
+        segmentBounds.putIfAbsent(segment, () {
+          final dataInSegment = rows.inNonStandardTrackEquipmentSegment(segment);
+          return (first: dataInSegment.first, last: dataInSegment.last);
+        });
+
+    final result = List<TrackEquipmentRenderData?>.filled(rows.length, null);
+    var previousCumulativeHeight = 0.0;
+    var previousLineHeight = 0.0;
+
+    for (var index = 0; index < rows.length; index++) {
+      final data = rows[index];
+      final segment = segments[index];
+      if (segment == null) continue;
+
+      final isStart = _isStart(data, segment, boundsOf);
+      final isEnd = _isEnd(data, segment, boundsOf);
+      final isBorder = _isConventionalExtendedSpeedBorder(segments, index);
+
+      // cumulative height of the track equipment "line" of directly preceding rows with the same type.
+      final previousSegment = index > 0 ? segments[index - 1] : null;
+      final continuesLine = previousSegment != null && previousSegment.type == segment.type;
+      final cumulativeHeight = continuesLine ? previousCumulativeHeight + previousLineHeight : 0.0;
+
+      result[index] = TrackEquipmentRenderData(
+        trackEquipmentType: segment.type,
+        cumulativeHeight: cumulativeHeight,
+        isConventionalExtendedSpeedBorder: isBorder,
+        isStart: isStart,
+        isEnd: isEnd,
+      );
+
+      previousCumulativeHeight = cumulativeHeight;
+      previousLineHeight = _renderHeight(data, currentBrakeSeries, isStart: isStart, isEnd: isEnd);
+      // if is conventional extended speed border, reduce by it's height as it is not part of the dashed line.
+      if (isBorder) previousLineHeight -= TrackEquipmentCellBody.conventionalExtendedSpeedBorderSpace;
+    }
+
+    return result;
   }
 
   /// checks if current data is the end of the [NonStandardTrackEquipmentSegment] for the given rowData
-  static bool _isEnd(BaseData data, NonStandardTrackEquipmentSegment segment, List<BaseData> rowData) {
+  static bool _isEnd(
+    BaseData data,
+    NonStandardTrackEquipmentSegment segment,
+    ({BaseData first, BaseData last}) Function(NonStandardTrackEquipmentSegment) boundsOf,
+  ) {
     if (data is CABSignaling && data.isEnd) {
       return true;
     } else if (segment.isEtcsL2Segment) {
@@ -47,11 +80,15 @@ class const TrackEquipmentRenderData({
       return false;
     }
 
-    return rowData.inNonStandardTrackEquipmentSegment(segment).last == data;
+    return boundsOf(segment).last == data;
   }
 
   /// checks if current data is the start of the [NonStandardTrackEquipmentSegment] for the given rowData
-  static bool _isStart(BaseData data, NonStandardTrackEquipmentSegment segment, List<BaseData> rowData) {
+  static bool _isStart(
+    BaseData data,
+    NonStandardTrackEquipmentSegment segment,
+    ({BaseData first, BaseData last}) Function(NonStandardTrackEquipmentSegment) boundsOf,
+  ) {
     if (data is CABSignaling && data.isStart) {
       return true;
     } else if (segment.isEtcsL2Segment) {
@@ -59,50 +96,17 @@ class const TrackEquipmentRenderData({
       return false;
     }
 
-    return rowData.inNonStandardTrackEquipmentSegment(segment).first == data;
-  }
-
-  /// calculates the cumulative height of the track equipment "line" of previous rows with the same type as given [segment].
-  static double _calculateTrackEquipmentCumulativeHeight(
-    List<BaseData> rowData,
-    Metadata metadata,
-    NonStandardTrackEquipmentSegment segment,
-    int index,
-    BrakeSeries? currentBrakeSeries,
-  ) {
-    var cumulativeHeight = 0.0;
-    var searchIndex = index - 1;
-    while (searchIndex >= 0) {
-      final data = rowData[searchIndex];
-      final segment = metadata.nonStandardTrackEquipmentSegments.appliesToOrder(data.order).firstOrNull;
-
-      if (segment == null || segment.type != segment.type) {
-        break;
-      }
-
-      cumulativeHeight += _renderHeight(data, segment, rowData, currentBrakeSeries);
-
-      // if is conventional extended speed border, reduce by it's height as it is not part of the dashed line.
-      if (_isConventionalExtendedSpeedBorder(rowData, metadata, searchIndex)) {
-        cumulativeHeight -= TrackEquipmentCellBody.conventionalExtendedSpeedBorderSpace;
-      }
-
-      searchIndex--;
-    }
-    return cumulativeHeight;
+    return boundsOf(segment).first == data;
   }
 
   /// returns height of track equipment "line" for given row
   static double _renderHeight(
     BaseData data,
-    NonStandardTrackEquipmentSegment segment,
-    List<BaseData> rowData,
-    BrakeSeries? currentBrakeSeries,
-  ) {
+    BrakeSeries? currentBrakeSeries, {
+    required bool isStart,
+    required bool isEnd,
+  }) {
     final rowHeight = CellRowBuilder.rowHeightForData(data, currentBrakeSeries);
-
-    final isStart = _isStart(data, segment, rowData);
-    final isEnd = _isEnd(data, segment, rowData);
 
     // handle positioning of stop circle on route
     final routeCircleCenterPoint = RouteCellBody.routeCirclePosition + RouteCellBody.routeCircleSize / 2;
@@ -116,15 +120,11 @@ class const TrackEquipmentRenderData({
   }
 
   /// checks if between current and previous track equipment is a border between extended and conventional speed.
-  static bool _isConventionalExtendedSpeedBorder(List<BaseData> rowData, Metadata metadata, int index) {
+  static bool _isConventionalExtendedSpeedBorder(List<NonStandardTrackEquipmentSegment?> segments, int index) {
     if (index < 1) return false;
 
-    final nonStandardTrackEquipmentSegments = metadata.nonStandardTrackEquipmentSegments;
-    final currentData = rowData[index];
-    final previousData = rowData[index - 1];
-
-    final trackEquipment = nonStandardTrackEquipmentSegments.appliesToOrder(currentData.order).firstOrNull;
-    final previousTrackEquipment = nonStandardTrackEquipmentSegments.appliesToOrder(previousData.order).firstOrNull;
+    final trackEquipment = segments[index];
+    final previousTrackEquipment = segments[index - 1];
     if (previousTrackEquipment == null || trackEquipment == null) return false;
 
     return (trackEquipment.isConventionalSpeed && previousTrackEquipment.isExtendedSpeed) ||

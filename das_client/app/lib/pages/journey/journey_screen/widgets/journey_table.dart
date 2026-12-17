@@ -162,28 +162,29 @@ class JourneyTable extends StatelessWidget {
 
     final journeyTableVM = context.read<JourneyTableViewModel>();
 
+    // Calculated once for all rows to avoid iterating over all rows per row.
+    final trackEquipmentRenderData = TrackEquipmentRenderData.fromRows(
+      rows: journeyTableRowData,
+      metadata: metadata,
+      currentBrakeSeries: settings.currentBrakeSeries,
+    );
+    final chevronAnimationData = ChevronAnimationData.fromJourneyPoints(
+      journeyPoints: journeyTableRowData.whereType<JourneyPoint>().toList(),
+      chevronPositionModel: chevronPosition,
+      currentBrakeSeries: settings.currentBrakeSeries,
+      expandedGroups: settings.expandedGroups,
+      journeyEnd: journeyTableVM.journeyEnd,
+    );
+
     return List.generate(journeyTableRowData.length, (index) {
       final rowData = journeyTableRowData[index];
       final modification = rowData is JourneyPoint ? rowData.modification : null;
 
       final journeyConfig = JourneyConfig(
         settings: settings,
-        trackEquipmentRenderData: TrackEquipmentRenderData.from(
-          rows: journeyTableRowData,
-          metadata: metadata,
-          index: index,
-          currentBrakeSeries: settings.currentBrakeSeries,
-        ),
+        trackEquipmentRenderData: trackEquipmentRenderData[index],
         bracketStationRenderData: BracketStationRenderData.from(data: rowData, metadata: metadata),
-        chevronAnimationData: ChevronAnimationData.from(
-          journeyPoints: journeyTableRowData.whereType<JourneyPoint>().toList(),
-          chevronPositionModel: chevronPosition,
-          metadata: metadata,
-          rowData: rowData,
-          currentBrakeSeries: settings.currentBrakeSeries,
-          expandedGroups: settings.expandedGroups,
-          journeyEnd: journeyTableVM.journeyEnd,
-        ),
+        chevronAnimationData: chevronAnimationData[rowData],
         showModification: settings.showAcknowledgedModifications || !acknowledgedModifications.contains(modification),
       );
 
