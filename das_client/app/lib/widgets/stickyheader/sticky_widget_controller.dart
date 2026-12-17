@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:app/util/widget_util.dart';
 import 'package:app/widgets/stickyheader/sticky_level.dart';
 import 'package:app/widgets/table/row/das_table_row.dart';
+import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 
 class StickyWidgetController({
@@ -21,6 +22,8 @@ class StickyWidgetController({
   Map<StickyLevel, int> headerIndexes = {.first: -1, .second: -1};
 
   var footerIndex = -1;
+
+  var _firstRowBelowHeadersIndex = -1;
 
   bool get isRecalculating => _recalculating;
 
@@ -43,6 +46,9 @@ class StickyWidgetController({
       return;
     }
 
+    final stateBefore = _state;
+    final wasRecalculating = _recalculating;
+
     headerIndexes = {.first: -1, .second: -1};
     footerIndex = -1;
 
@@ -51,9 +57,31 @@ class StickyWidgetController({
       _calculateHeaderOffsets();
       footerIndex = _calculateFooter(headerIndexes[StickyLevel.first]! + 1);
     }
+    _firstRowBelowHeadersIndex = _findFirstRowBelowHeaders(firstVisibleIndex);
 
     _recalculating = false;
-    notifyListeners();
+    if (wasRecalculating || _state != stateBefore) notifyListeners();
+  }
+
+  /// Everything the sticky widgets and DASRowControllers depend on.
+  Object get _state => (
+    headerIndexes[StickyLevel.first],
+    headerIndexes[StickyLevel.second],
+    headerOffsets[StickyLevel.first],
+    headerOffsets[StickyLevel.second],
+    footerIndex,
+    _firstRowBelowHeadersIndex,
+  );
+
+  /// First row not covered by the sticky headers (see DASRowController._stickyListener).
+  int _findFirstRowBelowHeaders(int startIndex) {
+    final stickyOffset = stickyHeaderOffset()!;
+    final stickyHeights = headerIndexes.values.map(widgetHeight).sum;
+    for (int i = startIndex; i < _rows.length; i++) {
+      final offset = WidgetUtil.findOffsetOfKey(_rows[i].key);
+      if (offset != null && offset.dy - stickyOffset.dy > stickyHeights) return i;
+    }
+    return -1;
   }
 
   Offset? stickyHeaderOffset() {

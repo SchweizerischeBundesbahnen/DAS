@@ -95,7 +95,7 @@ class _StickyWidgetState extends State<StickyWidget> with SingleTickerProviderSt
           left: 0,
           top: widget.controller.headerOffsets[StickyLevel.first],
           right: 0,
-          child: widget.widgetBuilder(context, indexesToBuild[StickyLevel.first]!),
+          child: RepaintBoundary(child: widget.widgetBuilder(context, indexesToBuild[StickyLevel.first]!)),
         );
       } else {
         _stickyHeader1 = null;
@@ -108,7 +108,7 @@ class _StickyWidgetState extends State<StickyWidget> with SingleTickerProviderSt
               widget.controller.widgetHeight(indexesToBuild[StickyLevel.first]!) +
               widget.controller.headerOffsets[StickyLevel.second]!,
           right: 0,
-          child: widget.widgetBuilder(context, indexesToBuild[StickyLevel.second]!),
+          child: RepaintBoundary(child: widget.widgetBuilder(context, indexesToBuild[StickyLevel.second]!)),
         );
       } else {
         _stickyHeader2 = null;
@@ -120,7 +120,7 @@ class _StickyWidgetState extends State<StickyWidget> with SingleTickerProviderSt
     final indexToBuild = widget.controller.footerIndex;
     if (!widget.controller.isRecalculating) {
       if (indexToBuild != -1) {
-        _stickyFooter = widget.widgetBuilder(context, indexToBuild);
+        _stickyFooter = RepaintBoundary(child: widget.widgetBuilder(context, indexToBuild));
       } else {
         _stickyFooter = null;
       }
