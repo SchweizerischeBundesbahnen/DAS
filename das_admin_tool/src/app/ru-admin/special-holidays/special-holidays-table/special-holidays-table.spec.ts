@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SpecialHoliday } from '~ru-admin/ru-admin.api';
 import { CompanyApi } from '~shared/services/company.api';
+import { provideAuthServiceMock } from '~src/testing/utils';
 import { SpecialHolidayService } from '../special-holiday.service';
 import { SpecialHolidaysTable } from './special-holidays-table';
 
@@ -46,6 +47,7 @@ describe('SpecialHolidaysTable', () => {
     await TestBed.configureTestingModule({
       imports: [SpecialHolidaysTable],
       providers: [
+        provideAuthServiceMock(),
         SpecialHolidaysTable,
         { provide: SpecialHolidayService, useValue: mockHolidayService },
         { provide: CompanyApi, useValue: mockCompanyApi },

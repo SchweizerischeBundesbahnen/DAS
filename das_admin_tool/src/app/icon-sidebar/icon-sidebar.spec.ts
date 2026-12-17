@@ -7,7 +7,7 @@ import { IconSidebar } from './icon-sidebar';
 const mockAuthService: Partial<AuthService> = {
   isAuthenticated: signal(true),
   isAdmin: signal(true),
-  isRuAdmin: signal(true),
+  canReadRu: signal(true),
 };
 
 describe('IconSidebar', () => {

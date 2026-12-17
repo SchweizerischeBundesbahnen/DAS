@@ -81,9 +81,9 @@
       </td>
     </ng-container>
 
-    <tr *sbbHeaderRowDef="columns" sbb-header-row></tr>
-    <tr *sbbRowDef="let row; columns: columns" sbb-row></tr>
+    <tr *sbbHeaderRowDef="columns()" sbb-header-row></tr>
+    <tr *sbbRowDef="let row; columns: columns()" sbb-row></tr>
   </table>
 </sbb-table-wrapper>
 
-<app-table-bottom-bar [showDelete]="false" (addClicked)="add()" />
+<app-table-bottom-bar [showAdd]="canWrite()" [showDelete]="false" (addClicked)="add()" />

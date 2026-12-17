@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideAuthServiceMock } from '~src/testing/utils';
 import { RuFeatureToggleService } from './ru-feature-toggle.service';
 import { RuFeatureToggles } from './ru-feature-toggles';
 
@@ -13,7 +14,10 @@ describe('RuFeatureToggles', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [RuFeatureToggles],
-      providers: [{ provide: RuFeatureToggleService, useValue: ruFeatureToggleServiceMock }],
+      providers: [
+        provideAuthServiceMock(),
+        { provide: RuFeatureToggleService, useValue: ruFeatureToggleServiceMock },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RuFeatureToggles);

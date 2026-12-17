@@ -19,6 +19,7 @@ on:
       - '.github/workflows/backend_ci.yml'
       - '.github/actions/maven-run/**'
       - '.github/actions/push-image/**'
+      - 'scripts/**'
     branches: [ "main", "renovate/**" ]
   pull_request:
     paths:
@@ -26,6 +27,7 @@ on:
       - '.github/workflows/backend_ci.yml'
       - '.github/actions/maven-run/**'
       - '.github/actions/push-image/**'
+      - 'scripts/**'
     branches: [ "main" ]
 
 permissions:

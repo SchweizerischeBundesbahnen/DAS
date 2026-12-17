@@ -4,6 +4,7 @@ import { LocationApi } from '~ru-admin/location.api';
 import { RuIndication, RuIndicationApiResponse } from '~ru-admin/ru-admin.api';
 import { CompanyApi } from '~shared/services/company.api';
 import { LanguageService } from '~shared/services/language.service';
+import { provideAuthServiceMock } from '~src/testing/utils';
 import { displayPeriod } from '../ru-indication-dialog/periods-input/periods-input';
 import { RuIndicationService } from '../ru-indication.service';
 import { RuIndicationFilter, RuIndicationsTable } from './ru-indications-table';
@@ -54,6 +55,7 @@ const mockLocationApi: Partial<LocationApi> = {
 function createComponent(): RuIndicationsTable {
   TestBed.configureTestingModule({
     providers: [
+      provideAuthServiceMock(),
       RuIndicationsTable,
       { provide: RuIndicationService, useValue: mockRuIndicationService },
       { provide: LanguageService, useValue: mockLanguageService },

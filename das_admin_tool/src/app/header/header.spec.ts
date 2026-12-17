@@ -66,7 +66,7 @@ describe('Header', () => {
     element.querySelector<HTMLElement>('#user-menu-trigger')!.click();
 
     expect(element.querySelector('.email')!.textContent).toContain('user@example.com');
-    expect(element.querySelector('.role')!.textContent).toContain('EVU Admin');
+    expect(element.querySelector('.role')!.textContent).toContain('EVU Bereich');
   });
 
   it('should logout', () => {
