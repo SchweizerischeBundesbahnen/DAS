@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -245,6 +246,164 @@ void main() {
     // THEN
     expect(logDir.listSync().length, equals(1));
     expect(_currentCacheFile(logDir).existsSync(), false);
+  });
+
+  group('cached state', () {
+    test('writeLog_whenCurrentFileExistsFromPreviousSession_shouldAppendWithComma', () async {
+      // GIVEN
+      logDir.createSync(recursive: true);
+      _currentCacheFile(logDir).writeAsStringSync(simpleLogFile.toJsonString());
+
+      // WHEN
+      await testee.writeLog(simpleLogFile);
+
+      // THEN
+      final content = _currentCacheFile(logDir).readAsStringSync();
+      expect(content, equals('${simpleLogFile.toJsonString()},${simpleLogFile.toJsonString()}'));
+    });
+
+    test('writeLog_whenCurrentFileFromPreviousSessionNearlyFull_shouldRollover', () async {
+      // GIVEN
+      logDir.createSync(recursive: true);
+      _currentCacheFile(logDir).writeAsStringSync(twentyKiloBytesLog.toJsonString());
+
+      // WHEN
+      await testee.writeLog(twentyKiloBytesLog);
+
+      // THEN
+      final completedFiles = await testee.completedLogFiles;
+      expect(completedFiles.length, 1);
+      expect(completedFiles.first.readAsStringSync(), twentyKiloBytesLog.toJsonString());
+      expect(_currentCacheFile(logDir).readAsStringSync(), twentyKiloBytesLog.toJsonString());
+    });
+
+    test('writeLog_whenSessionRestartedAfterWrites_shouldContinueSizeTrackingFromDisk', () async {
+      // GIVEN
+      await testee.writeLog(twentyKiloBytesLog);
+      final restartedTestee = LogFileServiceImpl();
+
+      // WHEN
+      await restartedTestee.writeLog(twentyKiloBytesLog);
+
+      // THEN
+      expect(await restartedTestee.hasCompletedLogFiles, true);
+      expect((await restartedTestee.completedLogFiles).length, 1);
+    });
+
+    test('hasCompletedLogFiles_whenCompletedFileExistsFromPreviousSession_shouldBeTrue', () async {
+      // GIVEN
+      logDir.createSync(recursive: true);
+      File(p.join(logDir.path, 'das-log-1.json')).writeAsStringSync(simpleLogFile.toJsonString());
+
+      // WHEN + expect
+      expect(await testee.hasCompletedLogFiles, true);
+    });
+
+    test('hasCompletedLogFiles_whenCompletedFileAddedAfterNegativeCheck_shouldBeTrue', () async {
+      // GIVEN
+      await testee.writeLog(simpleLogFile);
+      expect(await testee.hasCompletedLogFiles, false);
+
+      // WHEN
+      await testee.completeCurrentFile();
+
+      // THEN
+      expect(await testee.hasCompletedLogFiles, true);
+    });
+
+    test('hasCompletedLogFiles_whenLastCompletedFileDeleted_shouldBeFalse', () async {
+      // GIVEN
+      await testee.writeLog(simpleLogFile);
+      await testee.completeCurrentFile();
+      expect(await testee.hasCompletedLogFiles, true);
+      final file = (await testee.completedLogFiles).single;
+
+      // WHEN
+      await testee.deleteLogFile(file);
+
+      // THEN
+      expect(await testee.hasCompletedLogFiles, false);
+    });
+
+    test('hasCompletedLogFiles_whenOneOfTwoCompletedFilesDeleted_shouldBeTrue', () async {
+      // GIVEN
+      logDir.createSync(recursive: true);
+      File(p.join(logDir.path, 'das-log-1.json')).writeAsStringSync(simpleLogFile.toJsonString());
+      File(p.join(logDir.path, 'das-log-2.json')).writeAsStringSync(simpleLogFile.toJsonString());
+      final files = await testee.completedLogFiles;
+
+      // WHEN
+      await testee.deleteLogFile(files.first);
+
+      // THEN
+      expect(await testee.hasCompletedLogFiles, true);
+    });
+
+    test('writeLog_whenCalledAfterCompleteCurrentFile_shouldWriteWithoutComma', () async {
+      // GIVEN
+      await testee.writeLog(simpleLogFile);
+      await testee.completeCurrentFile();
+
+      // WHEN
+      await testee.writeLog(simpleLogFile);
+
+      // THEN
+      expect(_currentCacheFile(logDir).readAsStringSync(), equals(simpleLogFile.toJsonString()));
+    });
+
+    test('writeLog_whenCalledAfterCompleteCurrentFile_shouldResetSizeTracking', () async {
+      // GIVEN
+      await testee.writeLog(twentyKiloBytesLog);
+      await testee.completeCurrentFile();
+
+      // WHEN
+      await testee.writeLog(twentyKiloBytesLog);
+
+      // THEN
+      expect((await testee.completedLogFiles).length, 1);
+      expect(_currentCacheFile(logDir).readAsStringSync(), equals(twentyKiloBytesLog.toJsonString()));
+    });
+
+    test('writeLog_whenLogContainsMultiByteCharacters_shouldTrackSizeInBytes', () async {
+      // GIVEN
+      // 'ä' is 2 bytes in UTF-8: two of these logs exceed max file size in bytes, but not in characters
+      final multiByteLog = SplunkLogEntryDto(
+        time: 0,
+        event: 'ä' * 10210,
+        level: LogLevel.info.name,
+        fields: {},
+      );
+
+      // WHEN
+      await testee.writeLog(multiByteLog);
+      await testee.writeLog(multiByteLog);
+
+      // THEN
+      expect((await testee.completedLogFiles).length, 1);
+      expect(_currentCacheFile(logDir).lengthSync(), equals(utf8.encode(multiByteLog.toJsonString()).length));
+    });
+
+    test('writeLog_whenManyLogsWritten_shouldRolloverExactlyAtMaxFileSize', () async {
+      // GIVEN
+      const maxFileSize = 40 * 1024;
+      final entrySize = utf8.encode(simpleLogFile.toJsonString()).length;
+      final entriesPerFile = maxFileSize ~/ (entrySize + 1);
+
+      // WHEN
+      for (var i = 0; i < entriesPerFile + 1; i++) {
+        await testee.writeLog(simpleLogFile);
+      }
+
+      // THEN
+      final completedFile = (await testee.completedLogFiles).single;
+      final completedSize = completedFile.lengthSync();
+      expect(completedSize, lessThan(maxFileSize));
+      expect(completedSize + entrySize + 1, greaterThanOrEqualTo(maxFileSize));
+      expect(jsonDecode('[${completedFile.readAsStringSync()}]'), hasLength(entriesPerFile));
+
+      final currentFile = _currentCacheFile(logDir);
+      expect(currentFile.readAsStringSync(), equals(simpleLogFile.toJsonString()));
+    });
   });
 }
 
