@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sfera/component.dart';
 
 void main() {
-  test('test animation data calculates offsets correctly when moving forward', () {
+  test('fromJourneyPoints_whenMovingForward_thenOffsetsAreCalculated', () {
     // GIVEN
     final journey = Journey(
       metadata: Metadata(),
@@ -21,38 +21,10 @@ void main() {
     final journeyPosition = ChevronPositionModel(currentPosition: journeyPoints[2], lastPosition: journeyPoints[0]);
 
     // WHEN
-    final animationData1 = ChevronAnimationData.from(
-      journeyPoints: journeyPoints,
-      chevronPositionModel: journeyPosition,
-      metadata: journey.metadata,
-      rowData: journeyPoints[0],
-      currentBrakeSeries: null,
-      expandedGroups: [],
-    );
-    final animationData2 = ChevronAnimationData.from(
-      journeyPoints: journeyPoints,
-      chevronPositionModel: journeyPosition,
-      metadata: journey.metadata,
-      rowData: journeyPoints[1],
-      currentBrakeSeries: null,
-      expandedGroups: [],
-    );
-    final animationData3 = ChevronAnimationData.from(
-      journeyPoints: journeyPoints,
-      chevronPositionModel: journeyPosition,
-      metadata: journey.metadata,
-      rowData: journeyPoints[2],
-      currentBrakeSeries: null,
-      expandedGroups: [],
-    );
-    final animationData4 = ChevronAnimationData.from(
-      journeyPoints: journeyPoints,
-      chevronPositionModel: journeyPosition,
-      metadata: journey.metadata,
-      rowData: journeyPoints[3],
-      currentBrakeSeries: null,
-      expandedGroups: [],
-    );
+    final animationData1 = _animationData(journeyPoints, journeyPosition, [])[journeyPoints[0]];
+    final animationData2 = _animationData(journeyPoints, journeyPosition, [])[journeyPoints[1]];
+    final animationData3 = _animationData(journeyPoints, journeyPosition, [])[journeyPoints[2]];
+    final animationData4 = _animationData(journeyPoints, journeyPosition, [])[journeyPoints[3]];
 
     // THEN
     expect(animationData1, isNotNull);
@@ -67,7 +39,7 @@ void main() {
     expect(animationData4, isNull);
   });
 
-  test('test animation data calculates offsets correctly when moving backwards', () {
+  test('fromJourneyPoints_whenMovingBackwards_thenOffsetsAreCalculated', () {
     // GIVEN
     final journey = Journey(
       metadata: Metadata(),
@@ -84,38 +56,10 @@ void main() {
     final journeyPosition = ChevronPositionModel(currentPosition: journeyPoints[0], lastPosition: journeyPoints[2]);
 
     // WHEN
-    final animationData1 = ChevronAnimationData.from(
-      journeyPoints: journeyPoints,
-      chevronPositionModel: journeyPosition,
-      metadata: journey.metadata,
-      rowData: journeyPoints[0],
-      currentBrakeSeries: null,
-      expandedGroups: [],
-    );
-    final animationData2 = ChevronAnimationData.from(
-      journeyPoints: journeyPoints,
-      chevronPositionModel: journeyPosition,
-      metadata: journey.metadata,
-      rowData: journeyPoints[1],
-      currentBrakeSeries: null,
-      expandedGroups: [],
-    );
-    final animationData3 = ChevronAnimationData.from(
-      journeyPoints: journeyPoints,
-      chevronPositionModel: journeyPosition,
-      metadata: journey.metadata,
-      rowData: journeyPoints[2],
-      currentBrakeSeries: null,
-      expandedGroups: [],
-    );
-    final animationData4 = ChevronAnimationData.from(
-      journeyPoints: journeyPoints,
-      chevronPositionModel: journeyPosition,
-      metadata: journey.metadata,
-      rowData: journeyPoints[3],
-      currentBrakeSeries: null,
-      expandedGroups: [],
-    );
+    final animationData1 = _animationData(journeyPoints, journeyPosition, [])[journeyPoints[0]];
+    final animationData2 = _animationData(journeyPoints, journeyPosition, [])[journeyPoints[1]];
+    final animationData3 = _animationData(journeyPoints, journeyPosition, [])[journeyPoints[2]];
+    final animationData4 = _animationData(journeyPoints, journeyPosition, [])[journeyPoints[3]];
 
     // THEN
     expect(animationData1, isNotNull);
@@ -130,7 +74,7 @@ void main() {
     expect(animationData4, isNull);
   });
 
-  test('test animation data calculates offsets correctly when target position is in a collapsed group', () {
+  test('fromJourneyPoints_whenTargetIsInCollapsedGroup_thenOffsetsAreCalculated', () {
     // GIVEN
     final journey = Journey(
       metadata: Metadata(),
@@ -155,30 +99,9 @@ void main() {
     );
 
     // WHEN
-    final animationData1 = ChevronAnimationData.from(
-      journeyPoints: journeyPoints,
-      chevronPositionModel: journeyPosition,
-      metadata: journey.metadata,
-      rowData: journeyPoints[0],
-      currentBrakeSeries: null,
-      expandedGroups: [],
-    );
-    final animationData2 = ChevronAnimationData.from(
-      journeyPoints: journeyPoints,
-      chevronPositionModel: journeyPosition,
-      metadata: journey.metadata,
-      rowData: journeyPoints[1],
-      currentBrakeSeries: null,
-      expandedGroups: [],
-    );
-    final animationData3 = ChevronAnimationData.from(
-      journeyPoints: journeyPoints,
-      chevronPositionModel: journeyPosition,
-      metadata: journey.metadata,
-      rowData: journeyPoints[2],
-      currentBrakeSeries: null,
-      expandedGroups: [],
-    );
+    final animationData1 = _animationData(journeyPoints, journeyPosition, [])[journeyPoints[0]];
+    final animationData2 = _animationData(journeyPoints, journeyPosition, [])[journeyPoints[1]];
+    final animationData3 = _animationData(journeyPoints, journeyPosition, [])[journeyPoints[2]];
 
     // THEN
     expect(animationData1, isNotNull);
@@ -192,7 +115,7 @@ void main() {
     expect(animationData3.endOffset, 0.0);
   });
 
-  test('test animation data calculates offsets correctly when target position is in a expanded group', () {
+  test('fromJourneyPoints_whenTargetIsInExpandedGroup_thenOffsetsAreCalculated', () {
     // GIVEN
     final journey = Journey(
       metadata: Metadata(),
@@ -219,46 +142,11 @@ void main() {
     );
 
     // WHEN
-    final animationData1 = ChevronAnimationData.from(
-      journeyPoints: journeyPoints,
-      chevronPositionModel: journeyPosition,
-      metadata: journey.metadata,
-      rowData: journeyPoints[0],
-      currentBrakeSeries: null,
-      expandedGroups: [300],
-    );
-    final animationData2 = ChevronAnimationData.from(
-      journeyPoints: journeyPoints,
-      chevronPositionModel: journeyPosition,
-      metadata: journey.metadata,
-      rowData: journeyPoints[1],
-      currentBrakeSeries: null,
-      expandedGroups: [300],
-    );
-    final animationData3 = ChevronAnimationData.from(
-      journeyPoints: journeyPoints,
-      chevronPositionModel: journeyPosition,
-      metadata: journey.metadata,
-      rowData: journeyPoints[2],
-      currentBrakeSeries: null,
-      expandedGroups: [300],
-    );
-    final animationData4 = ChevronAnimationData.from(
-      journeyPoints: journeyPoints,
-      chevronPositionModel: journeyPosition,
-      metadata: journey.metadata,
-      rowData: journeyPoints[3],
-      currentBrakeSeries: null,
-      expandedGroups: [300],
-    );
-    final animationData5 = ChevronAnimationData.from(
-      journeyPoints: journeyPoints,
-      chevronPositionModel: journeyPosition,
-      metadata: journey.metadata,
-      rowData: journeyPoints[4],
-      currentBrakeSeries: null,
-      expandedGroups: [300],
-    );
+    final animationData1 = _animationData(journeyPoints, journeyPosition, [300])[journeyPoints[0]];
+    final animationData2 = _animationData(journeyPoints, journeyPosition, [300])[journeyPoints[1]];
+    final animationData3 = _animationData(journeyPoints, journeyPosition, [300])[journeyPoints[2]];
+    final animationData4 = _animationData(journeyPoints, journeyPosition, [300])[journeyPoints[3]];
+    final animationData5 = _animationData(journeyPoints, journeyPosition, [300])[journeyPoints[4]];
 
     // THEN
     expect(animationData1, isNotNull);
@@ -278,7 +166,7 @@ void main() {
     expect(animationData5.endOffset, 0.0);
   });
 
-  test('test animation data is null when current position is the same as last position', () {
+  test('fromJourneyPoints_whenCurrentPositionEqualsLastPosition_thenAnimationDataIsNull', () {
     // GIVEN
     final journey = Journey(
       metadata: Metadata(),
@@ -295,38 +183,10 @@ void main() {
     final journeyPosition = ChevronPositionModel(currentPosition: journeyPoints[2], lastPosition: journeyPoints[2]);
 
     // WHEN
-    final animationData1 = ChevronAnimationData.from(
-      journeyPoints: journeyPoints,
-      chevronPositionModel: journeyPosition,
-      metadata: journey.metadata,
-      rowData: journeyPoints[0],
-      currentBrakeSeries: null,
-      expandedGroups: [],
-    );
-    final animationData2 = ChevronAnimationData.from(
-      journeyPoints: journeyPoints,
-      chevronPositionModel: journeyPosition,
-      metadata: journey.metadata,
-      rowData: journeyPoints[1],
-      currentBrakeSeries: null,
-      expandedGroups: [],
-    );
-    final animationData3 = ChevronAnimationData.from(
-      journeyPoints: journeyPoints,
-      chevronPositionModel: journeyPosition,
-      metadata: journey.metadata,
-      rowData: journeyPoints[2],
-      currentBrakeSeries: null,
-      expandedGroups: [],
-    );
-    final animationData4 = ChevronAnimationData.from(
-      journeyPoints: journeyPoints,
-      chevronPositionModel: journeyPosition,
-      metadata: journey.metadata,
-      rowData: journeyPoints[3],
-      currentBrakeSeries: null,
-      expandedGroups: [],
-    );
+    final animationData1 = _animationData(journeyPoints, journeyPosition, [])[journeyPoints[0]];
+    final animationData2 = _animationData(journeyPoints, journeyPosition, [])[journeyPoints[1]];
+    final animationData3 = _animationData(journeyPoints, journeyPosition, [])[journeyPoints[2]];
+    final animationData4 = _animationData(journeyPoints, journeyPosition, [])[journeyPoints[3]];
 
     // THEN
     expect(animationData1, isNull);
@@ -335,7 +195,7 @@ void main() {
     expect(animationData4, isNull);
   });
 
-  test('test animation data is null when last position is null', () {
+  test('fromJourneyPoints_whenLastPositionIsNull_thenAnimationDataIsNull', () {
     // GIVEN
     final journey = Journey(
       metadata: Metadata(),
@@ -352,38 +212,10 @@ void main() {
     final journeyPosition = ChevronPositionModel(currentPosition: journeyPoints[2], lastPosition: null);
 
     // WHEN
-    final animationData1 = ChevronAnimationData.from(
-      journeyPoints: journeyPoints,
-      chevronPositionModel: journeyPosition,
-      metadata: journey.metadata,
-      rowData: journeyPoints[0],
-      currentBrakeSeries: null,
-      expandedGroups: [],
-    );
-    final animationData2 = ChevronAnimationData.from(
-      journeyPoints: journeyPoints,
-      chevronPositionModel: journeyPosition,
-      metadata: journey.metadata,
-      rowData: journeyPoints[1],
-      currentBrakeSeries: null,
-      expandedGroups: [],
-    );
-    final animationData3 = ChevronAnimationData.from(
-      journeyPoints: journeyPoints,
-      chevronPositionModel: journeyPosition,
-      metadata: journey.metadata,
-      rowData: journeyPoints[2],
-      currentBrakeSeries: null,
-      expandedGroups: [],
-    );
-    final animationData4 = ChevronAnimationData.from(
-      journeyPoints: journeyPoints,
-      chevronPositionModel: journeyPosition,
-      metadata: journey.metadata,
-      rowData: journeyPoints[3],
-      currentBrakeSeries: null,
-      expandedGroups: [],
-    );
+    final animationData1 = _animationData(journeyPoints, journeyPosition, [])[journeyPoints[0]];
+    final animationData2 = _animationData(journeyPoints, journeyPosition, [])[journeyPoints[1]];
+    final animationData3 = _animationData(journeyPoints, journeyPosition, [])[journeyPoints[2]];
+    final animationData4 = _animationData(journeyPoints, journeyPosition, [])[journeyPoints[3]];
 
     // THEN
     expect(animationData1, isNull);
@@ -392,3 +224,14 @@ void main() {
     expect(animationData4, isNull);
   });
 }
+
+Map<JourneyPoint, ChevronAnimationData> _animationData(
+  List<JourneyPoint> journeyPoints,
+  ChevronPositionModel chevronPosition,
+  List<int> expandedGroups,
+) => ChevronAnimationData.fromJourneyPoints(
+  journeyPoints: journeyPoints,
+  chevronPositionModel: chevronPosition,
+  currentBrakeSeries: null,
+  expandedGroups: expandedGroups,
+);
