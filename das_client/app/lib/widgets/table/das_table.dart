@@ -11,6 +11,7 @@ import 'package:app/widgets/table/das_table_header_theme.dart';
 import 'package:app/widgets/table/das_table_theme.dart';
 import 'package:app/widgets/table/row/das_row_controller_wrapper.dart';
 import 'package:app/widgets/table/row/das_table_row.dart';
+import 'package:app/widgets/table/row/das_table_row_builder.dart';
 import 'package:app/widgets/table/row/das_table_row_decoration.dart';
 import 'package:app/widgets/table/scrollable_align.dart';
 import 'package:dotted_border/dotted_border.dart';
@@ -43,8 +44,8 @@ class DASTable extends StatefulWidget {
   }) : assert(columns.isNotEmpty),
        scrollController = scrollController ?? ScrollController();
 
-  /// List of rows to be displayed in the table.
-  final List<DASTableRow> rows;
+  /// Builders of the rows to be displayed in the table.
+  final List<DASTableRowBuilder> rows;
 
   /// List of columns defining the structure and heading of the table.
   final List<DASTableColumn> columns;
@@ -113,10 +114,10 @@ class _DASTableState extends State<DASTable> {
     for (int i = 0; i < oldWidget.rows.length && i < widget.rows.length; i++) {
       final oldRow = oldWidget.rows[i];
       if (oldRow.identifier != null && widget.rows[i].identifier != oldRow.identifier) {
-        _animatedListKey.currentState!.removeItem(i, (_, animation) {
+        _animatedListKey.currentState!.removeItem(i, (context, animation) {
           return SizeTransition(
             sizeFactor: animation,
-            child: _dataRow(i, rows: oldWidget.rows),
+            child: _dataRow(context, i, rows: oldWidget.rows),
           );
         }, duration: Duration(milliseconds: _tableInsertRemoveAnimationDurationMs));
       }
@@ -164,15 +165,15 @@ class _DASTableState extends State<DASTable> {
 
   Widget _stickyHeaderList() {
     return StickyHeader(
-      footerBuilder: (context, index) => _footer(index),
-      headerBuilder: (context, index) => ClipRect(child: _dataRow(index, isSticky: true)),
+      footerBuilder: (context, index) => _footer(context, index),
+      headerBuilder: (context, index) => ClipRect(child: _dataRow(context, index, isSticky: true)),
       scrollController: widget.scrollController,
       rows: widget.rows,
       child: _animatedList(),
     );
   }
 
-  Container _footer(int index) {
+  Container _footer(BuildContext context, int index) {
     return Container(
       decoration: BoxDecoration(
         boxShadow: [
@@ -184,7 +185,7 @@ class _DASTableState extends State<DASTable> {
         ],
       ),
       child: ClipRect(
-        child: _dataRow(index, isSticky: true),
+        child: _dataRow(context, index, isSticky: true),
       ),
     );
   }
@@ -205,7 +206,7 @@ class _DASTableState extends State<DASTable> {
               return SizeTransition(
                 key: widget.rows[index].key,
                 sizeFactor: animation,
-                child: _dataRow(index),
+                child: _dataRow(context, index),
               );
             },
           );
@@ -300,15 +301,17 @@ class _DASTableState extends State<DASTable> {
     );
   }
 
-  Widget _dataRow(int idx, {bool isSticky = false, List<DASTableRow>? rows}) {
-    final row = rows != null ? rows[idx] : widget.rows[idx];
+  /// Builds the row at [idx] lazily. Called only for rows that are actually rendered.
+  Widget _dataRow(BuildContext context, int idx, {bool isSticky = false, List<DASTableRowBuilder>? rows}) {
+    final effectiveRows = rows ?? widget.rows;
+    final row = effectiveRows[idx].build(context);
     if (row is! DASTableCellRow) {
       return KeyedSubtree(key: DASTable.rowKey, child: (row as DASTableWidgetRow).widget);
     }
     return _CellRow(
       rowIndex: idx,
       row: row,
-      rowCount: (rows ?? widget.rows).length,
+      rowCount: effectiveRows.length,
       columns: widget.columns,
       isSticky: isSticky,
     );

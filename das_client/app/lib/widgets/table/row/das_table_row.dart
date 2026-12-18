@@ -11,7 +11,6 @@ sealed class DASTableRow {
     required this.key,
     required this.rowIndex,
     this.stickyLevel = .none,
-    this.identifier,
   });
 
   final GlobalKey key;
@@ -19,8 +18,6 @@ sealed class DASTableRow {
   final double height;
 
   final StickyLevel stickyLevel;
-
-  final String? identifier;
 
   final int rowIndex;
 }
@@ -40,7 +37,6 @@ class DASTableCellRow extends DASTableRow {
     this.onStartToEndDragReached,
     this.draggableBackgroundBuilder,
     super.stickyLevel,
-    super.identifier,
     this.markAsDeleted = false,
   });
 
@@ -81,7 +77,6 @@ class DASTableWidgetRow extends DASTableRow {
     required super.key,
     required super.rowIndex,
     super.stickyLevel,
-    super.identifier,
   });
 
   final Widget widget;

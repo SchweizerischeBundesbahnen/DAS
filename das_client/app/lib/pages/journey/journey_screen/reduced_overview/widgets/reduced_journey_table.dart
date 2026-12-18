@@ -74,7 +74,7 @@ class ReducedJourneyTable extends StatelessWidget {
               context,
               model,
               columns.leftOffsetTo(columnId: ColumnDefinition.informationCell.index),
-            ).map((it) => it.build(context)).toList(),
+            ),
             hasStickyRows: false,
             addBottomSpacer: false,
           ),
