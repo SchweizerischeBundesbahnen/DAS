@@ -4,6 +4,7 @@ import 'package:app/pages/journey/journey_screen/widgets/table/config/track_equi
 import 'package:app/theme/theme_util.dart';
 import 'package:app/widgets/table/das_table_cell_style.dart';
 import 'package:app/widgets/table/das_table_theme.dart';
+import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TrackEquipmentCellBody extends StatelessWidget {
@@ -204,7 +205,7 @@ class const _ConventionalExtendedSpeedBorderPainter({required final Color color}
   }
 
   @override
-  bool shouldRepaint(_) => true;
+  bool shouldRepaint(covariant _ConventionalExtendedSpeedBorderPainter oldDelegate) => oldDelegate.color != color;
 }
 
 class _CumulativeDashedLinePainter({
@@ -263,7 +264,13 @@ class _CumulativeDashedLinePainter({
   }
 
   @override
-  bool shouldRepaint(_) => true;
+  bool shouldRepaint(covariant _CumulativeDashedLinePainter oldDelegate) =>
+      oldDelegate.cumulativeHeight != cumulativeHeight ||
+      oldDelegate.color != color ||
+      oldDelegate.dashSpace != dashSpace ||
+      oldDelegate.width != width ||
+      oldDelegate.borderWidth != borderWidth ||
+      !const ListEquality<double>().equals(oldDelegate.dashHeights, dashHeights);
 }
 
 class _SingleTrackNoBlockPainter({
@@ -310,5 +317,6 @@ class _SingleTrackNoBlockPainter({
   }
 
   @override
-  bool shouldRepaint(_) => true;
+  bool shouldRepaint(covariant _SingleTrackNoBlockPainter oldDelegate) =>
+      oldDelegate.cumulativeHeight != cumulativeHeight || oldDelegate.color != color;
 }
