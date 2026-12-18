@@ -70,10 +70,11 @@ class FootNoteAccordion extends StatelessWidget {
       return Accordion.defaultCollapsedHeight + margin;
     }
 
-    final content = _contentText(data);
-    final tp = TextPainter(text: content.textSpan, textDirection: TextDirection.ltr)
-      ..layout(maxWidth: _accordionContentWidth(leftPadding: leftPadding));
-    return Accordion.defaultExpandedHeight + tp.height + margin;
+    final textHeight = TextUtil.measureTextHeight(
+      _contentText(data).textSpan!,
+      maxWidth: _accordionContentWidth(leftPadding: leftPadding),
+    );
+    return Accordion.defaultExpandedHeight + textHeight + margin;
   }
 
   static double _accordionContentWidth({required double leftPadding}) =>

@@ -89,19 +89,10 @@ extension BaseDataX on Iterable<BaseData> {
   }
 
   Iterable<BaseData> hideIndicationsForHiddenServicePoint() {
-    final List<BaseData> resultList = toList();
-    for (final data in this) {
-      if (data is OperationalIndication || data is RuIndication) {
-        final servicePoint = resultList.firstWhereOrNull(
-          (it) => it is ServicePoint && it.order == data.order,
-        );
-        if (servicePoint == null) {
-          resultList.remove(data);
-        }
-      }
-    }
-
-    return resultList;
+    final servicePointOrders = whereType<ServicePoint>().map((it) => it.order).toSet();
+    return where(
+      (data) => (data is! OperationalIndication && data is! RuIndication) || servicePointOrders.contains(data.order),
+    ).toList();
   }
 
   Iterable<BaseData> hideAcknowledgedDeletedRows(

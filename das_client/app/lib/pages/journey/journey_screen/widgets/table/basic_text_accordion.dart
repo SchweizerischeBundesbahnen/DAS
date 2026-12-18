@@ -128,11 +128,12 @@ class BasicTextAccordion extends StatelessWidget {
       return Accordion.defaultCollapsedHeight + margin;
     }
 
-    final content = Text.rich(TextUtil.parseHtmlTextWithMarkdownLinks(data.text, _textStyle));
-    final maxLines = collapsedState == .expandedWithCollapsedContent ? 1 : null;
-    final tp = TextPainter(text: content.textSpan, textDirection: .ltr, maxLines: maxLines)
-      ..layout(maxWidth: _accordionContentWidth(leftPadding: leftPadding));
-    return Accordion.defaultExpandedHeight + tp.height + margin;
+    final textHeight = TextUtil.measureTextHeight(
+      TextUtil.parseHtmlTextWithMarkdownLinks(data.text, _textStyle),
+      maxWidth: _accordionContentWidth(leftPadding: leftPadding),
+      maxLines: collapsedState == .expandedWithCollapsedContent ? 1 : null,
+    );
+    return Accordion.defaultExpandedHeight + textHeight + margin;
   }
 
   static double _accordionContentWidth({required double leftPadding}) =>
