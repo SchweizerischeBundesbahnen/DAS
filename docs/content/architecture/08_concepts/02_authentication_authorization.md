@@ -75,12 +75,15 @@ A request without a valid token gets `401 Unauthorized`. A valid token without t
 
 ### What the clients check
 
-`DAS-Client` accepts a login only if the tenant of the user is one of the trusted tenants and the user holds the
-role `driver` or `observer`. `DAS-Admin-Tool` accepts a login only if the tenant is in its list of allowed
-tenants and the user holds `ru_reader`, `ru_admin` or `admin`.
+* `DAS-Client` accepts a login only if the tenant of the user is one of the trusted tenants and the user holds
+  the role `driver` or `observer`.
+* `DAS-Admin-Tool` accepts a login only if the tenant is in its list of allowed tenants and the user holds
+  `ru_reader` or `admin`.
 
-These checks improve the user experience. They are not the security boundary, because `DAS-Backend` checks
-every request again.
+The roles are listed in [6.2 Authorisation and Roles](../../06_runtime_view/02_authorisation_roles/).
+
+These checks improve the user experience. They are not the security boundary. `DAS-Backend` checks every
+request again, and every other system that receives a token, such as the SFERA broker, runs its own checks.
 
 ## Authorization
 
@@ -90,19 +93,17 @@ every request again.
 |------------------------------------------------------|----------------------------------------------------------------------------------|
 | Driver API (`/driver/v1/**`)                         | `driver` or `observer`                                                           |
 | Transport papers (`/driver/v1/transport-papers/**`)  | `sbb_cargo`, and the user belongs to the SBB tenant                              |
-| Read an RU area in the admin API                     | `ru_reader`, `ru_admin` or `admin`                                               |
-| Write an RU area in the admin API                    | `ru_reader` together with the writer role of the area, or `ru_admin`, or `admin` |
+| Read an RU area in the admin API                     | `ru_reader` or `admin`                                                           |
+| Write an RU area in the admin API                    | `ru_reader` together with the writer role of the area, or `admin`                |
 | App versions, companies and tenants in the admin API | `admin`                                                                          |
 | Health endpoint and OpenAPI document                 | No token                                                                         |
-
-`ru_admin` is deprecated and will be removed once all organisations use `ru_reader` and the writer roles.
 
 The role `admin` is meant for the organisation that operates DAS. `DAS-Admin-Tool` shows the admin area only to
 users of that organisation's tenant.
 
 ### Tenant and railway undertaking
 
-Roles say what a user may do. The tenant says on which data.
+Roles say what a user may do (functional authorization). The tenant says on which data (data authorization).
 
 `DAS-Backend` takes the tenant from the issuer of the token and looks up the RUs of that tenant. RU
 indications, special holidays, external links and RU features belong to an RU, and a user reads and writes them
@@ -136,8 +137,9 @@ tunnel or a dead spot. After that the user signs in again.
 
 ## Limitations
 
-* **No distinction between RUs of one tenant.** The token carries the tenant, not the RU.
-* **No central user management.** Each organisation manages logins and role assignments in its own tenant.
+* **No distinction between RUs of one tenant.** The token carries the tenant, not the RU. The only exception is
+  the role `sbb_cargo`, which separates SBB Cargo from the other RUs in the SBB tenant for transport papers.
+* **No central user management.** Each organisation manages logins and role assignments in its own tenant (identity federation).
 * **Drivers who work for several organisations** sign in with the account of the organisation they drive for
   and get the roles and RUs of that tenant.
 * **RUs without their own tenant** use accounts in the tenant of another organisation, which then assigns the
