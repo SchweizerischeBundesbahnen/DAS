@@ -698,6 +698,19 @@ class SferaModelMapper._() {
     final List<LevelCrossingGroup> result = [];
     final Set<LevelCrossing> matchedLevelCrossings = {};
 
+    // Precomputed lookups to avoid scanning journeyPoints for every balise.
+    final Map<String, List<LevelCrossing>> levelCrossingsByIdentifier = {};
+    final Map<LevelCrossing, int> levelCrossingIndices = {};
+    for (int i = 0; i < journeyPoints.length; i++) {
+      final point = journeyPoints[i];
+      if (point is! LevelCrossing) continue;
+      levelCrossingIndices.putIfAbsent(point, () => i);
+      final identifier = point.identifier;
+      if (identifier != null) {
+        levelCrossingsByIdentifier.putIfAbsent(identifier, () => []).add(point);
+      }
+    }
+
     for (int i = 0; i < journeyPoints.length; i++) {
       final currentElement = journeyPoints[i];
       if (currentElement is Balise) {
@@ -712,12 +725,9 @@ class SferaModelMapper._() {
             ),
           );
         } else {
-          final levelCrossings = journeyPoints
-              .whereType<LevelCrossing>()
-              .where(
-                (it) => it.identifier == currentElement.identifier,
-              )
-              .toList();
+          final levelCrossings = List<LevelCrossing>.of(
+            levelCrossingsByIdentifier[currentElement.identifier] ?? const [],
+          );
           final otherPoints = <JourneyPoint>[];
           matchedLevelCrossings.addAll(levelCrossings);
 
@@ -728,10 +738,11 @@ class SferaModelMapper._() {
           }
 
           if (levelCrossings.isNotEmpty) {
-            final lastLevelCrossingIndex = journeyPoints.indexOf(levelCrossings.last);
+            final lastLevelCrossingIndex = levelCrossingIndices[levelCrossings.last]!;
+            final levelCrossingSet = levelCrossings.toSet();
             for (int j = i + 1; j < lastLevelCrossingIndex; j++) {
               final nextElement = journeyPoints[j];
-              if (!levelCrossings.contains(nextElement)) {
+              if (!levelCrossingSet.contains(nextElement)) {
                 otherPoints.add(nextElement);
               }
             }

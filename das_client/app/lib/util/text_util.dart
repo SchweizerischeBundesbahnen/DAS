@@ -35,7 +35,17 @@ class TextUtil._() {
       textDirection: .ltr,
       textScaler: textScaler,
     )..layout(minWidth: 0, maxWidth: maxWidth);
-    return textPainter.didExceedMaxLines;
+    final didExceedMaxLines = textPainter.didExceedMaxLines;
+    textPainter.dispose();
+    return didExceedMaxLines;
+  }
+
+  /// Lays out [text] with a temporary [TextPainter] and returns its height. The painter is disposed afterwards.
+  static double measureTextHeight(InlineSpan text, {required double maxWidth, int? maxLines}) {
+    final textPainter = TextPainter(text: text, textDirection: .ltr, maxLines: maxLines)..layout(maxWidth: maxWidth);
+    final height = textPainter.height;
+    textPainter.dispose();
+    return height;
   }
 
   static String balanceHtmlTags(String text) {

@@ -52,15 +52,17 @@ class _RouteChevronState extends State<RouteChevron> {
       final reversed = start > end;
       final diff = (start - end).abs();
 
-      setState(() {
-        if (controller?.currentPosition == widget.chevronAnimationData?.currentPosition &&
-            controller?.lastPosition == widget.chevronAnimationData?.lastPosition) {
-          currentOffsetValue =
-              start + (reversed ? -(diff * controller!.animation!.value) : (diff * controller!.animation!.value));
-        } else {
-          currentOffsetValue = end;
-        }
-      });
+      final double newOffsetValue;
+      if (controller?.currentPosition == widget.chevronAnimationData?.currentPosition &&
+          controller?.lastPosition == widget.chevronAnimationData?.lastPosition) {
+        newOffsetValue =
+            start + (reversed ? -(diff * controller!.animation!.value) : (diff * controller!.animation!.value));
+      } else {
+        newOffsetValue = end;
+      }
+
+      if (newOffsetValue == currentOffsetValue) return;
+      setState(() => currentOffsetValue = newOffsetValue);
     }
   }
 
@@ -71,14 +73,19 @@ class _RouteChevronState extends State<RouteChevron> {
       alignment: .center,
       children: [
         Positioned(
-          top: widget.chevronPosition + currentOffsetValue,
-          child: CustomPaint(
-            key: RouteChevron.chevronKey,
-            size: Size(widget.chevronWidth, RouteChevron.chevronHeight),
-            painter: _ChevronPainter(
-              color:
-                  DASTableCellStyle.of(context)?.foregroundColor ??
-                  ThemeUtil.getColor(context, SBBColors.black, SBBColors.white),
+          top: widget.chevronPosition,
+          child: RepaintBoundary(
+            child: Transform.translate(
+              offset: Offset(0, currentOffsetValue),
+              child: CustomPaint(
+                key: RouteChevron.chevronKey,
+                size: Size(widget.chevronWidth, RouteChevron.chevronHeight),
+                painter: _ChevronPainter(
+                  color:
+                      DASTableCellStyle.of(context)?.foregroundColor ??
+                      ThemeUtil.getColor(context, SBBColors.black, SBBColors.white),
+                ),
+              ),
             ),
           ),
         ),
