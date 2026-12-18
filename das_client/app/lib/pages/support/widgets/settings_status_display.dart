@@ -15,7 +15,7 @@ class SettingsStatusDisplay extends StatelessWidget {
     final userPropertiesRepository = DI.get<UserPropertiesRepository>();
 
     return StreamBuilder(
-      stream: userPropertiesRepository.model,
+      stream: userPropertiesRepository.propertyUpdate,
       builder: (context, snapshot) {
         final isRequestSuccessful = userPropertiesRepository.lastSettingsRequestSuccessful;
         final lastSuccessTimestamp = userPropertiesRepository.lastSuccessfulSettingsTimestamp;

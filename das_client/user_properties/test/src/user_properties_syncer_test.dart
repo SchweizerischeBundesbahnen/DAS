@@ -8,6 +8,7 @@ import 'package:user_properties/src/api/dto/user_property_dto.dart';
 import 'package:user_properties/src/api/dto/user_property_value_dto.dart';
 import 'package:user_properties/src/api/endpoint/user_properties.dart';
 import 'package:user_properties/src/api/user_properties_api_service.dart';
+import 'package:user_properties/src/repository/local_key_value_store.dart';
 import 'package:user_properties/src/repository/user_properties_syncer.dart';
 
 import 'user_properties_syncer_test.mocks.dart';
@@ -24,8 +25,8 @@ void main() {
   late MockUserPropertiesRequest mockListRequest;
   late UserPropertiesSyncer testee;
 
-  final stationSignals = LocalKeyValueStoreKeys.showStationSignals.name;
-  final decisiveGradient = LocalKeyValueStoreKeys.showDecisiveGradient.name;
+  final stationSignals = UserPropertyKeys.showStationSignals.name;
+  final decisiveGradient = UserPropertyKeys.showDecisiveGradient.name;
 
   UserPropertyModel model(String key, int ms, {Object? value = true}) => UserPropertyModel(
     key: key,
@@ -60,7 +61,7 @@ void main() {
 
   MockSaveUserPropertyRequest givenSaveRequest(String key, {bool succeeds = true}) {
     final request = MockSaveUserPropertyRequest();
-    when(mockApiService.saveUserProperty(key, any)).thenReturn(request);
+    when(mockApiService.save(key, any)).thenReturn(request);
     when(request.call()).thenAnswer(
       (_) async => succeeds
           ? UserPropertiesResponse(
@@ -77,7 +78,7 @@ void main() {
     mockLocalStore = MockLocalKeyValueStore();
     mockListRequest = MockUserPropertiesRequest();
 
-    when(mockApiService.userProperties()).thenReturn(mockListRequest);
+    when(mockApiService.getAll()).thenReturn(mockListRequest);
     when(mockLocalStore.ready).thenAnswer((_) async {});
     when(mockLocalStore.put(any)).thenAnswer((_) async {});
     when(mockLocalStore.setLastUserPropertiesSyncTimestamp(any)).thenAnswer((_) async {});
@@ -100,7 +101,7 @@ void main() {
     final pulled = verify(mockLocalStore.put(captureAny)).captured.single as UserPropertyModel;
     expect(pulled.key, stationSignals);
     expect(pulled.value, false);
-    verifyNever(mockApiService.saveUserProperty(any, any));
+    verifyNever(mockApiService.save(any, any));
   });
 
   test('sync_whenBackendTimestampIsNewer_thenPullsDecodedRemoteValue', () async {
@@ -119,7 +120,7 @@ void main() {
     final pulled = verify(mockLocalStore.put(captureAny)).captured.single as UserPropertyModel;
     expect(pulled.value, false);
     expect(pulled.lastUpdated, DateTime.fromMillisecondsSinceEpoch(200, isUtc: true));
-    verifyNever(mockApiService.saveUserProperty(any, any));
+    verifyNever(mockApiService.save(any, any));
   });
 
   test('sync_whenRemoteTimestampIsMissing_thenDoesNotOverwriteRemote', () async {
@@ -131,7 +132,7 @@ void main() {
 
     // WHEN / THEN
     await expectLater(testee.sync(), throwsFormatException);
-    verifyNever(mockApiService.saveUserProperty(any, any));
+    verifyNever(mockApiService.save(any, any));
     verifyNever(mockLocalStore.put(any));
     verifyNever(mockLocalStore.setLastUserPropertiesSyncTimestamp(any));
   });
@@ -146,7 +147,7 @@ void main() {
     await testee.sync();
 
     // THEN
-    verify(mockApiService.saveUserProperty(stationSignals, argThat(pushedValue(false, 300)))).called(1);
+    verify(mockApiService.save(stationSignals, argThat(pushedValue(false, 300)))).called(1);
     verifyNever(mockLocalStore.put(any));
   });
 
@@ -161,7 +162,7 @@ void main() {
 
     // THEN
     verifyNever(mockLocalStore.put(any));
-    verifyNever(mockApiService.saveUserProperty(any, any));
+    verifyNever(mockApiService.save(any, any));
     verify(mockLocalStore.setLastUserPropertiesSyncTimestamp(now)).called(1);
   });
 
@@ -169,7 +170,7 @@ void main() {
     // GIVEN
     givenRemote([
       dto('someFutureProperty', 100),
-      dto(LocalKeyValueStoreKeys.lastSettingsRequestSuccessful.name, 100),
+      dto(UserPropertyKeys.lastSettingsRequestSuccessful.name, 100),
     ]);
 
     // WHEN

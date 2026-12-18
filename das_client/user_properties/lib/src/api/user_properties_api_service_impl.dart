@@ -9,14 +9,14 @@ class UserPropertiesApiServiceImpl({
   required final String appVersion,
 }) implements UserPropertiesApiService {
   @override
-  UserPropertiesRequest userProperties() => UserPropertiesRequest(
+  UserPropertiesRequest getAll() => UserPropertiesRequest(
     httpClient: httpClient,
     baseUrl: baseUrl,
     headers: {UserPropertiesRequest.appVersionHeader: appVersion},
   );
 
   @override
-  UserPropertyRequest userProperty(String key) => UserPropertyRequest(
+  UserPropertyRequest getByKey(String key) => UserPropertyRequest(
     httpClient: httpClient,
     baseUrl: baseUrl,
     key: key,
@@ -24,7 +24,7 @@ class UserPropertiesApiServiceImpl({
   );
 
   @override
-  SaveUserPropertyRequest saveUserProperty(String key, UserPropertyValueDto value) => SaveUserPropertyRequest(
+  SaveUserPropertyRequest save(String key, UserPropertyValueDto value) => SaveUserPropertyRequest(
     httpClient: httpClient,
     baseUrl: baseUrl,
     key: key,

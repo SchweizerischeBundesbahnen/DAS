@@ -16,7 +16,7 @@ class UserSettingsViewModel({
 
   final _rxModel = BehaviorSubject<UserSettingsModel>.seeded(const UserSettingsModel());
 
-  StreamSubscription<LocalKeyValueStoreKeys?>? _userSettingsSubscription;
+  StreamSubscription<UserPropertyKeys?>? _userSettingsSubscription;
 
   Stream<UserSettingsModel> get model => _rxModel.stream.distinct();
 
@@ -24,24 +24,24 @@ class UserSettingsViewModel({
 
   Future<void> updateCompanies(List<Company> companies) async {
     final companyCodes = companies.map((it) => it.code).toList();
-    await _userPropertiesRepository.saveUserProperty(LocalKeyValueStoreKeys.companyCodes, companyCodes);
+    await _userPropertiesRepository.saveUserProperty(UserPropertyKeys.companyCodes, companyCodes);
     _externalLinksRepository.reloadExternalLinksByCompanies(companyCodes);
   }
 
   Future<void> updateTourSystem(TourSystem? tourSystem) =>
-      _userPropertiesRepository.saveUserProperty(LocalKeyValueStoreKeys.tourSystem, tourSystem?.name);
+      _userPropertiesRepository.saveUserProperty(UserPropertyKeys.tourSystem, tourSystem?.name);
 
   Future<void> updateShowDecisiveGradient(bool value) =>
-      _userPropertiesRepository.saveUserProperty(LocalKeyValueStoreKeys.showDecisiveGradient, value);
+      _userPropertiesRepository.saveUserProperty(UserPropertyKeys.showDecisiveGradient, value);
 
   Future<void> updateShowStationSignals(bool value) =>
-      _userPropertiesRepository.saveUserProperty(LocalKeyValueStoreKeys.showStationSignals, value);
+      _userPropertiesRepository.saveUserProperty(UserPropertyKeys.showStationSignals, value);
 
   Future<void> updateShowEctsConventionalSpeedSignals(bool value) =>
-      _userPropertiesRepository.saveUserProperty(LocalKeyValueStoreKeys.showEctsConventionalSpeedSignals, value);
+      _userPropertiesRepository.saveUserProperty(UserPropertyKeys.showEctsConventionalSpeedSignals, value);
 
   Future<void> updateShowEctsExtendedSpeedSignals(bool value) =>
-      _userPropertiesRepository.saveUserProperty(LocalKeyValueStoreKeys.showEctsExtendedSpeedSignals, value);
+      _userPropertiesRepository.saveUserProperty(UserPropertyKeys.showEctsExtendedSpeedSignals, value);
 
   void dispose() {
     _userSettingsSubscription?.cancel();
@@ -49,7 +49,7 @@ class UserSettingsViewModel({
   }
 
   void _init() {
-    _userSettingsSubscription = _userPropertiesRepository.model.listen((_) => _emitModel());
+    _userSettingsSubscription = _userPropertiesRepository.propertyUpdate.listen((_) => _emitModel());
   }
 
   void _emitModel() {

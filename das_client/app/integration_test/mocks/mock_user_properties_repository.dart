@@ -3,18 +3,18 @@ import 'package:rxdart/rxdart.dart';
 import 'package:user_properties/component.dart';
 
 class MockUserPropertiesRepository implements UserPropertiesRepository {
-  final Map<LocalKeyValueStoreKeys, Object> _properties = {};
+  final Map<UserPropertyKeys, Object> _properties = {};
 
-  final _rxModel = BehaviorSubject<LocalKeyValueStoreKeys?>.seeded(null);
+  final _rxModel = BehaviorSubject<UserPropertyKeys?>.seeded(null);
 
   @override
-  Stream<LocalKeyValueStoreKeys?> get model => _rxModel.stream;
+  Stream<UserPropertyKeys?> get propertyUpdate => _rxModel.stream;
 
   @override
   Future<void> syncUserProperties() async {}
 
   @override
-  Future<void> saveUserProperty(LocalKeyValueStoreKeys key, Object? value) async {
+  Future<void> saveUserProperty(UserPropertyKeys key, Object? value) async {
     if (value == null) {
       _properties.remove(key);
     } else {
@@ -29,7 +29,7 @@ class MockUserPropertiesRepository implements UserPropertiesRepository {
     _rxModel.add(null);
   }
 
-  T _get<T>(LocalKeyValueStoreKeys key, T defaultValue) => (_properties[key] as T?) ?? defaultValue;
+  T _get<T>(UserPropertyKeys key, T defaultValue) => (_properties[key] as T?) ?? defaultValue;
 
   @override
   bool get showDecisiveGradient => _get(.showDecisiveGradient, true);

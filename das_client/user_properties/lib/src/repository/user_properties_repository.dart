@@ -1,10 +1,10 @@
 import 'package:core_data/component.dart';
-import 'package:user_properties/component.dart';
+import 'package:user_properties/src/api/model/user_property_keys.dart';
 
 abstract interface class UserPropertiesRepository {
   Future<void> syncUserProperties();
 
-  Future<void> saveUserProperty(LocalKeyValueStoreKeys key, Object? value);
+  Future<void> saveUserProperty(UserPropertyKeys key, Object? value);
 
   Future<void> clearLocalUserProperties();
 
@@ -28,7 +28,7 @@ abstract interface class UserPropertiesRepository {
 
   DateTime? get lastUserPropertiesSyncTimestamp;
 
-  Stream<LocalKeyValueStoreKeys?> get model;
+  Stream<UserPropertyKeys?> get propertyUpdate;
 
   Future<void> dispose();
 }

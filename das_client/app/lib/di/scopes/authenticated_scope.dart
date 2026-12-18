@@ -106,11 +106,7 @@ extension AuthenticatedScopeExtension on GetIt {
         userIdProvider: _PropsUserIdProvider(authenticator: DI.get()),
       ),
       dispose: (repo) async {
-        try {
-          await repo.clearLocalUserProperties();
-        } finally {
-          await repo.dispose();
-        }
+        await repo.dispose();
       },
     );
   }

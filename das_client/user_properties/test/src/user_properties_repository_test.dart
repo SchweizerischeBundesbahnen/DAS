@@ -7,20 +7,17 @@ import 'package:mockito/mockito.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:user_properties/component.dart';
 import 'package:user_properties/src/api/user_properties_api_service.dart';
+import 'package:user_properties/src/repository/local_key_value_store.dart';
 import 'package:user_properties/src/repository/user_properties_repository_impl.dart';
 import 'package:user_properties/src/repository/user_properties_syncer.dart';
 
 import 'user_properties_repository_test.mocks.dart';
 
-class _FakeUserIdProvider implements UserIdProviderProperties {
-  @override
-  Future<String> call() async => 'u12345';
-}
-
 @GenerateNiceMocks([
   MockSpec<UserPropertiesApiService>(),
   MockSpec<UserPropertiesSyncer>(),
   MockSpec<LocalKeyValueStore>(),
+  MockSpec<UserIdProviderProperties>(),
 ])
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -34,7 +31,7 @@ void main() {
     when(syncer.sync()).thenAnswer((_) async {});
     repository = UserPropertiesRepositoryImpl(
       apiService: MockUserPropertiesApiService(),
-      userIdProvider: _FakeUserIdProvider(),
+      userIdProvider: MockUserIdProviderProperties(),
       syncer: syncer,
     );
     await Future<void>.delayed(Duration.zero);
@@ -45,7 +42,7 @@ void main() {
 
   test('saveUserProperty_whenKeyIsSynced_thenSavesLocallyAndTriggersSync', () async {
     // WHEN
-    await repository.saveUserProperty(LocalKeyValueStoreKeys.showStationSignals, false);
+    await repository.saveUserProperty(UserPropertyKeys.showStationSignals, false);
     await Future<void>.delayed(Duration.zero);
 
     // THEN
@@ -55,7 +52,7 @@ void main() {
 
   test('saveUserProperty_whenKeyIsLocalOnly_thenSavesLocallyWithoutTriggeringSync', () async {
     // WHEN
-    await repository.saveUserProperty(LocalKeyValueStoreKeys.lastSettingsRequestSuccessful, true);
+    await repository.saveUserProperty(UserPropertyKeys.lastSettingsRequestSuccessful, true);
     await Future<void>.delayed(Duration.zero);
 
     // THEN
@@ -103,15 +100,22 @@ void main() {
     fakeAsync((async) {
       // GIVEN
       var calls = 0;
-      when(syncer.sync()).thenAnswer((_) {
+      final failingSyncer = MockUserPropertiesSyncer();
+      when(failingSyncer.sync()).thenAnswer((_) {
         calls++;
         return Future<void>.error(Exception('boom'));
       });
-      repository.syncUserProperties().catchError((_) {});
+      final testee = UserPropertiesRepositoryImpl(
+        apiService: MockUserPropertiesApiService(),
+        userIdProvider: MockUserIdProviderProperties(),
+        localStore: MockLocalKeyValueStore(),
+        syncer: failingSyncer,
+      );
       async.flushMicrotasks();
 
       // WHEN
-      repository.dispose();
+      unawaited(testee.dispose());
+      async.flushMicrotasks();
       async.elapse(const Duration(minutes: 10));
       async.flushMicrotasks();
 
@@ -122,19 +126,19 @@ void main() {
 
   test('clearLocalUserProperties_whenSyncIsRunning_thenWaitsBeforeClearing', () async {
     // GIVEN
-    final store = LocalKeyValueStore(userIdProvider: _FakeUserIdProvider());
+    final store = LocalKeyValueStore(userIdProvider: MockUserIdProviderProperties());
     await repository.dispose();
     final syncStarted = Completer<void>();
     final finishSync = Completer<void>();
     when(syncer.sync()).thenAnswer((_) async {
       syncStarted.complete();
       await finishSync.future;
-      await store.set(LocalKeyValueStoreKeys.showStationSignals, false);
+      await store.set(UserPropertyKeys.showStationSignals, false);
       await store.setLastUserPropertiesSyncTimestamp(DateTime.utc(2026));
     });
     repository = UserPropertiesRepositoryImpl(
       apiService: MockUserPropertiesApiService(),
-      userIdProvider: _FakeUserIdProvider(),
+      userIdProvider: MockUserIdProviderProperties(),
       localStore: store,
       syncer: syncer,
     );
@@ -147,7 +151,7 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(cleared, false);
     await expectLater(repository.syncUserProperties(), throwsStateError);
-    await expectLater(repository.saveUserProperty(LocalKeyValueStoreKeys.tourSystem, 'tip'), throwsStateError);
+    await expectLater(repository.saveUserProperty(UserPropertyKeys.tourSystem, 'tip'), throwsStateError);
     finishSync.complete();
     await sync;
     await clear;
@@ -171,12 +175,12 @@ void main() {
     await repository.dispose();
     repository = UserPropertiesRepositoryImpl(
       apiService: MockUserPropertiesApiService(),
-      userIdProvider: _FakeUserIdProvider(),
+      userIdProvider: MockUserIdProviderProperties(),
       localStore: store,
       syncer: syncer,
     );
     clearInteractions(syncer);
-    final save = repository.saveUserProperty(LocalKeyValueStoreKeys.showStationSignals, false);
+    final save = repository.saveUserProperty(UserPropertyKeys.showStationSignals, false);
     await saveStarted.future;
 
     // WHEN
@@ -212,7 +216,7 @@ void main() {
 
   test('tourSystem_whenStoredNameIsUnknown_thenReturnsNull', () async {
     // GIVEN
-    await repository.saveUserProperty(LocalKeyValueStoreKeys.tourSystem, 'someFutureTourSystem');
+    await repository.saveUserProperty(UserPropertyKeys.tourSystem, 'someFutureTourSystem');
 
     // THEN
     expect(repository.tourSystem, isNull);

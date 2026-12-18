@@ -1,5 +1,4 @@
 import 'package:app/i18n/i18n.dart';
-import 'package:app/model/tour_system.dart';
 import 'package:app/pages/settings/view_model/model/user_settings_model.dart';
 import 'package:app/pages/settings/view_model/user_settings_view_model.dart';
 import 'package:core_data/component.dart';
@@ -52,4 +51,14 @@ class TourSystemSetting extends StatelessWidget {
         .toList()
       ..add(SBBDropdownItem<TourSystem?>(value: null, label: context.l10n.w_user_tour_system_selection_none));
   }
+}
+
+extension _TourSystemX on TourSystem {
+  String localizedName(BuildContext context) => switch (this) {
+    .tip => context.l10n.c_tour_system_tip,
+    .caros => context.l10n.c_tour_system_caros,
+    .railOpt => context.l10n.c_tour_system_rail_opt,
+    .blsIvu => context.l10n.c_tour_system_bls_ivu,
+    .railCube => context.l10n.c_tour_system_rail_cube,
+  };
 }

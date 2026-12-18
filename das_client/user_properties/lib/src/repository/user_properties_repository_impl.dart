@@ -5,24 +5,26 @@ import 'package:core_data/component.dart';
 import 'package:logging/logging.dart';
 import 'package:user_properties/component.dart';
 import 'package:user_properties/src/api/user_properties_api_service.dart';
+import 'package:user_properties/src/repository/local_key_value_store.dart';
 import 'package:user_properties/src/repository/user_properties_syncer.dart';
 
 final _log = Logger('UserPropertiesRepositoryImpl');
 
 const _syncRetryDelay = Duration(minutes: 5);
 
-class UserPropertiesRepositoryImpl implements UserPropertiesRepository {
-  UserPropertiesRepositoryImpl({
-    required UserPropertiesApiService apiService,
-    required UserIdProviderProperties userIdProvider,
-    LocalKeyValueStore? localStore,
-    UserPropertiesSyncer? syncer,
-  }) : _localStore = localStore ?? LocalKeyValueStore(userIdProvider: userIdProvider) {
+class UserPropertiesRepositoryImpl({
+  required UserPropertiesApiService apiService,
+  required UserIdProviderProperties userIdProvider,
+  LocalKeyValueStore? localStore,
+  UserPropertiesSyncer? syncer,
+}) implements UserPropertiesRepository {
+  this {
+    _localStore = localStore ?? LocalKeyValueStore(userIdProvider: userIdProvider);
     _syncer = syncer ?? UserPropertiesSyncer(apiService, _localStore);
     _triggerSync();
   }
 
-  final LocalKeyValueStore _localStore;
+  late final LocalKeyValueStore _localStore;
   late UserPropertiesSyncer _syncer;
 
   Future<void>? _runningSync;
@@ -34,7 +36,7 @@ class UserPropertiesRepositoryImpl implements UserPropertiesRepository {
   Future<void>? _disposing;
 
   @override
-  Future<void> saveUserProperty(LocalKeyValueStoreKeys key, Object? value) async {
+  Future<void> saveUserProperty(UserPropertyKeys key, Object? value) async {
     if (_disposed) throw StateError('User properties repository is closed');
     if (value == null) return;
 
@@ -49,7 +51,7 @@ class UserPropertiesRepositoryImpl implements UserPropertiesRepository {
     }
   }
 
-  bool _isSynced(LocalKeyValueStoreKeys key) => LocalKeyValueStore.syncedKeyNames.contains(key.name);
+  bool _isSynced(UserPropertyKeys key) => LocalKeyValueStore.syncedKeyNames.contains(key.name);
 
   @override
   Future<void> clearLocalUserProperties() async {
@@ -106,7 +108,7 @@ class UserPropertiesRepositoryImpl implements UserPropertiesRepository {
       _parseDate(_localStore.get(.lastUserPropertiesSyncTimestamp, null).value);
 
   @override
-  Stream<LocalKeyValueStoreKeys?> get model => _localStore.model;
+  Stream<UserPropertyKeys?> get propertyUpdate => _localStore.changedKey;
 
   Future<void> _syncUntilSettled() async {
     try {
@@ -162,6 +164,7 @@ class UserPropertiesRepositoryImpl implements UserPropertiesRepository {
   Future<void> dispose() => _disposing ??= _dispose();
 
   Future<void> _dispose() async {
+    await clearLocalUserProperties();
     await _stop();
     _localStore.dispose();
   }

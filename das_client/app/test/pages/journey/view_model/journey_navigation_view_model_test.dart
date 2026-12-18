@@ -368,7 +368,7 @@ void main() {
       // THEN
       verify(
         mockUserPropertiesRepository.saveUserProperty(
-          LocalKeyValueStoreKeys.lastUsedCompanyCode,
+          UserPropertyKeys.lastUsedCompanyCode,
           trainId1.trainIdentification.companyCode,
         ),
       ).called(1);

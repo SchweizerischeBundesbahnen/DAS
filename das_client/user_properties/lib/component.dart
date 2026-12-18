@@ -6,8 +6,8 @@ import 'package:user_properties/src/repository/user_properties_repository_impl.d
 
 export 'package:user_properties/src/api/model/user_property_model.dart';
 export 'package:user_properties/src/provider/user_id_provider_properties.dart';
-export 'package:user_properties/src/repository/local_key_value_store.dart';
 export 'package:user_properties/src/repository/user_properties_repository.dart';
+export 'package:user_properties/src/api/model/user_property_keys.dart';
 
 class UserPropertiesComponent._() {
   static UserPropertiesRepository createRepository({

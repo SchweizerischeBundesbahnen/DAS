@@ -2,9 +2,9 @@ import 'package:user_properties/src/api/dto/user_property_value_dto.dart';
 import 'package:user_properties/src/api/endpoint/user_properties.dart';
 
 abstract class UserPropertiesApiService {
-  UserPropertiesRequest userProperties();
+  UserPropertiesRequest getAll();
 
-  UserPropertyRequest userProperty(String key);
+  UserPropertyRequest getByKey(String key);
 
-  SaveUserPropertyRequest saveUserProperty(String key, UserPropertyValueDto value);
+  SaveUserPropertyRequest save(String key, UserPropertyValueDto value);
 }
