@@ -107,14 +107,15 @@ class JourneyPositionViewModel({
 
           _resetAdvancementOnNewSignaledPosition(journey.metadata.signaledPosition);
 
-          final updatedPosition = _calculateCurrentPosition(
-            journey.metadata.signaledPosition,
-            journey.journeyPoints,
-          );
+          final journeyPoints = journey.journeyPoints;
+          final servicePoints = journeyPoints.whereType<ServicePoint>().toList();
+          final stoppingPoints = _validStoppingPoints(servicePoints, journey.metadata);
 
-          _calculateAndSetTimedServicePoint(updatedPosition, journey, punctuality);
+          final updatedPosition = _calculateCurrentPosition(journey.metadata.signaledPosition, journeyPoints);
 
-          final calculatedLastPosition = _calculateLastPosition(journey, updatedPosition);
+          _calculateAndSetTimedServicePoint(updatedPosition, journey, journeyPoints, punctuality);
+
+          final calculatedLastPosition = _calculateLastPosition(journeyPoints, updatedPosition);
           final lastPosition = calculatedLastPosition == updatedPosition
               ? _rxModel.value.lastPosition
               : calculatedLastPosition;
@@ -122,12 +123,12 @@ class JourneyPositionViewModel({
           final model = JourneyPositionModel(
             currentPosition: updatedPosition,
             lastPosition: lastPosition,
-            previousServicePoint: _calculatePreviousServicePoint(updatedPosition, journey.journeyPoints),
-            nextServicePoint: _calculateNextServicePoint(updatedPosition, journey.journeyPoints),
-            previousStop: _calculatePreviousStop(updatedPosition, journey.journeyPoints, journey.metadata),
-            nextStop: _calculateNextStop(updatedPosition, journey.journeyPoints, journey.metadata),
+            previousServicePoint: _calculatePrevious(updatedPosition, servicePoints),
+            nextServicePoint: _calculateNext(updatedPosition, servicePoints),
+            previousStop: _calculatePrevious(updatedPosition, stoppingPoints),
+            nextStop: _calculateNext(updatedPosition, stoppingPoints),
             isManualPosition: _isManualPosition(updatedPosition),
-            isTrainInMotion: _isTrainInMotion(updatedPosition, journey.journeyPoints),
+            isTrainInMotion: _isTrainInMotion(updatedPosition, servicePoints),
           );
 
           if (!_rxModel.isClosed) _rxModel.add(model);
@@ -147,16 +148,16 @@ class JourneyPositionViewModel({
     if (_rxTimedServicePointReached.value != null) _rxTimedServicePointReached.add(null);
   }
 
-  JourneyPoint? _calculateLastPosition(Journey? journey, JourneyPoint? updatedPosition) {
+  JourneyPoint? _calculateLastPosition(List<JourneyPoint> journeyPoints, JourneyPoint? updatedPosition) {
     final previousModel = _rxModel.valueOrNull;
     final previousPosition = previousModel?.currentPosition;
-    if (journey == null || previousPosition == null) return null;
+    if (previousPosition == null) return null;
 
-    final previousJourneyPointIndex = journey.journeyPoints.indexOf(previousPosition);
+    final previousJourneyPointIndex = journeyPoints.indexOf(previousPosition);
     if (previousJourneyPointIndex != -1) {
-      return journey.journeyPoints.elementAt(previousJourneyPointIndex);
+      return journeyPoints.elementAt(previousJourneyPointIndex);
     } else {
-      return _calculatePositionByOrder(journey.journeyPoints, previousPosition.order);
+      return _calculatePositionByOrder(journeyPoints, previousPosition.order);
     }
   }
 
@@ -198,51 +199,24 @@ class JourneyPositionViewModel({
     return currentPosition;
   }
 
-  ServicePoint? _calculatePreviousServicePoint(
-    JourneyPoint? updatedPosition,
-    List<JourneyPoint> journeyPoints,
-  ) {
+  ServicePoint? _calculatePrevious(JourneyPoint? updatedPosition, List<ServicePoint> servicePoints) {
     if (updatedPosition == null) return null;
 
-    return journeyPoints.whereType<ServicePoint>().toList().reversed.firstWhereOrNull(
-      (sP) => sP.order <= updatedPosition.order,
-    );
+    return servicePoints.lastWhereOrNull((sP) => sP.order <= updatedPosition.order);
   }
 
-  ServicePoint? _calculateNextServicePoint(JourneyPoint? updatedPosition, List<JourneyPoint> journeyPoints) {
+  ServicePoint? _calculateNext(JourneyPoint? updatedPosition, List<ServicePoint> servicePoints) {
     if (updatedPosition == null) return null;
 
-    return journeyPoints.whereType<ServicePoint>().toList().firstWhereOrNull(
-      (sP) => sP.order > updatedPosition.order,
-    );
+    return servicePoints.firstWhereOrNull((sP) => sP.order > updatedPosition.order);
   }
 
-  ServicePoint? _calculatePreviousStop(
-    JourneyPoint? updatedPosition,
-    List<JourneyPoint> journeyPoints,
-    Metadata metadata,
-  ) {
-    if (updatedPosition == null) return null;
-
-    return _validStoppingPoints(
-      journeyPoints,
-      metadata,
-    ).reversed.firstWhereOrNull((sP) => sP.order <= updatedPosition.order);
-  }
-
-  ServicePoint? _calculateNextStop(JourneyPoint? updatedPosition, List<JourneyPoint> journeyPoints, Metadata metadata) {
-    if (updatedPosition == null) return null;
-
-    return _validStoppingPoints(journeyPoints, metadata).firstWhereOrNull((sP) => (sP.order > updatedPosition.order));
-  }
-
-  List<ServicePoint> _validStoppingPoints(List<JourneyPoint> journeyPoints, Metadata metadata) {
+  List<ServicePoint> _validStoppingPoints(List<ServicePoint> servicePoints, Metadata metadata) {
     final departureSwitchbackStations = metadata.switchbackStationMap.entries.where(
       (it) => it.value.isDeparture,
     );
 
-    return journeyPoints
-        .whereType<ServicePoint>()
+    return servicePoints
         .where((it) => it.isStop && !departureSwitchbackStations.any((entry) => entry.key == it))
         .toList();
   }
@@ -250,24 +224,24 @@ class JourneyPositionViewModel({
   void _calculateAndSetTimedServicePoint(
     JourneyPoint? updatedPosition,
     Journey journey,
+    List<JourneyPoint> journeyPoints,
     DelayModel punctuality,
   ) {
-    if (_timedRouteProvider.isInTimedAdvancementRoute(updatedPosition, journey.journeyPoints)) {
+    if (_timedRouteProvider.isInTimedAdvancementRoute(updatedPosition, journeyPoints)) {
       _log.info('Journey is in timed advancement route');
-      _handleTimedRoute(updatedPosition!, journey.journeyPoints);
+      _handleTimedRoute(updatedPosition!, journeyPoints);
     } else {
-      _handleSignaledRoute(updatedPosition, journey, punctuality);
+      _handleSignaledRoute(updatedPosition, journey, journeyPoints, punctuality);
     }
   }
 
   void _handleSignaledRoute(
     JourneyPoint? updatedPosition,
     Journey journey,
+    List<JourneyPoint> journeyPoints,
     DelayModel punctuality,
   ) {
     if (updatedPosition is ServicePoint) return;
-
-    final journeyPoints = journey.journeyPoints;
     if (journeyPoints.isEmpty) return;
 
     final nextPointIndex = journeyPoints.indexOf(updatedPosition ?? journeyPoints.first) + 1;
@@ -337,10 +311,8 @@ class JourneyPositionViewModel({
     }
   }
 
-  bool _isTrainInMotion(JourneyPoint? updatedPosition, List<JourneyPoint> journeyPoints) {
+  bool _isTrainInMotion(JourneyPoint? updatedPosition, List<ServicePoint> servicePoints) {
     if (updatedPosition == null) return false;
-
-    final servicePoints = journeyPoints.whereType<ServicePoint>().toList();
     if (servicePoints.isEmpty) return false;
 
     return updatedPosition.order > servicePoints.first.order && updatedPosition.order < servicePoints.last.order;
