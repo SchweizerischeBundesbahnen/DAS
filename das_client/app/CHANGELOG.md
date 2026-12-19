@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.58.0](https://github.com/SchweizerischeBundesbahnen/DAS/compare/das_client-v0.57.0...das_client-v0.58.0) (2026-12-19)
+
+
+### Features
+
+* exclude non-prod code from prod flavor ([#2636](https://github.com/SchweizerischeBundesbahnen/DAS/issues/2636)) ([#3270](https://github.com/SchweizerischeBundesbahnen/DAS/issues/3270)) ([b190b5f](https://github.com/SchweizerischeBundesbahnen/DAS/commit/b190b5f87a115b6593c11775362da8974bf71875))
+* force location permission when warnapp is enabled ([#3058](https://github.com/SchweizerischeBundesbahnen/DAS/issues/3058)) ([#3262](https://github.com/SchweizerischeBundesbahnen/DAS/issues/3262)) ([fd8fec8](https://github.com/SchweizerischeBundesbahnen/DAS/commit/fd8fec860a54960d466042fc1b459452aae0fceb))
+* make preload stoppable ([#2496](https://github.com/SchweizerischeBundesbahnen/DAS/issues/2496)) ([#3283](https://github.com/SchweizerischeBundesbahnen/DAS/issues/3283)) ([3bd77c6](https://github.com/SchweizerischeBundesbahnen/DAS/commit/3bd77c6bf7add168569fcf3c75d532983f57ee35))
+
+
+### Bug Fixes
+
+* show station properties with empty speeds ([#3224](https://github.com/SchweizerischeBundesbahnen/DAS/issues/3224)) ([#3274](https://github.com/SchweizerischeBundesbahnen/DAS/issues/3274)) ([2b7254d](https://github.com/SchweizerischeBundesbahnen/DAS/commit/2b7254d5774b81d2028b06c042c9dba2b25ba98d))
+
+
+### Performance Improvements
+
+* calculate animation and render data only once and fix chevron listener leak ([#3293](https://github.com/SchweizerischeBundesbahnen/DAS/issues/3293)) ([24488d7](https://github.com/SchweizerischeBundesbahnen/DAS/commit/24488d771a0af4edd5631255f1917d8b2505be70))
+* only notify sticky header listeners on change ([#3294](https://github.com/SchweizerischeBundesbahnen/DAS/issues/3294)) ([5abebbd](https://github.com/SchweizerischeBundesbahnen/DAS/commit/5abebbdc4d24046e379f1f0e959b0477a1b94d89))
+* reduce repaints, text layout leaks and quadratic lookups in journey table ([#3298](https://github.com/SchweizerischeBundesbahnen/DAS/issues/3298)) ([6d6cc4a](https://github.com/SchweizerischeBundesbahnen/DAS/commit/6d6cc4a103c60ac5d1036d9d9f9dbcf54b872fdf))
+
 ## [0.57.0](https://github.com/SchweizerischeBundesbahnen/DAS/compare/das_client-v0.56.1...das_client-v0.57.0) (2026-12-01)
 
 
