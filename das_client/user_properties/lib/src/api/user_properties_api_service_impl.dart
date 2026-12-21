@@ -1,4 +1,6 @@
 import 'package:user_properties/src/api/dto/user_property_value_dto.dart';
+import 'package:user_properties/src/api/endpoint/get_user_property.dart';
+import 'package:user_properties/src/api/endpoint/save_user_property.dart';
 import 'package:user_properties/src/api/endpoint/user_properties.dart';
 import 'package:http_x/component.dart';
 import 'package:user_properties/src/api/user_properties_api_service.dart';
