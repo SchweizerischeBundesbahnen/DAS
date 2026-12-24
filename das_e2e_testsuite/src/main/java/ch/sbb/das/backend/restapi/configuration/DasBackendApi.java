@@ -2,7 +2,7 @@ package ch.sbb.das.backend.restapi.configuration;
 
 import ch.sbb.das.backend.restclient.v1.ApiClient;
 import ch.sbb.das.backend.restclient.v1.api.AppVersionsApi;
-import ch.sbb.das.backend.restclient.v1.api.DepartureApi;
+import ch.sbb.das.backend.restclient.v1.api.DeparturesApi;
 import ch.sbb.das.backend.restclient.v1.api.FormationsApi;
 import ch.sbb.das.backend.restclient.v1.api.SettingsApi;
 import lombok.Getter;
@@ -15,7 +15,7 @@ public class DasBackendApi {
     // Driver-API
     private final SettingsApi settingsApi;
     private final FormationsApi formationsApi;
-    private final DepartureApi departuresApi;
+    private final DeparturesApi departuresApi;
     // TODO UserPropertiesApi, TrainIdentificationsApi, PersonalNotesApi, TransportPaperApi
 
     // Admin-API
@@ -25,7 +25,7 @@ public class DasBackendApi {
     public DasBackendApi(ApiClient apiClient) {
         settingsApi = new SettingsApi(apiClient);
         formationsApi = new FormationsApi(apiClient);
-        departuresApi = new DepartureApi(apiClient);
+        departuresApi = new DeparturesApi(apiClient);
         appVersionsApi = new AppVersionsApi(apiClient);
     }
 }
