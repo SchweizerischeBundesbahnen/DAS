@@ -38,6 +38,6 @@ jobs:
           cache: maven
       - name: Build with Maven
         env:
-          # TODO: get latest version
-          DAS_BACKEND_VERSION: 0.18.2
+          # TODO: get latest version automatically
+          DAS_BACKEND_VERSION: 0.20.0
         run: mvn -B package --file pom.xml -DskipTests
