@@ -22,6 +22,7 @@ component ru_indications
 component external_links
 component core_data
 component personal_notes
+component user_properties
 
 app --> auth
 app --> sfera
@@ -40,6 +41,7 @@ app --> ru_indications
 app --> external_links
 app --> core_data
 app --> personal_notes
+app --> user_properties
 
 settings --> http_x
 settings --> logger
@@ -78,6 +80,10 @@ external_links --> core_data
 
 personal_notes --> http_x
 personal_notes --> core_data
+
+user_properties --> http_x
+user_properties --> core_data
+user_properties --> logger
 
 component sfera_testing #FFB84D
 app --> sfera_testing

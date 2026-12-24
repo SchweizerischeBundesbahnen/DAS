@@ -89,6 +89,7 @@ The app is separated into the following components:
 | **customer_oriented_departure** | Handles communication for customer oriented departure (KoA)                            | 
 | **external_links**              | Provides external links defined by RUs                                                 | 
 | **ru_indications**              | Provides RU specific indications                                                       | 
+| **user_properties**             | Synchronizes the specified user properties with the backend                            |
 
 
 ### Non-production code splitting

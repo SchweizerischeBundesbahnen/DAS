@@ -36,6 +36,7 @@ dependencies:
   core_data: 1.0.0
   personal_notes: 1.0.0
   sfera_testing: 1.0.0
+  user_properties: 1.0.0
 
   # https://pub.dev/packages/sbb_design_system_mobile
   sbb_design_system_mobile: ^6.0.0
