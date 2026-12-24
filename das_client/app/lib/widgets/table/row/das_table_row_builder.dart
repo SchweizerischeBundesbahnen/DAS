@@ -20,6 +20,7 @@ abstract class DASTableRowBuilder<T> {
     required this.data,
     required this.rowIndex,
     this.stickyLevel = .none,
+    this.identifier,
     GlobalKey? key,
   }) : key = key ?? _getRowKey(data.hashCode ^ rowIndex ^ height.hashCode);
 
@@ -30,4 +31,5 @@ abstract class DASTableRowBuilder<T> {
   final T data;
   final int rowIndex;
   final GlobalKey key;
+  final String? identifier;
 }

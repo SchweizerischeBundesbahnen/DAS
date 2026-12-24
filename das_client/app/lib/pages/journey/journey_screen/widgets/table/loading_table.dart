@@ -82,7 +82,7 @@ class JourneyLoadingTable extends StatelessWidget {
         enabled: true,
         child: DASTable(
           columns: columns,
-          rows: List.generate(20, (index) => _EmptyLoadingRow(rowIndex: index).build(context)),
+          rows: List.generate(20, (index) => _EmptyLoadingRow(rowIndex: index)),
         ),
       ),
     );

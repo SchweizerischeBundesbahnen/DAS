@@ -2,14 +2,14 @@ import 'dart:math';
 
 import 'package:app/util/widget_util.dart';
 import 'package:app/widgets/stickyheader/sticky_level.dart';
-import 'package:app/widgets/table/row/das_table_row.dart';
+import 'package:app/widgets/table/row/das_table_row_builder.dart';
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 
 class StickyWidgetController({
   required final GlobalKey stickyHeaderKey,
   required final ScrollController scrollController,
-  required var List<DASTableRow> _rows,
+  required var List<DASTableRowBuilder> _rows,
 }) with ChangeNotifier {
   this {
     scrollController.addListener(scrollListener);
@@ -34,7 +34,7 @@ class StickyWidgetController({
     });
   }
 
-  void updateRowData(List<DASTableRow> rows) {
+  void updateRowData(List<DASTableRowBuilder> rows) {
     _rows = rows;
     _initialize();
   }
@@ -88,7 +88,7 @@ class StickyWidgetController({
     return WidgetUtil.findOffsetOfKey(stickyHeaderKey);
   }
 
-  double _actualRowHeight(DASTableRow row) {
+  double _actualRowHeight(DASTableRowBuilder row) {
     final renderObject = row.key.currentContext?.findRenderObject() as RenderBox?;
     return renderObject?.size.height ?? row.height;
   }
