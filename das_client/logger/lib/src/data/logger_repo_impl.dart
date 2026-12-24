@@ -83,9 +83,8 @@ class LoggerRepoImpl({
   }
 
   Future<bool> _shouldRollover() async {
-    final hasLogFilesToSend = await fileService.hasCompletedLogFiles;
     final isAllowedToSend = _stopSendingUntil.isBefore(clock.now());
-    return isAllowedToSend && (hasLogFilesToSend || _isRolloverTimeReached);
+    return isAllowedToSend && (_isRolloverTimeReached || await fileService.hasCompletedLogFiles);
   }
 
   bool get _isRolloverTimeReached => _nextRolloverTimeStamp.isBefore(clock.now());
