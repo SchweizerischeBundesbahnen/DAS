@@ -28,7 +28,7 @@
     "@angular/router": "22.3.2",
     "@sbb-esta/lyne-angular": "22.12.1",
     "@sbb-esta/lyne-elements": "5.15.0",
-    "angular-auth-oidc-client": "22.0.3",
+    "angular-auth-oidc-client": "22.0.4",
     "angular-server-side-configuration": "22.1.2",
     "rxjs": "7.8.2",
     "tslib": "2.9.1"
